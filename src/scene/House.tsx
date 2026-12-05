@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { instantiate, itemDef } from '../catalog/catalog';
 import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
+import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
 import { findRooms, roomFloorMaterial, wallRoomSides, type Room } from '../model/rooms';
 import { terrainHeight } from '../model/terrain';
@@ -11,7 +12,8 @@ import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, t
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
 import { buildOpening, buildRoof, buildStair, buildWall, stairHole } from './builders';
-import { GeoBuilder } from './geo';
+import { GeoBuilder, triangles } from './geo';
+import { wake } from './render';
 
 /** Free GPU buffers of generated geometry when it is replaced. */
 function useDisposed<T>(make: () => T, deps: unknown[], geometries: (t: T) => THREE.BufferGeometry[]) {
@@ -50,18 +52,23 @@ function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index:
       }),
     [signature, wall, index],
   );
+  useEffect(() => () => doors.forEach((d) => d.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose())), [doors]);
   const sides = useMemo(() => wallRoomSides(wall, rooms), [wall, rooms]);
   const tall = useRef<THREE.Group>(null);
   const low = useRef<THREE.Group>(null);
   const mid = mul(add(wall.a, wall.b), 0.5);
   const n = wallNormal(wall);
 
-  useFrame(({ camera }, dt) => {
+  useFrame(({ camera }, delta) => {
+    // Frames can be far apart when idle; never take a huge animation step.
+    const dt = Math.min(delta, 0.05);
     let lowered = display === 'down';
     if (display === 'cutaway') {
       const facingA = (camera.position.x - mid.x) * n.x + (camera.position.z - mid.y) * n.y > 0;
       lowered = facingA ? sides[1] : sides[0];
     }
+    // Things hung on this wall, and its shadow, catch up on the next frame.
+    if (tall.current!.visible === lowered) wake(100, true);
     tall.current!.visible = !lowered;
     if (lowered) loweredWalls.add(wall.id);
     else loweredWalls.delete(wall.id);
@@ -69,7 +76,12 @@ function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index:
     const walking = useStore.getState().view === 'walk';
     for (const g of doors) {
       const near = walking && Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z) < 1.7 && Math.abs(camera.position.y - floorElevation(index) - 1.6) < 1;
-      for (const leaf of g.getObjectsByProperty('name', 'leaf')) leaf.rotation.y = THREE.MathUtils.damp(leaf.rotation.y, near ? leaf.userData.swing * 1.55 : 0, 6, dt);
+      for (const leaf of g.getObjectsByProperty('name', 'leaf')) {
+        const target = near ? leaf.userData.swing * 1.55 : 0;
+        if (Math.abs(leaf.rotation.y - target) < 0.002) continue;
+        leaf.rotation.y = THREE.MathUtils.damp(leaf.rotation.y, target, 6, dt);
+        wake(100, true);
+      }
     }
   });
 
@@ -89,14 +101,14 @@ function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index:
 
 function RoomView({ floor, index, room, holes, ceilingHoles }: { floor: Floor; index: number; room: Room; holes: Stair[]; ceilingHoles: Stair[] }) {
   const material = roomFloorMaterial(floor, room);
-  const inside = (list: Stair[]) => list.map(stairHole).filter((h) => h.every((p) => pointInPolygon(p, room.polygon)));
-  const key = JSON.stringify([room.polygon, holes, ceilingHoles]);
+  const key = JSON.stringify([room.polygon, room.holes, holes, ceilingHoles]);
   const [ground, ceiling] = useDisposed(
     () => {
       const g = new GeoBuilder();
-      g.slab(0, room.polygon, inside(holes), 0.002, true);
+      const inner = room.holes.flatMap(triangles);
+      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...holes.map(stairHole)])) g.slab(0, piece, [], 0.002, true);
       const c = new GeoBuilder();
-      c.slab(0, room.polygon, inside(ceilingHoles), WALL_HEIGHT - 0.004, false);
+      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...ceilingHoles.map(stairHole)])) c.slab(0, piece, [], WALL_HEIGHT - 0.004, false);
       return [g.build(1), c.build(1)];
     },
     [key],

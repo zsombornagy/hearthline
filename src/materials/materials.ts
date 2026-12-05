@@ -59,7 +59,7 @@ export const materialsIn = (c: Category) => MATERIALS.filter((m) => m.categories
 
 /** Optional downloaded textures, listed in public/assets/manifest.json. */
 export interface Manifest {
-  textures?: Record<string, { color: string; normal?: string; rough?: string; scale?: number }>;
+  textures?: Record<string, { color: string; normal?: string; rough?: string; scale?: number; tint?: string }>;
   hdri?: string;
 }
 let manifest: Manifest = {};
@@ -114,9 +114,21 @@ export function surface(id: string): THREE.MeshStandardMaterial {
   let m = cache.get(id);
   if (!m) {
     const d = materialDef(id);
-    // The roughness map holds relative values, so scale it by the base roughness.
-    m = new THREE.MeshStandardMaterial({ ...textureSet(d.id), roughness: Math.min(1, d.roughness * 1.2) });
+    const file = manifest.textures?.[d.id];
+    // Generated roughness maps hold relative values; photographed ones are absolute.
+    m = new THREE.MeshStandardMaterial({ ...textureSet(d.id), color: file?.tint ?? '#ffffff', roughness: file ? 1 : Math.min(1, d.roughness * 1.2) });
     cache.set(id, m);
   }
   return m;
+}
+
+/** Metres covered by one repeat, which differs for photographed textures. */
+export const textureScale = (id: string) => manifest.textures?.[id]?.scale ?? materialDef(id).scale;
+export const textureTint = (id: string) => manifest.textures?.[id]?.tint ?? '#ffffff';
+
+/** CSS background for a material's picker button. */
+export function swatch(m: MaterialDef) {
+  const file = manifest.textures?.[m.id];
+  if (!file) return { background: m.swatch };
+  return { background: `${file.tint ?? '#ffffff'} url(assets/${file.color}) center / 160px`, backgroundBlendMode: 'multiply' };
 }

@@ -4,6 +4,12 @@ import type { Vec2 } from '../model/types';
 export type P = THREE.Vector3;
 export const p3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+/** A simple polygon as a list of triangles. */
+export function triangles(poly: Vec2[]): Vec2[][] {
+  const points = poly.map((p) => new THREE.Vector2(p.x, p.y));
+  return THREE.ShapeUtils.triangulateShape(points, []).map((f) => f.map((i) => poly[i]));
+}
+
 /** Triangle soup with material groups; winding is fixed to match a normal hint. */
 export class GeoBuilder {
   private groups: { pos: number[]; uv: number[] }[] = [];

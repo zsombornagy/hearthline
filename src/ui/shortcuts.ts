@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { quarterTurn } from '../model/stairs';
 import { useGhost } from '../scene/ghost';
 import { duplicateSelection, remove, rotateSelection } from '../store/actions';
 import { useStore } from '../store/store';
@@ -31,7 +32,7 @@ export function useShortcuts() {
       if (e.code === 'KeyR') {
         const delta = (e.shiftKey ? -1 : 1) * (Math.PI / 12);
         if (s.selection) rotateSelection(delta * (s.selection.kind === 'roof' ? 6 : 1));
-        else useGhost.setState((g) => ({ rotation: g.rotation + delta * 3 }));
+        else useGhost.setState((g) => ({ rotation: s.tool.type === 'stair' ? quarterTurn(g.rotation, Math.sign(delta)) : g.rotation + delta * 3 }));
       }
       if ((e.code === 'Delete' || e.code === 'Backspace') && s.selection) remove(s.selection);
       if (e.code === 'Digit1') s.setView('plan');

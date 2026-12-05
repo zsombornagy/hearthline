@@ -100,8 +100,7 @@ export class Kit {
   }
   /** Surface of revolution from [radius, height] pairs. */
   lathe(profile: [number, number][], at: V3, m: THREE.Material, scale: V3 = [1, 1, 1]) {
-    const material = m.clone();
-    material.side = THREE.DoubleSide;
+    const material = cached(`two${m.uuid}`, () => Object.assign(m.clone(), { side: THREE.DoubleSide }));
     const o = mesh(new THREE.LatheGeometry(profile.map((p) => new THREE.Vector2(...p)), 40), material, at);
     o.scale.set(...scale);
     return this.add(o);

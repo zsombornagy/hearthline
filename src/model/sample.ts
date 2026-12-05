@@ -113,7 +113,7 @@ export function sampleProject(): Project {
   g = item(g, 'vanity', [4.5, 0.82], 0, 2);
   g = hung(g, 'mirror', [4.5, 0.7], 0);
   g = item(g, 'ceilingLight', [4.8, 2.2], 0, 2);
-  g = { ...g, stairs: [{ id: 's_main', x: 0.38, y: -1.55, rot: Math.PI, width: 1, material: 'oak' }] };
+  g = { ...g, stairs: [{ id: 's_main', x: 0.38, y: -1.1, rot: Math.PI, width: 1, material: 'oak' }] };
 
   for (const [id, x, y, d, vnt] of [
     ['tree', -10, -6, 0, 0], ['tree', 10.5, 5, 40, 1], ['pine', 10, -8, 0, 0], ['pine', -11.5, 4, 0, 1], ['tree', -9, 10, 90, 0],

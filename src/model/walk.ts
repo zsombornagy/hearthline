@@ -77,7 +77,14 @@ function move(project: Project, w: Walker, to: Vec2, lookup: Lookup): Walker {
 export function walk(project: Project, from: Walker, delta: Vec2, lookup: Lookup): Walker {
   const steps = Math.max(1, Math.ceil(Math.hypot(delta.x, delta.y) / 0.08));
   let w = from;
-  for (let i = 0; i < steps; i++) w = move(project, w, add(w, mul(delta, 1 / steps)), lookup);
+  const step = mul(delta, 1 / steps);
+  for (let i = 0; i < steps; i++) {
+    let next = move(project, w, add(w, step), lookup);
+    // Slide along banisters and landings instead of sticking to them.
+    if (next === w && step.x) next = move(project, w, v(w.x + step.x, w.y), lookup);
+    if (next === w && step.y) next = move(project, w, v(w.x, w.y + step.y), lookup);
+    w = next;
+  }
   return w;
 }
 

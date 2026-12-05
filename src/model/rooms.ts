@@ -1,3 +1,4 @@
+import { uid } from './id';
 import { add, mul, norm, perp, pointInPolygon, polygonArea, sub, v } from './geometry';
 import type { Floor, RoomStyle, Vec2, Wall } from './types';
 
@@ -5,7 +6,9 @@ export interface Room {
   /** Wall centre-line polygon, positive winding. */
   polygon: Vec2[];
   area: number;
-  /** A point guaranteed to be inside the room. */
+  /** Outlines of free-standing rooms inside this one. */
+  holes: Vec2[][];
+  /** A point guaranteed to be inside the room and outside its holes. */
   inner: Vec2;
 }
 
@@ -67,22 +70,29 @@ export function findRooms(walls: Wall[]): Room[] {
       if (loop.length < 3) continue;
       const polygon = loop.map((k) => points.get(k)!);
       const area = polygonArea(polygon);
-      if (area > 0.5) rooms.push({ polygon, area, inner: interiorPoint(polygon) });
+      if (area > 0.5) rooms.push({ polygon, area, holes: [], inner: polygon[0] });
     }
+  }
+  for (const room of rooms) {
+    room.holes = rooms.filter((r) => r.area < room.area && r.polygon.every((p) => !room.polygon.some((q) => key(p) === key(q)) && pointInPolygon(p, room.polygon))).map((r) => r.polygon);
+    room.inner = interiorPoint(room.polygon, room.holes);
   }
   return rooms;
 }
 
-function interiorPoint(poly: Vec2[]): Vec2 {
+const within = (p: Vec2, room: Pick<Room, 'polygon' | 'holes'>) => pointInPolygon(p, room.polygon) && !room.holes.some((h) => pointInPolygon(p, h));
+
+function interiorPoint(poly: Vec2[], holes: Vec2[][]): Vec2 {
+  const free = (p: Vec2) => within(p, { polygon: poly, holes });
   const c = mul(poly.reduce(add, v(0, 0)), 1 / poly.length);
-  if (pointInPolygon(c, poly)) return c;
+  if (free(c)) return c;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i];
     const b = poly[(i + 1) % poly.length];
     const m = mul(add(a, b), 0.5);
-    for (const s of [0.3, -0.3]) {
+    for (const s of [0.3, -0.3, 0.1, -0.1]) {
       const p = add(m, mul(perp(norm(sub(b, a))), s));
-      if (pointInPolygon(p, poly)) return p;
+      if (free(p)) return p;
     }
   }
   return c;
@@ -95,14 +105,27 @@ export const DEFAULT_FLOOR = 'oak';
 
 export function roomFloorMaterial(floor: Floor, room: Room): string {
   for (let i = floor.roomStyles.length - 1; i >= 0; i--) {
-    if (pointInPolygon(floor.roomStyles[i].at, room.polygon)) return floor.roomStyles[i].floor;
+    if (within(floor.roomStyles[i].at, room)) return floor.roomStyles[i].floor;
   }
   return DEFAULT_FLOOR;
 }
 
 export function paintRoom(floor: Floor, room: Room, material: string): Floor {
-  const kept: RoomStyle[] = floor.roomStyles.filter((s) => !pointInPolygon(s.at, room.polygon));
+  const kept: RoomStyle[] = floor.roomStyles.filter((s) => !within(s.at, room));
   return { ...floor, roomStyles: [...kept, { at: room.inner, floor: material }] };
+}
+
+/** When walls change, new rooms keep the finish of the room they were cut from. */
+export function keepFloors(before: Floor, after: Floor): Floor {
+  const old = findRooms(before.walls);
+  const added: RoomStyle[] = [];
+  for (const room of findRooms(after.walls)) {
+    if (after.roomStyles.some((s) => within(s.at, room))) continue;
+    const source = roomAt(old, room.inner);
+    const material = source && roomFloorMaterial(before, source);
+    if (material && material !== DEFAULT_FLOOR) added.push({ at: room.inner, floor: material });
+  }
+  return added.length ? { ...after, roomStyles: [...after.roomStyles, ...added] } : after;
 }
 
 /** For each wall side (A, B): is there a room next to it? */
@@ -111,4 +134,10 @@ export function wallRoomSides(wall: Wall, rooms: Room[]): [boolean, boolean] {
   const n = perp(norm(sub(wall.b, wall.a)));
   const probe = wall.thickness / 2 + 0.05;
   return [!!roomAt(rooms, add(mid, mul(n, probe))), !!roomAt(rooms, add(mid, mul(n, -probe)))];
+}
+
+/** Copies of the walls that separate a room from the outdoors, for a new storey. */
+export function outerWalls(floor: Floor): Wall[] {
+  const rooms = findRooms(floor.walls);
+  return floor.walls.filter((w) => wallRoomSides(w, rooms).filter(Boolean).length === 1).map((w) => ({ ...w, id: uid('w') }));
 }

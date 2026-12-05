@@ -16,6 +16,7 @@ import { buildStair } from './builders';
 import { useGhost } from './ghost';
 
 const ACCENT = '#ffb547';
+const BLOCKED = '#ff5a4d';
 
 function Label({ at, y, text }: { at: Vec2; y: number; text: string }) {
   return (
@@ -25,11 +26,11 @@ function Label({ at, y, text }: { at: Vec2; y: number; text: string }) {
   );
 }
 
-function Outline({ size, position, rot }: { size: [number, number, number]; position: [number, number, number]; rot: number }) {
+function Outline({ size, position, rot, color = ACCENT }: { size: [number, number, number]; position: [number, number, number]; rot: number; color?: string }) {
   const geometry = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(size[0] + 0.04, size[1] + 0.04, size[2] + 0.04)), [size[0], size[1], size[2]]);
   return (
     <lineSegments geometry={geometry} position={[position[0], position[1] + size[1] / 2, position[2]]} rotation={[0, -rot, 0]} raycast={() => null} renderOrder={10}>
-      <lineBasicMaterial color={ACCENT} depthTest={false} toneMapped={false} />
+      <lineBasicMaterial color={color} depthTest={false} toneMapped={false} />
     </lineSegments>
   );
 }
@@ -78,10 +79,16 @@ function SelectionOutline({ terrain }: { terrain: Terrain }) {
   return <Line points={[...room.polygon, room.polygon[0]].map((p) => [p.x, y + 0.03, p.y] as [number, number, number])} color={ACCENT} lineWidth={3} />;
 }
 
+/** Previews cannot be clicked and leave no shadow behind. */
+function preview(o: THREE.Object3D) {
+  o.raycast = () => {};
+  o.castShadow = false;
+}
+
 function GhostItem({ catalogId, variant }: { catalogId: string; variant: number }) {
   const object = useMemo(() => {
     const o = instantiate(itemDef(catalogId)!, variant);
-    o.traverse((c) => (c.raycast = () => {}));
+    o.traverse(preview);
     return o;
   }, [catalogId, variant]);
   return <primitive object={object} />;
@@ -90,7 +97,7 @@ function GhostItem({ catalogId, variant }: { catalogId: string; variant: number 
 function GhostStair({ width }: { width: number }) {
   const object = useMemo(() => {
     const o = buildStair({ id: 'ghost', x: 0, y: 0, rot: 0, width, material: 'oak' });
-    o.traverse((c) => (c.raycast = () => {}));
+    o.traverse(preview);
     return o;
   }, [width]);
   return <primitive object={object} />;
@@ -149,10 +156,13 @@ function GhostView({ terrain }: { terrain: Terrain }) {
           <group position={[s.x, y, s.y]} rotation={[0, -s.rot, 0]}>
             <GhostStair width={s.width} />
           </group>
-          <Outline size={[s.width, STOREY, STAIR_RUN]} position={[s.x, y, s.y]} rot={s.rot} />
+          <Outline size={[s.width, STOREY, STAIR_RUN]} position={[s.x, y, s.y]} rot={s.rot} color={ghost.problem ? BLOCKED : ACCENT} />
+          {ghost.problem && <Label at={s} y={y + STOREY + 0.3} text={ghost.problem} />}
         </>
       );
     }
+    case 'area':
+      return <Line points={[...ghost.polygon, ghost.polygon[0]].map((p) => flat(p, 0.03))} color={ACCENT} lineWidth={3} depthTest={false} />;
     case 'brush': {
       const points = Array.from({ length: 49 }, (_, i) => {
         const a = (i / 48) * Math.PI * 2;

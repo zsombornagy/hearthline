@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CATALOG, CATEGORIES } from '../catalog/catalog';
-import { materialsIn, type MaterialDef } from '../materials/materials';
+import { materialsIn, swatch, type MaterialDef } from '../materials/materials';
 import { OPENING_STYLES } from '../model/openings';
 import { roofForFloor } from '../model/roof';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
@@ -41,7 +41,7 @@ export function Swatches({ list, value, onPick }: { list: MaterialDef[]; value?:
     <div className="swatches">
       {list.map((m) => (
         <button key={m.id} className={value === m.id ? 'on' : ''} title={m.name} onClick={() => onPick(m.id)}>
-          <i style={{ background: m.swatch }} />
+          <i style={swatch(m)} />
           <span>{m.name}</span>
         </button>
       ))}

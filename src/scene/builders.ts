@@ -8,6 +8,7 @@ import { STAIR_RISE, STAIR_RUN, STAIR_STEPS, STAIR_TREAD } from '../model/stairs
 import { STOREY, WALL_HEIGHT, type Opening, type Roof, type Stair, type Vec2, type Wall } from '../model/types';
 import { wallCorners, wallDir, wallLength, wallNormal, wallPieces, type WallPiece } from '../model/walls';
 import { openingStyle } from '../model/openings';
+import { mergeModel } from '../catalog/merge';
 import { GeoBuilder, p3, type P } from './geo';
 
 const CAP = matte('#d9d4ca', 0.9);
@@ -70,7 +71,9 @@ export function buildWall(walls: Wall[], wall: Wall, openings: Opening[], height
 }
 
 /** Door or window, centred on the wall at the opening, x along the wall. */
-export function buildOpening(opening: Opening, thickness: number): THREE.Group {
+export const buildOpening = (opening: Opening, thickness: number) => mergeModel(openingParts(opening, thickness));
+
+function openingParts(opening: Opening, thickness: number): THREE.Group {
   const style = openingStyle(opening.style);
   const k = new Kit();
   const { width: w, height: h } = opening;
@@ -119,7 +122,9 @@ export function buildOpening(opening: Opening, thickness: number): THREE.Group {
   return k.group;
 }
 
-export function buildStair(stair: Stair): THREE.Group {
+export const buildStair = (stair: Stair) => mergeModel(stairParts(stair));
+
+function stairParts(stair: Stair): THREE.Group {
   const k = new Kit();
   const tread = surface(stair.material);
   const w = stair.width;

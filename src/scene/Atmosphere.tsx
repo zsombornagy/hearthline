@@ -39,7 +39,7 @@ export function Atmosphere() {
         color={color}
         intensity={3 * daylight}
         castShadow
-        shadow-mapSize={[4096, 4096]}
+        shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0002}
         shadow-normalBias={0.025}
         shadow-camera-left={-24}
@@ -67,21 +67,23 @@ export function Atmosphere() {
   );
 }
 
-const MAX_LIGHTS = 14;
+/** Every point light costs on every pixel, so the count is capped. */
+const MAX_LIGHTS = { high: 8, low: 4 };
 
 function ItemLights({ night }: { night: number }) {
   const floors = useStore((s) => s.project.floors);
   const active = useStore((s) => s.floorIndex);
   const all = useStore((s) => s.view === 'walk' || s.exterior);
+  const max = useStore((s) => MAX_LIGHTS[s.quality]);
   const lights = floors
     .flatMap((f, index) => (all || index <= active ? f.items.map((item) => ({ item, index, def: itemDef(item.catalogId) })) : []))
     .filter((l) => l.def?.light)
     .sort((a, b) => Math.abs(a.index - active) - Math.abs(b.index - active))
-    .slice(0, MAX_LIGHTS);
+    .slice(0, max);
   // A fixed number of lights avoids shader recompiles while editing.
   return (
     <>
-      {Array.from({ length: MAX_LIGHTS }, (_, i) => {
+      {Array.from({ length: max }, (_, i) => {
         const l = lights[i];
         if (!l) return <pointLight key={i} intensity={0} />;
         const spec = l.def!.light!;

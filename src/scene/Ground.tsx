@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { materialDef, surface, textureSet } from '../materials/materials';
+import { surface, textureScale, textureSet, textureTint } from '../materials/materials';
 import { GROUND_COVERS, vertexPosition } from '../model/terrain';
 import type { Terrain } from '../model/types';
 import { GeoBuilder } from './geo';
@@ -11,22 +11,23 @@ function groundMaterial() {
   m.onBeforeCompile = (shader) => {
     GROUND_COVERS.forEach((id, i) => {
       shader.uniforms[`cover${i}`] = { value: textureSet(id).map };
+      shader.uniforms[`tint${i}`] = { value: new THREE.Color(textureTint(id)) };
     });
-    const scales = GROUND_COVERS.map((id) => materialDef(id).scale.toFixed(2));
+    const scales = GROUND_COVERS.map((id) => textureScale(id).toFixed(3));
     shader.vertexShader = `attribute vec3 weights;\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
       '#include <begin_vertex>\nvWeights = weights;\nvPlan = position.xz;',
     );
-    shader.fragmentShader = `uniform sampler2D cover0, cover1, cover2, cover3;\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.fragmentShader}`.replace(
+    shader.fragmentShader = `uniform sampler2D cover0, cover1, cover2, cover3;\nuniform vec3 tint1, tint2, tint3;\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.fragmentShader}`.replace(
       '#include <map_fragment>',
       `vec3 lawn = texture2D(cover0, vPlan / ${scales[0]}).rgb;
        // A second, larger sample hides the repetition.
        lawn *= 0.55 + 2.8 * texture2D(cover0, vPlan / 23.0).g;
        vec3 w = clamp(vWeights, 0.0, 1.0);
        vec3 ground = lawn * max(0.0, 1.0 - w.x - w.y - w.z)
-         + texture2D(cover1, vPlan / ${scales[1]}).rgb * w.x
-         + texture2D(cover2, vPlan / ${scales[2]}).rgb * w.y
-         + texture2D(cover3, vPlan / ${scales[3]}).rgb * w.z;
+         + texture2D(cover1, vPlan / ${scales[1]}).rgb * tint1 * w.x
+         + texture2D(cover2, vPlan / ${scales[2]}).rgb * tint2 * w.y
+         + texture2D(cover3, vPlan / ${scales[3]}).rgb * tint3 * w.z;
        diffuseColor.rgb *= ground;`,
     );
   };

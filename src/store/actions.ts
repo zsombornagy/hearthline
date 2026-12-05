@@ -1,6 +1,9 @@
 import { itemDef } from '../catalog/catalog';
 import { uid } from '../model/id';
-import type { Floor, Project } from '../model/types';
+import { createFloor } from '../model/project';
+import { outerWalls } from '../model/rooms';
+import { quarterTurn, stairProblem } from '../model/stairs';
+import { MAX_FLOORS, type Floor, type Project, type Stair } from '../model/types';
 import { removeWall } from '../model/walls';
 import { useStore, type Selection } from './store';
 
@@ -25,7 +28,7 @@ export function rotateSelection(delta: number) {
   if (!s) return;
   const turn = <T extends { id: string; rot: number }>(list: T[]) => list.map((x) => (x.id === s.id ? { ...x, rot: x.rot + delta } : x));
   if (s.kind === 'item') commitFloor((f) => ({ ...f, items: turn(f.items) }));
-  if (s.kind === 'stair') commitFloor((f) => ({ ...f, stairs: turn(f.stairs) }));
+  if (s.kind === 'stair') commitFloor((f) => ({ ...f, stairs: f.stairs.map((x) => (x.id === s.id ? { ...x, rot: quarterTurn(x.rot, Math.sign(delta)) } : x)) }));
   if (s.kind === 'roof') commit((p: Project) => ({ ...p, roofs: turn(p.roofs) }));
   if (s.kind === 'opening') commitFloor((f) => ({ ...f, openings: f.openings.map((o) => (o.id === s.id ? { ...o, flip: !o.flip } : o)) }));
 }
@@ -37,4 +40,28 @@ export function duplicateSelection() {
   const copy = { ...item, id: uid('i'), x: item.x + 0.4, y: item.y + 0.4 };
   commitFloor((f) => ({ ...f, items: [...f.items, copy] }));
   select({ kind: 'item', id: copy.id });
+}
+
+/** The floor a stair on `index` leads to, as it will be once the stair is built. */
+export function floorAbove(project: Project, index: number): Floor {
+  const upper = project.floors[index + 1] ?? createFloor(index + 1);
+  return upper.walls.length ? upper : { ...upper, walls: outerWalls(project.floors[index]) };
+}
+
+/** Build a staircase on the active floor, creating the storey above if needed. */
+export function addStair(stair: Stair) {
+  const { project, floorIndex, commit, set } = useStore.getState();
+  if (floorIndex + 1 >= MAX_FLOORS) return set({ message: 'No room for another floor above this one.' });
+  const upper = floorAbove(project, floorIndex);
+  const problem = stairProblem(project.floors[floorIndex], upper, stair);
+  if (problem) return set({ message: problem });
+  const built = { ...stair, id: uid('s') };
+  commit((p) => {
+    const floors = p.floors.map((f, i) => (i === floorIndex ? { ...f, stairs: [...f.stairs, built] } : i === floorIndex + 1 ? upper : f));
+    if (floorIndex + 1 < p.floors.length) return { ...p, floors };
+    return { ...p, floors: [...floors, upper], roofs: p.roofs.map((r) => (r.floorIndex === floorIndex ? { ...r, floorIndex: floorIndex + 1 } : r)) };
+  });
+  set({ message: '' });
+  useStore.getState().setTool({ type: 'select' });
+  useStore.getState().select({ kind: 'stair', id: built.id });
 }

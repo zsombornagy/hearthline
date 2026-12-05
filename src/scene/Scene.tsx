@@ -9,6 +9,7 @@ import { Controller } from './Controller';
 import { Ground } from './Ground';
 import { House } from './House';
 import { Overlays } from './Overlays';
+import { Pacer } from './Pacer';
 
 function World() {
   const terrain = useStore((s) => s.project.terrain);
@@ -28,8 +29,10 @@ function World() {
 }
 
 export function Scene() {
+  const high = useStore((s) => s.quality === 'high');
   return (
-    <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={[1, 1.75]} gl={{ preserveDrawingBuffer: true, antialias: true }}>
+    <Canvas frameloop="demand" shadows={{ type: THREE.PCFShadowMap }} dpr={high ? [1, 1.5] : 1} gl={{ antialias: true, powerPreference: 'default' }}>
+      <Pacer />
       <World />
     </Canvas>
   );

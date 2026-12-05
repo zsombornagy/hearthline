@@ -8,7 +8,8 @@ export type Ghost =
   | { type: 'rect'; a: Vec2; b: Vec2 }
   | { type: 'item'; catalogId: string; variant: number; placement: Placement }
   | { type: 'opening'; wall: Wall; offset: number; style: string }
-  | { type: 'stair'; stair: Stair }
+  | { type: 'stair'; stair: Stair; problem: string | null }
+  | { type: 'area'; polygon: Vec2[] }
   | { type: 'brush'; at: Vec2; radius: number };
 
 export const useGhost = create<{ ghost: Ghost | null; rotation: number }>(() => ({ ghost: null, rotation: 0 }));

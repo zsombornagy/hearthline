@@ -7,12 +7,13 @@ import { add, dist, dot, mul, projectOnSegment, snap, sub, v } from '../model/ge
 import { uid } from '../model/id';
 import { openingStyle } from '../model/openings';
 import { placeItem } from '../model/placement';
-import { findRooms, paintRoom, roomAt } from '../model/rooms';
+import { findRooms, paintRoom, roomAt, roomFloorMaterial } from '../model/rooms';
+import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { makeRoof } from '../model/roof';
 import { applyBrush } from '../model/terrain';
 import { floorElevation, WALL_HEIGHT, type Floor, type Vec2, type Wall } from '../model/types';
 import { addWall, fitOpening, nearestWall, wallNormal } from '../model/walls';
-import { remove } from '../store/actions';
+import { addStair, floorAbove, remove } from '../store/actions';
 import { useStore, type Selection } from '../store/store';
 import { showGhost, useGhost } from './ghost';
 
@@ -80,6 +81,7 @@ export function Controller() {
     let start: Vec2 | null = null;
     let drag: { pick: Pick; offset: Vec2; moved: boolean } | null = null;
     let brushing = false;
+    let flooring = false;
     let pressed: { x: number; y: number; button: number } | null = null;
     let last: PointerEvent | null = null;
 
@@ -114,6 +116,22 @@ export function Controller() {
       return null;
     };
 
+    /** Room under the cursor on the active floor, ignoring anything standing on it. */
+    const roomUnder = () => {
+      const hit = new THREE.Vector3();
+      const level = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorElevation(useStore.getState().floorIndex));
+      return ray.ray.intersectPlane(level, hit) ? roomAt(findRooms(activeFloor().walls), v(hit.x, hit.z)) : undefined;
+    };
+
+    const layFloor = (material: string) => {
+      const room = roomUnder();
+      if (!room) return false;
+      const s = useStore.getState();
+      if (roomFloorMaterial(activeFloor(), room) !== material) s.commitFloor((f) => paintRoom(f, room, material));
+      if (s.message) s.set({ message: '' });
+      return true;
+    };
+
     const hover = (e: PointerEvent) => {
       const s = useStore.getState();
       const tool = s.tool;
@@ -139,7 +157,12 @@ export function Controller() {
         const offset = near && fitOpening(floor, near.wall, free ? near.offset : snap(near.offset, 0.1), style.width);
         showGhost(near && offset != null ? { type: 'opening', wall: near.wall, offset, style: style.id } : null);
       } else if (tool.type === 'stair') {
-        showGhost({ type: 'stair', stair: { id: 'ghost', x: snap(raw.x, 0.1), y: snap(raw.y, 0.1), rot: useGhost.getState().rotation, width: 1, material: 'oak' } });
+        let stair = { id: 'ghost', x: snap(raw.x, 0.1), y: snap(raw.y, 0.1), rot: quarterTurn(useGhost.getState().rotation, 0), width: 1, material: 'oak' };
+        if (!free) stair = snapStair(floor, stair);
+        showGhost({ type: 'stair', stair, problem: stairProblem(floor, floorAbove(s.project, s.floorIndex), stair) });
+      } else if (tool.type === 'paint' && tool.target === 'floor') {
+        const room = roomUnder();
+        showGhost(room ? { type: 'area', polygon: room.polygon } : null);
       } else if (tool.type === 'terrain') {
         showGhost({ type: 'brush', at: raw, radius: s.brush.radius });
       } else showGhost(null);
@@ -196,28 +219,19 @@ export function Controller() {
         s.commitFloor((f) => ({ ...f, openings: [...f.openings, { id: uid('o'), wallId: ghost.wall.id, kind: st.kind, style: st.id, offset: ghost.offset, width: st.width, height: st.height, sill: st.sill, flip: false }] }));
         showGhost(null);
       } else if (tool.type === 'stair' && ghost?.type === 'stair') {
-        if (s.floorIndex === s.project.floors.length - 1) {
-          const here = s.floorIndex;
-          s.addFloor();
-          useStore.setState({ floorIndex: here });
-        }
-        if (useStore.getState().floorIndex < useStore.getState().project.floors.length - 1) {
-          useStore.getState().commitFloor((f) => ({ ...f, stairs: [...f.stairs, { ...ghost.stair, id: uid('s') }] }));
-        } else useStore.setState({ message: 'No room for another floor above this one.' });
+        addStair(ghost.stair);
+      } else if (tool.type === 'paint' && tool.target === 'floor') {
+        // Press and drag to lay the same finish through several rooms.
+        flooring = true;
+        if (!layFloor(tool.material)) s.set({ message: 'No room here. Floors go inside walls that close into a loop; to pave outdoors use Garden → Surface.' });
       } else if (tool.type === 'paint') {
         const pick = pickAt(true);
         if (!pick) return;
         if (pick.floor !== s.floorIndex) useStore.setState({ floorIndex: pick.floor });
         const f = activeFloor();
-        const at = v(pick.point.x, pick.point.z);
-        if (tool.target === 'floor' && pick.kind === 'room') {
-          const room = roomAt(findRooms(f.walls), at);
-          if (room) s.commitFloor((x) => paintRoom(x, room, tool.material));
-        } else if (tool.target === 'wall') {
-          const opening = f.openings.find((o) => o.id === pick.id);
-          const wall = f.walls.find((w) => w.id === (opening?.wallId ?? pick.id));
-          if (wall) paintWall(wall, at, tool.material, e.shiftKey);
-        }
+        const opening = f.openings.find((o) => o.id === pick.id);
+        const wall = f.walls.find((w) => w.id === (opening?.wallId ?? pick.id));
+        if (wall) paintWall(wall, v(pick.point.x, pick.point.z), tool.material, e.shiftKey);
       } else if (tool.type === 'terrain') {
         s.checkpoint();
         brushing = true;
@@ -244,7 +258,18 @@ export function Controller() {
         const { kind, id } = drag.pick;
         const p = add(at, drag.offset);
         const place = <T extends { id: string; x: number; y: number }>(list: T[]) => list.map((x) => (x.id === id ? { ...x, x: snap(p.x, 0.05), y: snap(p.y, 0.05) } : x));
-        if (kind === 'stair') s.mutateFloor((f) => ({ ...f, stairs: place(f.stairs) }));
+        if (kind === 'stair') {
+          const upper = floorAbove(useStore.getState().project, useStore.getState().floorIndex);
+          s.mutateFloor((f) => {
+            const old = f.stairs.find((x) => x.id === id);
+            if (!old) return f;
+            let next = { ...old, x: snap(p.x, 0.05), y: snap(p.y, 0.05) };
+            if (!e.altKey) next = snapStair(f, next);
+            // A stair that fits is never dragged somewhere it does not.
+            if (stairProblem(f, upper, next) && !stairProblem(f, upper, old)) return f;
+            return { ...f, stairs: f.stairs.map((x) => (x.id === id ? next : x)) };
+          });
+        }
         if (kind === 'roof') s.mutate((pr) => ({ ...pr, roofs: place(pr.roofs) }));
         if (kind === 'item') {
           s.mutateFloor((f) => ({
@@ -270,6 +295,8 @@ export function Controller() {
         return;
       }
       if (brushing) stroke();
+      const held = useStore.getState().tool;
+      if (flooring && held.type === 'paint') layFloor(held.material);
       hover(e);
     };
 
@@ -299,6 +326,7 @@ export function Controller() {
       }
       drag = null;
       brushing = false;
+      flooring = false;
       pressed = null;
     };
 

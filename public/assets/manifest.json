@@ -1,1 +1,86 @@
-{}
+{
+  "textures": {
+    "oak": {
+      "scale": 1.2,
+      "color": "textures/oak_wood_planks/diff.jpg",
+      "normal": "textures/oak_wood_planks/nor.jpg",
+      "rough": "textures/oak_wood_planks/rough.jpg"
+    },
+    "walnut": {
+      "scale": 1.7,
+      "tint": "#9c8274",
+      "color": "textures/wood_floor/diff.jpg",
+      "normal": "textures/wood_floor/nor.jpg",
+      "rough": "textures/wood_floor/rough.jpg"
+    },
+    "parquet": {
+      "scale": 3.4,
+      "color": "textures/herringbone_parquet/diff.jpg",
+      "normal": "textures/herringbone_parquet/nor.jpg",
+      "rough": "textures/herringbone_parquet/rough.jpg"
+    },
+    "tileSlate": {
+      "scale": 3,
+      "color": "textures/large_floor_tiles_02/diff.jpg",
+      "normal": "textures/large_floor_tiles_02/nor.jpg",
+      "rough": "textures/large_floor_tiles_02/rough.jpg"
+    },
+    "stone": {
+      "scale": 1.5,
+      "color": "textures/marble_01/diff.jpg",
+      "normal": "textures/marble_01/nor.jpg",
+      "rough": "textures/marble_01/rough.jpg"
+    },
+    "brickRed": {
+      "scale": 1,
+      "color": "textures/red_brick_03/diff.jpg",
+      "normal": "textures/red_brick_03/nor.jpg",
+      "rough": "textures/red_brick_03/rough.jpg"
+    },
+    "cedar": {
+      "scale": 1,
+      "color": "textures/planks_brown_10/diff.jpg",
+      "normal": "textures/planks_brown_10/nor.jpg",
+      "rough": "textures/planks_brown_10/rough.jpg"
+    },
+    "roofSlate": {
+      "scale": 1.5,
+      "tint": "#868e9b",
+      "color": "textures/grey_roof_tiles_02/diff.jpg",
+      "normal": "textures/grey_roof_tiles_02/nor.jpg",
+      "rough": "textures/grey_roof_tiles_02/rough.jpg"
+    },
+    "roofClay": {
+      "scale": 2.5,
+      "color": "textures/clay_roof_tiles_02/diff.jpg",
+      "normal": "textures/clay_roof_tiles_02/nor.jpg",
+      "rough": "textures/clay_roof_tiles_02/rough.jpg"
+    },
+    "roofShake": {
+      "scale": 3,
+      "tint": "#a98866",
+      "color": "textures/roof_slates_02/diff.jpg",
+      "normal": "textures/roof_slates_02/nor.jpg",
+      "rough": "textures/roof_slates_02/rough.jpg"
+    },
+    "soil": {
+      "scale": 2,
+      "color": "textures/farm_soil/diff.jpg",
+      "normal": "textures/farm_soil/nor.jpg",
+      "rough": "textures/farm_soil/rough.jpg"
+    },
+    "gravel": {
+      "scale": 2,
+      "tint": "#fff6e6",
+      "color": "textures/gravel_stones/diff.jpg",
+      "normal": "textures/gravel_stones/nor.jpg",
+      "rough": "textures/gravel_stones/rough.jpg"
+    },
+    "paving": {
+      "scale": 4,
+      "color": "textures/floor_tiles_02/diff.jpg",
+      "normal": "textures/floor_tiles_02/nor.jpg",
+      "rough": "textures/floor_tiles_02/rough.jpg"
+    }
+  }
+}

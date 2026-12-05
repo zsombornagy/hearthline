@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { parseProject } from '../model/project';
 import { sampleProject } from '../model/sample';
+import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
 import { download, fileName } from './files';
 import { Icon } from './icons';
@@ -29,8 +30,8 @@ export function TopBar() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const photo = () => {
-    const canvas = document.querySelector('.stage canvas') as HTMLCanvasElement | null;
-    if (canvas) download(fileName(s.project.name, 'png'), canvas.toDataURL('image/png'));
+    const image = takePhoto();
+    if (image) download(fileName(s.project.name, 'png'), image);
   };
   const replace = (what: string, run: () => void) => {
     if (window.confirm(`${what} This replaces the current house (you can still undo).`)) run();
@@ -72,7 +73,7 @@ export function TopBar() {
           <button key={id} className={s.view === id ? 'on' : ''} title={`Shortcut ${i + 1}`} onClick={(e) => { s.setView(id); e.currentTarget.blur(); }}>{name}</button>
         ))}
       </div>
-      <button title="Ambient occlusion and bloom. Turn off on slow computers." className={s.quality === 'high' ? 'on' : ''} onClick={() => s.set({ quality: s.quality === 'high' ? 'low' : 'high' })}>HQ</button>
+      <button title="Soft shading, glow, sharper picture and more lamps. Turn off to save power." className={s.quality === 'high' ? 'on' : ''} onClick={() => s.set({ quality: s.quality === 'high' ? 'low' : 'high' })}>HQ</button>
     </header>
   );
 }

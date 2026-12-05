@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { Footprint, Mount } from '../model/placement';
+import { mergeModel } from './merge';
 import { builders } from './models';
 
 export interface ItemDef extends Footprint {
@@ -95,6 +96,6 @@ export function instantiate(def: ItemDef, variant: number): THREE.Group {
   const color = def.variants[variant % def.variants.length];
   const key = `${def.id}:${color}`;
   let proto = prototypes.get(key);
-  if (!proto) prototypes.set(key, (proto = def.build(color)));
+  if (!proto) prototypes.set(key, (proto = mergeModel(def.build(color))));
   return proto.clone(true);
 }

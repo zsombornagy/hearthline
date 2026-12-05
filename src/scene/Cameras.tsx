@@ -7,6 +7,7 @@ import { findRooms } from '../model/rooms';
 import { walk, walkerHeight, type Walker } from '../model/walk';
 import { floorElevation, type Terrain } from '../model/types';
 import { useStore } from '../store/store';
+import { wake } from './render';
 
 /** Where the build cameras look; shared so switching views keeps your place. */
 const focus = new THREE.Vector3(0, 1, 0);
@@ -14,7 +15,11 @@ const orbitEye = new THREE.Vector3(13, 13, 17);
 
 const keys = new Set<string>();
 const typing = (e: Event) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
-window.addEventListener('keydown', (e) => !typing(e) && !e.ctrlKey && !e.metaKey && keys.add(e.code));
+window.addEventListener('keydown', (e) => {
+  if (typing(e) || e.ctrlKey || e.metaKey) return;
+  keys.add(e.code);
+  wake();
+});
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
 const axis = (plus: string[], minus: string[]) => Number(plus.some((k) => keys.has(k))) - Number(minus.some((k) => keys.has(k)));
@@ -28,9 +33,11 @@ function BuildCamera({ plan }: { plan: boolean }) {
 
   useEffect(() => {
     focus.y = floorElevation(floor) + 0.8;
+    wake();
   }, [floor]);
 
-  useFrame((_, dt) => {
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
     const c = controls.current;
     if (!c) return;
     const f = forwardInput();
@@ -44,11 +51,13 @@ function BuildCamera({ plan }: { plan: boolean }) {
       const move = ahead.multiplyScalar(f * speed).addScaledVector(right, s * speed);
       camera.position.add(move);
       c.target.add(move);
+      wake(100);
     }
     const lift = (focus.y - c.target.y) * Math.min(1, dt * 8);
     if (!f && !s && Math.abs(lift) > 1e-4) {
       c.target.y += lift;
       camera.position.y += lift;
+      wake(100);
     }
     c.update();
     focus.x = c.target.x;
@@ -114,6 +123,7 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
       if (!dragging && document.pointerLockElement !== el) return;
       look.current.yaw -= e.movementX * 0.0023;
       look.current.pitch = THREE.MathUtils.clamp(look.current.pitch - e.movementY * 0.0023, -1.4, 1.4);
+      wake(100);
     };
     el.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
@@ -138,11 +148,13 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
       const k = speed / Math.hypot(f, s);
       const delta = { x: (-Math.sin(yaw) * f + Math.cos(yaw) * s) * k, y: (-Math.cos(yaw) * f - Math.sin(yaw) * s) * k };
       state.current.walker = walk(project, state.current.walker, delta, itemDef);
+      wake(100);
     }
     const w = state.current.walker;
     if (w.floor !== floorIndex) useStore.setState({ floorIndex: w.floor });
     const target = walkerHeight(project, w, terrain) + 1.62;
     height.current = height.current === null ? target : THREE.MathUtils.damp(height.current, target, 14, dt);
+    if (Math.abs(height.current - target) > 0.002) wake(100);
     c.position.set(w.x, height.current, w.y);
     c.rotation.set(pitch, yaw, 0, 'YXZ');
   });

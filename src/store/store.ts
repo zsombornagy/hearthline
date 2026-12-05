@@ -3,6 +3,7 @@ import { createFloor, createProject, floorName, parseProject } from '../model/pr
 import type { BrushMode } from '../model/terrain';
 import { MAX_FLOORS, type Floor, type Project } from '../model/types';
 import { sampleProject } from '../model/sample';
+import { keepFloors, outerWalls } from '../model/rooms';
 
 export type Tool =
   | { type: 'select' }
@@ -81,7 +82,8 @@ function initialProject(): Project {
 export const onFloor = (index: number, fn: (f: Floor) => Floor) => (p: Project): Project => {
   const before = p.floors[index];
   if (!before) return p;
-  const after = fn(before);
+  let after = fn(before);
+  if (after.walls !== before.walls && after.roomStyles === before.roomStyles) after = keepFloors(before, after);
   return after === before ? p : { ...p, floors: p.floors.map((f, i) => (i === index ? after : f)) };
 };
 
@@ -146,7 +148,8 @@ export const useStore = create<State>((set, get) => ({
     if (n >= MAX_FLOORS) return;
     commit((p) => ({
       ...p,
-      floors: [...p.floors, createFloor(n)],
+      // A new storey starts with the outer walls of the one below, so it has a floor.
+      floors: [...p.floors, { ...createFloor(n), walls: outerWalls(p.floors[n - 1]) }],
       // Roofs that sat on the old top floor move up with the new storey.
       roofs: p.roofs.map((r) => (r.floorIndex === n - 1 ? { ...r, floorIndex: n } : r)),
     }));
