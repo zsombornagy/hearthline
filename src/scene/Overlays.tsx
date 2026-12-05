@@ -7,9 +7,9 @@ import { add, dist, lerp2, mul } from '../model/geometry';
 import { supportHeight } from '../model/ground';
 import { openingStyle } from '../model/openings';
 import { findRooms } from '../model/rooms';
-import { STAIR_RUN } from '../model/stairs';
+import { stairLayout, toWorld } from '../model/stairs';
 import { terrainHeight } from '../model/terrain';
-import { floorElevation, STOREY, WALL_HEIGHT, type Terrain, type Vec2 } from '../model/types';
+import { floorElevation, STOREY, WALL_HEIGHT, type Stair, type Terrain, type Vec2 } from '../model/types';
 import { wallLength } from '../model/walls';
 import { useStore } from '../store/store';
 import { buildStair } from './builders';
@@ -68,7 +68,7 @@ function SelectionOutline({ terrain }: { terrain: Terrain }) {
   }
   if (kind === 'stair') {
     const s = floor.stairs.find((x) => x.id === id);
-    return s ? <Outline size={[s.width, STOREY, STAIR_RUN]} position={[s.x, y, s.y]} rot={s.rot} /> : null;
+    return s ? <Outline size={stairBox(s)} position={[s.x, y, s.y]} rot={s.rot} /> : null;
   }
   if (kind === 'roof') {
     const r = project.roofs.find((x) => x.id === id);
@@ -94,12 +94,17 @@ function GhostItem({ catalogId, variant }: { catalogId: string; variant: number 
   return <primitive object={object} />;
 }
 
-function GhostStair({ width }: { width: number }) {
+const stairBox = (s: Stair): [number, number, number] => {
+  const [w, d] = stairLayout(s).size;
+  return [w, STOREY, d];
+};
+
+function GhostStair({ stair }: { stair: Stair }) {
   const object = useMemo(() => {
-    const o = buildStair({ id: 'ghost', x: 0, y: 0, rot: 0, width, material: 'oak' });
+    const o = buildStair(stair);
     o.traverse(preview);
     return o;
-  }, [width]);
+  }, [stair.shape, stair.mirror, stair.treads, stair.guard, stair.width]);
   return <primitive object={object} />;
 }
 
@@ -154,9 +159,9 @@ function GhostView({ terrain }: { terrain: Terrain }) {
       return (
         <>
           <group position={[s.x, y, s.y]} rotation={[0, -s.rot, 0]}>
-            <GhostStair width={s.width} />
+            <GhostStair stair={s} />
           </group>
-          <Outline size={[s.width, STOREY, STAIR_RUN]} position={[s.x, y, s.y]} rot={s.rot} color={ghost.problem ? BLOCKED : ACCENT} />
+          <Outline size={stairBox(s)} position={[s.x, y, s.y]} rot={s.rot} color={ghost.problem ? BLOCKED : ACCENT} />
           {ghost.problem && <Label at={s} y={y + STOREY + 0.3} text={ghost.problem} />}
         </>
       );
@@ -185,6 +190,42 @@ function RoomLabels() {
   );
 }
 
+/** Step lines and an arrow pointing up, so stairs read clearly from above. */
+function StairPlans() {
+  const floorIndex = useStore((s) => s.floorIndex);
+  const stairs = useStore((s) => s.project.floors[s.floorIndex].stairs);
+  const y = floorElevation(floorIndex) + 0.05;
+  return (
+    <>
+      {stairs.map((s) => {
+        const { steps, bottom, top } = stairLayout(s);
+        const point = (p: Vec2): [number, number, number] => {
+          const w = toWorld(s, p);
+          return [w.x, y, w.y];
+        };
+        const centres = steps.map((step) => mul(step.poly.reduce(add, { x: 0, y: 0 }), 1 / step.poly.length));
+        if (s.shape === 'u') {
+          const i = steps.findIndex((step) => step.landing);
+          const { x: before } = centres[i - 1];
+          const { x: after } = centres[i + 1];
+          centres.splice(i, 1, { x: before, y: centres[i].y }, { x: after, y: centres[i].y });
+        }
+        // A spiral's step centres sit near the pole; use the outer part of each tread.
+        const path = [bottom.at, ...(s.shape === 'spiral' ? steps.map((step) => mul(step.poly[2], 0.6)) : centres), top.at].map(point);
+        const side = { x: -top.dir.y * 0.14, y: top.dir.x * 0.14 };
+        const back = add(top.at, mul(top.dir, -0.22));
+        return (
+          <group key={s.id}>
+            {steps.map((step, i) => <Line key={i} points={[...step.poly, step.poly[0]].map(point)} color="#2b2a27" lineWidth={1} depthTest={false} raycast={() => null} />)}
+            <Line points={path} color={ACCENT} lineWidth={2} depthTest={false} raycast={() => null} />
+            <Line points={[add(back, side), top.at, add(back, mul(side, -1))].map(point)} color={ACCENT} lineWidth={2} depthTest={false} raycast={() => null} />
+          </group>
+        );
+      })}
+    </>
+  );
+}
+
 export function Overlays({ terrain }: { terrain: Terrain }) {
   const view = useStore((s) => s.view);
   if (view === 'walk') return null;
@@ -193,6 +234,7 @@ export function Overlays({ terrain }: { terrain: Terrain }) {
       <GhostView terrain={terrain} />
       <SelectionOutline terrain={terrain} />
       {view === 'plan' && <RoomLabels />}
+      {view === 'plan' && <StairPlans />}
     </>
   );
 }

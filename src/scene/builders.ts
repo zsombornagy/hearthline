@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { glass, Kit, matte, metal, wood } from '../catalog/kit';
 import { surface } from '../materials/materials';
-import { add, cross, dot, lerp2, mul, rectCorners, sub, v } from '../model/geometry';
+import { add, cross, dot, lerp2, mul, norm, perp, sub, v } from '../model/geometry';
 import { roofShape } from '../model/roof';
-import { STAIR_RISE, STAIR_RUN, STAIR_STEPS, STAIR_TREAD } from '../model/stairs';
-import { STOREY, WALL_HEIGHT, type Opening, type Roof, type Stair, type Vec2, type Wall } from '../model/types';
+import { SPIRAL_POLE, STAIR_RISE, stairLayout, type RailPoint } from '../model/stairs';
+import { STOREY, WALL_HEIGHT, type GuardStyle, type Opening, type Roof, type Stair, type Vec2, type Wall } from '../model/types';
 import { wallCorners, wallDir, wallLength, wallNormal, wallPieces, type WallPiece } from '../model/walls';
 import { openingStyle } from '../model/openings';
 import { mergeModel } from '../catalog/merge';
@@ -124,28 +124,91 @@ function openingParts(opening: Opening, thickness: number): THREE.Group {
 
 export const buildStair = (stair: Stair) => mergeModel(stairParts(stair));
 
+const TRIM = () => matte('#efece5', 0.6);
+const BLACK = () => metal('#25272a', 0.45);
+const OAK = () => wood('#a87f55');
+const GUARD_HEIGHT = 0.92;
+
+/** A plan polygon extruded between two heights. */
+function prism(poly: Vec2[], from: number, to: number, material: THREE.Material) {
+  const shape = new THREE.Shape(poly.map((p) => new THREE.Vector2(p.x, -p.y)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: to - from, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2).translate(0, from, 0);
+  return mesh(g, material);
+}
+
+/** An upright panel along a→b whose ends may sit at different heights. */
+function panel(a: RailPoint, b: RailPoint, from: number, to: number, thickness: number, material: THREE.Material) {
+  const d = norm(sub(b, a));
+  const side = mul(perp(d), thickness / 2);
+  const geo = new GeoBuilder();
+  const corner = (p: RailPoint, s: number, y: number) => p3(p.x + side.x * s, p.h + y, p.y + side.y * s);
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const quad = (pts: P[], facing: P) => geo.polygon(0, pts, [[0, 0], [length, 0], [length, to - from], [0, to - from]], facing);
+  for (const s of [1, -1]) quad([corner(a, s, from), corner(b, s, from), corner(b, s, to), corner(a, s, to)], p3(side.x * s, 0, side.y * s));
+  geo.polygon(0, [corner(a, 1, to), corner(b, 1, to), corner(b, -1, to), corner(a, -1, to)], [[0, 0], [length, 0], [length, thickness], [0, thickness]], p3(0, 1, 0));
+  for (const [p, s] of [[a, -1], [b, 1]] as const) geo.polygon(0, [corner(p, 1, from), corner(p, -1, from), corner(p, -1, to), corner(p, 1, to)], [[0, 0], [thickness, 0], [thickness, to - from], [0, to - from]], p3(d.x * s, 0, d.y * s));
+  const o = mesh(geo.build(1), material);
+  o.castShadow = !material.transparent;
+  return o;
+}
+
+/** Handrail with posts, glass or a solid side along a line. */
+function balustrade(k: Kit, line: RailPoint[], style: GuardStyle) {
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i];
+    const b = line[i + 1];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length < 0.02) continue;
+    if (style === 'solid') {
+      k.add(panel(a, b, -0.05, GUARD_HEIGHT, 0.06, TRIM()), panel(a, b, GUARD_HEIGHT, GUARD_HEIGHT + 0.04, 0.085, OAK()));
+      continue;
+    }
+    k.rod([a.x, a.h + GUARD_HEIGHT, a.y], [b.x, b.h + GUARD_HEIGHT, b.y], 0.028, OAK());
+    if (style === 'glass') k.add(panel(a, b, 0.08, GUARD_HEIGHT - 0.06, 0.012, glass()));
+    const count = Math.max(1, Math.round(length / (style === 'glass' ? 1.1 : 0.4)));
+    for (let j = 0; j <= count; j++) {
+      const p = lerp2(a, b, j / count);
+      const h = a.h + ((b.h - a.h) * j) / count;
+      k.rod([p.x, h, p.y], [p.x, h + GUARD_HEIGHT, p.y], style === 'glass' ? 0.018 : 0.012, BLACK());
+    }
+  }
+}
+
 function stairParts(stair: Stair): THREE.Group {
   const k = new Kit();
   const tread = surface(stair.material);
-  const w = stair.width;
-  const rail = metal('#25272a', 0.45);
-  for (let i = 0; i < STAIR_STEPS; i++) {
-    const z = -STAIR_RUN / 2 + STAIR_TREAD * (i + 0.5);
-    const top = STAIR_RISE * (i + 1);
-    k.box([w, 0.05, STAIR_TREAD + 0.025], [0, top - 0.05, z - 0.012], tread, 0.008);
-    k.box([w - 0.04, STAIR_RISE - 0.05, 0.025], [0, top - STAIR_RISE, z - STAIR_TREAD / 2 + 0.015], matte('#efece5', 0.6), 0.003);
-    for (const s of [-1, 1]) {
-      k.box([0.035, Math.min(top, 0.36), STAIR_TREAD], [s * (w / 2 - 0.018), Math.max(0, top - 0.4), z], matte('#efece5', 0.6), 0.003);
-      if (i % 2 === 0) k.rod([s * (w / 2 - 0.04), top, z], [s * (w / 2 - 0.04), top + 0.92, z], 0.012, rail);
+  const open = stair.treads === 'open';
+  const layout = stairLayout(stair);
+  const spiral = stair.shape === 'spiral';
+  for (const { poly, top, landing } of layout.steps) {
+    k.add(prism(poly, top - 0.05, top, tread));
+    // Closed stairs have a boxed-in underside that follows the steps.
+    if (!open) k.add(prism(poly, Math.max(0, top - (spiral ? STAIR_RISE + 0.03 : 0.36)), top - 0.05, TRIM()));
+    if (landing) {
+      const c = mul(poly.reduce(add, v(0, 0)), 1 / poly.length);
+      for (const p of poly) {
+        const q = lerp2(p, c, 0.1);
+        k.rod([q.x, 0, q.y], [q.x, top - 0.05, q.y], 0.03, BLACK());
+      }
     }
   }
-  const z0 = -STAIR_RUN / 2 + STAIR_TREAD / 2;
-  for (const s of [-1, 1]) k.rod([s * (w / 2 - 0.04), STAIR_RISE + 0.92, z0], [s * (w / 2 - 0.04), STOREY + 0.92, z0 + STAIR_RUN - STAIR_TREAD], 0.028, wood('#a87f55'));
+  if (spiral) k.cyl(SPIRAL_POLE, SPIRAL_POLE, STOREY + GUARD_HEIGHT, [0, 0, 0], BLACK());
+  else if (open) {
+    // Two steel stringers carry open treads.
+    for (const line of layout.banisters) for (let i = 0; i + 1 < line.length; i++) k.add(panel(line[i], line[i + 1], -0.2, -0.07, 0.04, BLACK()));
+  }
+  // Rail lines start at floor level, half a riser below the first tread.
+  for (const line of layout.banisters) balustrade(k, line.map((p) => ({ ...p, h: Math.min(STOREY, p.h + STAIR_RISE / 2) })), stair.guard ?? 'posts');
   return k.group;
 }
 
-/** Opening cut in the slab above a stair (the last step meets the landing). */
-export const stairHole = (s: Stair): Vec2[] => rectCorners(s, s.width, STAIR_RUN - 0.02, s.rot);
+/** Guard rails on the upper floor, around the stair opening. World plan coordinates. */
+export function buildGuards(runs: [Vec2, Vec2][], style: GuardStyle): THREE.Group {
+  const k = new Kit();
+  for (const [a, b] of runs) balustrade(k, [{ ...a, h: 0 }, { ...b, h: 0 }], style);
+  return mergeModel(k.group);
+}
 
 export function buildRoof(roof: Roof): THREE.Group {
   const group = new THREE.Group();

@@ -1,10 +1,10 @@
 /** First-person movement: wall, furniture and stair collision. */
-import { add, mul, projectOnSegment, rotate, sub, v } from './geometry';
+import { add, lineIntersect, mul, pointInPolygon, projectOnSegment, rotate, sub, v } from './geometry';
 import type { Footprint } from './placement';
 import { findRooms, roomAt } from './rooms';
-import { stairHeightAt } from './stairs';
+import { arrivalEdge, stairHeightAt, stairLayout, toLocal } from './stairs';
 import { terrainHeight } from './terrain';
-import { floorElevation, STOREY, type Project, type Terrain, type Vec2 } from './types';
+import { floorElevation, STOREY, type Project, type Stair, type Terrain, type Vec2 } from './types';
 import { wallLength } from './walls';
 
 export interface Walker {
@@ -48,15 +48,19 @@ function pushOut(project: Project, floor: number, p: Vec2, lookup: Lookup): Vec2
   return q;
 }
 
+/** Largest change of height in one small step; more means crossing a banister. */
+const MAX_RISE = 0.35;
+
 function move(project: Project, w: Walker, to: Vec2, lookup: Lookup): Walker {
   if (w.stair) {
     const base = project.floors.findIndex((f) => f.stairs.some((s) => s.id === w.stair));
     const stair = project.floors[base]?.stairs.find((s) => s.id === w.stair);
     if (!stair) return { x: to.x, y: to.y, floor: w.floor };
-    if (stairHeightAt(stair, to) !== null) return { ...w, x: to.x, y: to.y };
     const h = stairHeightAt(stair, w) ?? 0;
-    if (h < STEP_ON) return { x: to.x, y: to.y, floor: base };
-    if (h > STOREY - STEP_ON && project.floors[base + 1]) return { x: to.x, y: to.y, floor: base + 1 };
+    const next = stairHeightAt(stair, to);
+    if (next !== null) return Math.abs(next - h) > MAX_RISE ? w : { ...w, x: to.x, y: to.y };
+    if (h > STOREY - STEP_ON && project.floors[base + 1] && arrives(stair, w, to)) return { x: to.x, y: to.y, floor: base + 1 };
+    if (h < STEP_ON && !pointInPolygon(toLocal(stair, to), stairLayout(stair).outline)) return { x: to.x, y: to.y, floor: base };
     // The banisters stop you stepping off the side.
     return w;
   }
@@ -65,13 +69,20 @@ function move(project: Project, w: Walker, to: Vec2, lookup: Lookup): Walker {
     for (const stair of project.floors[base].stairs) {
       const h = stairHeightAt(stair, to);
       if (h === null) continue;
-      const entry = fromTop ? h > STOREY - STEP_ON : h < STEP_ON;
+      const entry = fromTop ? h > STOREY - STEP_ON && arrives(stair, w, to) : h < STEP_ON;
       return entry ? { x: to.x, y: to.y, floor: w.floor, stair: stair.id } : w;
     }
   }
   const p = pushOut(project, w.floor, to, lookup);
   if (w.floor > 0 && !roomAt(findRooms(project.floors[w.floor].walls), p)) return w;
   return { x: p.x, y: p.y, floor: w.floor };
+}
+
+/** Does this step cross the edge where the stair meets the floor above? */
+function arrives(stair: Stair, from: Vec2, to: Vec2) {
+  const [a, b] = arrivalEdge(stair);
+  const hit = lineIntersect(from, sub(to, from), a, sub(b, a));
+  return !!hit && hit.t >= -1e-6 && hit.t <= 1 + 1e-6 && hit.u >= -0.02 && hit.u <= 1.02;
 }
 
 export function walk(project: Project, from: Walker, delta: Vec2, lookup: Lookup): Walker {

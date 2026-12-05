@@ -22,7 +22,7 @@ garden, then walk through it.
 - **Doors and windows:** 11 styles, resizable, sliding along walls
 - **Finishes:** photographed and generated floor, wall and roof materials with normal and roughness maps
 - **Furnishing:** more than 50 items with colour options; wall snapping and stacking on tables
-- **Multiple floors:** staircases that snap to walls, check that they fit and cut their own openings in the floor above
+- **Multiple floors:** straight, L, U and spiral staircases with open or closed steps and post, glass or solid sides; they snap to walls, check that they fit, and cut and rail their own openings in the floor above
 - **Roofs:** gable, hip, shed and flat, with adjustable pitch and overhang
 - **Garden:** terrain sculpting, ground surfaces, planting and outdoor furniture
 - **Views:** top-down plan with room areas, 3D with wall cutaway, and first-person walking with collision, stairs and opening doors
@@ -52,6 +52,7 @@ npm run dev
 | Orbit / pan / zoom | Right-drag / middle-drag or WASD / scroll |
 | Plan, 3D, walk | `1`, `2`, `3` |
 | Rotate | `R` (`Shift+R` reverses) |
+| Mirror a staircase | `F` |
 | Duplicate / delete | `Ctrl/Cmd+D` / `Delete` |
 | Undo / redo | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` |
 | Change floor | `Page Up` / `Page Down` |
@@ -84,7 +85,7 @@ Each push to `main` then tests, builds and publishes the site.
 ## Limitations and ideas
 
 - Mouse and keyboard only; no touch controls yet
-- Stairs are straight flights
+- Every staircase rises exactly one storey in 16 steps
 - Roof sections are rectangles and do not merge into one another
 - Could add scanned furniture models and HDRI skies
 

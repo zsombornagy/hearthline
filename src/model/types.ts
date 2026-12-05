@@ -42,6 +42,10 @@ export interface Item {
   variant: number;
 }
 
+export type StairShape = 'straight' | 'l' | 'u' | 'spiral';
+export type TreadStyle = 'closed' | 'open';
+export type GuardStyle = 'posts' | 'glass' | 'solid';
+
 export interface Stair {
   id: string;
   /** Centre of the footprint. */
@@ -50,6 +54,12 @@ export interface Stair {
   rot: number;
   width: number;
   material: string;
+  /** Missing on houses saved before there was a choice: straight. */
+  shape?: StairShape;
+  /** Turn the other way. */
+  mirror?: boolean;
+  treads?: TreadStyle;
+  guard?: GuardStyle;
 }
 
 export interface RoomStyle {

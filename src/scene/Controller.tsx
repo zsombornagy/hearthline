@@ -11,7 +11,7 @@ import { findRooms, paintRoom, roomAt, roomFloorMaterial } from '../model/rooms'
 import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { makeRoof } from '../model/roof';
 import { applyBrush } from '../model/terrain';
-import { floorElevation, WALL_HEIGHT, type Floor, type Vec2, type Wall } from '../model/types';
+import { floorElevation, WALL_HEIGHT, type Floor, type Stair, type Vec2, type Wall } from '../model/types';
 import { addWall, fitOpening, nearestWall, wallNormal } from '../model/walls';
 import { addStair, floorAbove, remove } from '../store/actions';
 import { useStore, type Selection } from '../store/store';
@@ -157,7 +157,8 @@ export function Controller() {
         const offset = near && fitOpening(floor, near.wall, free ? near.offset : snap(near.offset, 0.1), style.width);
         showGhost(near && offset != null ? { type: 'opening', wall: near.wall, offset, style: style.id } : null);
       } else if (tool.type === 'stair') {
-        let stair = { id: 'ghost', x: snap(raw.x, 0.1), y: snap(raw.y, 0.1), rot: quarterTurn(useGhost.getState().rotation, 0), width: 1, material: 'oak' };
+        const { rotation, stair: draft } = useGhost.getState();
+        let stair: Stair = { ...draft, id: 'ghost', x: snap(raw.x, 0.1), y: snap(raw.y, 0.1), rot: quarterTurn(rotation, 0), material: 'oak' };
         if (!free) stair = snapStair(floor, stair);
         showGhost({ type: 'stair', stair, problem: stairProblem(floor, floorAbove(s.project, s.floorIndex), stair) });
       } else if (tool.type === 'paint' && tool.target === 'floor') {
@@ -345,7 +346,7 @@ export function Controller() {
           showGhost(null);
         }
       }),
-      useGhost.subscribe((s, prev) => s.rotation !== prev.rotation && last && hover(last)),
+      useGhost.subscribe((s, prev) => (s.rotation !== prev.rotation || s.stair !== prev.stair) && last && hover(last)),
     ];
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);

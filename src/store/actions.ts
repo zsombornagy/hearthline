@@ -2,7 +2,7 @@ import { itemDef } from '../catalog/catalog';
 import { uid } from '../model/id';
 import { createFloor } from '../model/project';
 import { outerWalls } from '../model/rooms';
-import { quarterTurn, stairProblem } from '../model/stairs';
+import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { MAX_FLOORS, type Floor, type Project, type Stair } from '../model/types';
 import { removeWall } from '../model/walls';
 import { useStore, type Selection } from './store';
@@ -28,7 +28,7 @@ export function rotateSelection(delta: number) {
   if (!s) return;
   const turn = <T extends { id: string; rot: number }>(list: T[]) => list.map((x) => (x.id === s.id ? { ...x, rot: x.rot + delta } : x));
   if (s.kind === 'item') commitFloor((f) => ({ ...f, items: turn(f.items) }));
-  if (s.kind === 'stair') commitFloor((f) => ({ ...f, stairs: f.stairs.map((x) => (x.id === s.id ? { ...x, rot: quarterTurn(x.rot, Math.sign(delta)) } : x)) }));
+  if (s.kind === 'stair') changeStair(s.id, (x) => ({ rot: quarterTurn(x.rot, Math.sign(delta)) }));
   if (s.kind === 'roof') commit((p: Project) => ({ ...p, roofs: turn(p.roofs) }));
   if (s.kind === 'opening') commitFloor((f) => ({ ...f, openings: f.openings.map((o) => (o.id === s.id ? { ...o, flip: !o.flip } : o)) }));
 }
@@ -64,4 +64,25 @@ export function addStair(stair: Stair) {
   set({ message: '' });
   useStore.getState().setTool({ type: 'select' });
   useStore.getState().select({ kind: 'stair', id: built.id });
+}
+
+/**
+ * Edit a staircase on the active floor. A change that would make a fitting stair
+ * stop fitting is nudged against nearby walls, and refused if that is not enough.
+ * With `live`, the caller has already taken an undo checkpoint.
+ */
+export function changeStair(id: string, change: (s: Stair) => Partial<Stair>, live = false) {
+  const { project, floorIndex, commitFloor, mutateFloor, set } = useStore.getState();
+  const floor = project.floors[floorIndex];
+  const old = floor.stairs.find((x) => x.id === id);
+  if (!old) return;
+  const upper = floorAbove(project, floorIndex);
+  let next = { ...old, ...change(old) };
+  const problem = stairProblem(floor, upper, next);
+  if (problem && !stairProblem(floor, upper, old)) {
+    next = snapStair(floor, next, 0.8);
+    if (stairProblem(floor, upper, next)) return set({ message: `Not changed. ${problem}` });
+  }
+  set({ message: '' });
+  (live ? mutateFloor : commitFloor)((f) => ({ ...f, stairs: f.stairs.map((x) => (x.id === id ? next : x)) }));
 }

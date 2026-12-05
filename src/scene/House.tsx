@@ -11,7 +11,8 @@ import { terrainHeight } from '../model/terrain';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
-import { buildOpening, buildRoof, buildStair, buildWall, stairHole } from './builders';
+import { guardRuns, stairOpenings } from '../model/stairs';
+import { buildGuards, buildOpening, buildRoof, buildStair, buildWall } from './builders';
 import { GeoBuilder, triangles } from './geo';
 import { wake } from './render';
 
@@ -106,9 +107,9 @@ function RoomView({ floor, index, room, holes, ceilingHoles }: { floor: Floor; i
     () => {
       const g = new GeoBuilder();
       const inner = room.holes.flatMap(triangles);
-      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...holes.map(stairHole)])) g.slab(0, piece, [], 0.002, true);
+      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...holes.flatMap(stairOpenings)])) g.slab(0, piece, [], 0.002, true);
       const c = new GeoBuilder();
-      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...ceilingHoles.map(stairHole)])) c.slab(0, piece, [], WALL_HEIGHT - 0.004, false);
+      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...ceilingHoles.flatMap(stairOpenings)])) c.slab(0, piece, [], WALL_HEIGHT - 0.004, false);
       return [g.build(1), c.build(1)];
     },
     [key],
@@ -147,9 +148,25 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
 }
 
 function StairView({ stair, index }: { stair: Stair; index: number }) {
-  const object = useMemo(() => buildStair(stair), [stair.width, stair.material]);
+  const object = useDisposed(() => buildStair(stair), [stair.width, stair.material, stair.shape, stair.mirror, stair.treads, stair.guard], meshGeometries);
   return (
     <group position={[stair.x, 0, stair.y]} rotation={[0, -stair.rot, 0]} userData={{ pick: { kind: 'stair', id: stair.id, floor: index } }}>
+      <primitive object={object} />
+    </group>
+  );
+}
+
+const meshGeometries = (g: THREE.Group) => {
+  const list: THREE.BufferGeometry[] = [];
+  g.traverse((o) => void (o instanceof THREE.Mesh && list.push(o.geometry)));
+  return list;
+};
+
+/** Rails around the opening where a stair from the floor below arrives. */
+function GuardView({ floor, index, stair }: { floor: Floor; index: number; stair: Stair }) {
+  const object = useDisposed(() => buildGuards(guardRuns(floor, stair), stair.guard ?? 'posts'), [floor.walls, stair], meshGeometries);
+  return (
+    <group userData={{ pick: { kind: 'stair', id: stair.id, floor: index - 1 } }}>
       <primitive object={object} />
     </group>
   );
@@ -166,6 +183,7 @@ function FloorView({ index, terrain, display }: { index: number; terrain: Terrai
       {rooms.map((r, i) => <RoomView key={i} floor={floor} index={index} room={r} holes={below?.stairs ?? none} ceilingHoles={floor.stairs} />)}
       {floor.items.map((item) => <ItemView key={item.id} item={item} index={index} rooms={rooms} walls={floor.walls} terrain={terrain} open={display !== 'up'} />)}
       {floor.stairs.map((s) => <StairView key={s.id} stair={s} index={index} />)}
+      {below?.stairs.map((s) => <GuardView key={s.id} floor={floor} index={index} stair={s} />)}
     </group>
   );
 }

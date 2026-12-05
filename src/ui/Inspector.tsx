@@ -4,9 +4,10 @@ import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { findRooms, paintRoom, roomFloorMaterial } from '../model/rooms';
 import type { Floor, Item, Opening, Roof, RoofType, Stair, Wall } from '../model/types';
 import { fitOpening, wallLength } from '../model/walls';
-import { duplicateSelection, remove, rotateSelection } from '../store/actions';
+import { changeStair, duplicateSelection, remove, rotateSelection } from '../store/actions';
 import { useStore } from '../store/store';
 import { Swatches } from './Panels';
+import { StairOptions } from './StairOptions';
 
 function Range({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (n: number) => void }) {
   return (
@@ -110,14 +111,15 @@ function RoofPanel({ roof }: { roof: Roof }) {
 }
 
 function StairPanel({ stair }: { stair: Stair }) {
-  const { commitFloor, mutateFloor } = useStore.getState();
-  const change = (c: Partial<Stair>) => (f: Floor) => ({ ...f, stairs: patch(f.stairs, stair.id, c) });
+  const { commitFloor } = useStore.getState();
+  const value = { shape: stair.shape ?? 'straight', mirror: stair.mirror ?? false, treads: stair.treads ?? 'closed', guard: stair.guard ?? 'posts' };
   return (
     <>
       <h2>Staircase</h2>
-      <Range label="Width" value={stair.width} min={0.8} max={1.8} step={0.05} unit=" m" onChange={(width) => mutateFloor(change({ width }))} />
-      <h3>Treads</h3>
-      <Swatches list={materialsIn('floor')} value={stair.material} onPick={(material) => commitFloor(change({ material }))} />
+      <StairOptions value={value} onChange={(c) => changeStair(stair.id, () => c)} />
+      <Range label="Width" value={stair.width} min={0.8} max={1.8} step={0.05} unit=" m" onChange={(width) => changeStair(stair.id, () => ({ width }), true)} />
+      <h3>Tread finish</h3>
+      <Swatches list={materialsIn('floor')} value={stair.material} onPick={(material) => commitFloor((f) => ({ ...f, stairs: patch(f.stairs, stair.id, { material }) }))} />
       <button onClick={() => rotateSelection(Math.PI / 2)}>Rotate 90°</button>
     </>
   );

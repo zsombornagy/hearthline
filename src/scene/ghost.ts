@@ -12,5 +12,12 @@ export type Ghost =
   | { type: 'area'; polygon: Vec2[] }
   | { type: 'brush'; at: Vec2; radius: number };
 
-export const useGhost = create<{ ghost: Ghost | null; rotation: number }>(() => ({ ghost: null, rotation: 0 }));
+/** Choices for the next staircase. */
+export type StairDraft = Required<Pick<Stair, 'shape' | 'mirror' | 'treads' | 'guard' | 'width'>>;
+
+export const useGhost = create<{ ghost: Ghost | null; rotation: number; stair: StairDraft }>(() => ({
+  ghost: null,
+  rotation: 0,
+  stair: { shape: 'straight', mirror: false, treads: 'closed', guard: 'posts', width: 1 },
+}));
 export const showGhost = (ghost: Ghost | null) => useGhost.setState({ ghost });

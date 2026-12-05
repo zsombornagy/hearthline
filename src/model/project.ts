@@ -33,7 +33,7 @@ export function parseProject(json: string): Project {
     if (!f.walls.every((w: any) => isPt(w.a) && isPt(w.b) && isNum(w.thickness) && w.thickness > 0)) fail('broken wall');
     if (!f.openings.every((o: any) => isNum(o.offset) && isNum(o.width) && isNum(o.height) && isNum(o.sill))) fail('broken opening');
     if (!f.items.every((i: any) => isPt(i) && isNum(i.rot) && typeof i.catalogId === 'string')) fail('broken item');
-    if (!f.stairs.every((s: any) => isPt(s) && isNum(s.rot) && isNum(s.width))) fail('broken stair');
+    if (!f.stairs.every((s: any) => isPt(s) && isNum(s.rot) && isNum(s.width) && s.width > 0 && s.width < 5 && [undefined, 'straight', 'l', 'u', 'spiral'].includes(s.shape))) fail('broken stair');
     if (!f.roomStyles.every((s: any) => isPt(s.at) && typeof s.floor === 'string')) fail('broken room style');
   }
   if (!Array.isArray(data.roofs) || !data.roofs.every((r: any) => isPt(r) && isNum(r.width) && isNum(r.depth) && isNum(r.pitch))) fail('broken roof');

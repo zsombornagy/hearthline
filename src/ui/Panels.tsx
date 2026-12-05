@@ -6,6 +6,9 @@ import { roofForFloor } from '../model/roof';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
 import { useStore, type Tool } from '../store/store';
 import { Icon } from './icons';
+import { stairLayout } from '../model/stairs';
+import { useGhost } from '../scene/ghost';
+import { StairOptions } from './StairOptions';
 import { useThumbnails } from './thumbnails';
 
 const TOOLS: { type: Tool['type']; name: string; make: Tool }[] = [
@@ -163,9 +166,22 @@ function Garden() {
   );
 }
 
+function Stairs() {
+  const draft = useGhost((s) => s.stair);
+  const change = (c: Partial<typeof draft>) => useGhost.setState({ stair: { ...draft, ...c } });
+  const [w, d] = stairLayout(draft).size;
+  return (
+    <>
+      <StairOptions value={draft} onChange={change} />
+      <label className="field">Width<input type="range" min={0.8} max={1.8} step={0.05} value={draft.width} onChange={(e) => change({ width: Number(e.target.value) })} /></label>
+      <p>Takes {w.toFixed(1)} × {d.toFixed(1)} m, plus room to step on and off.</p>
+    </>
+  );
+}
+
 export function Panel() {
   const type = useStore((s) => s.tool.type);
-  const body = type === 'item' ? <Furnish /> : type === 'paint' ? <Paint /> : type === 'opening' ? <Doors /> : type === 'roof' ? <RoofPanel /> : type === 'terrain' ? <Garden /> : null;
+  const body = type === 'item' ? <Furnish /> : type === 'paint' ? <Paint /> : type === 'opening' ? <Doors /> : type === 'roof' ? <RoofPanel /> : type === 'terrain' ? <Garden /> : type === 'stair' ? <Stairs /> : null;
   if (!body) return null;
   return (
     <aside className="panel left">

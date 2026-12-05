@@ -8,7 +8,7 @@ const HINTS: Record<Tool['type'], string> = {
   opening: 'Point at a wall and click',
   item: 'Click to place · R rotates · Alt places freely · Esc to stop',
   paint: 'Pick a finish, then click a floor or wall · Drag to floor several rooms',
-  stair: 'Click to place · R turns · Snaps to walls · Red means it does not fit',
+  stair: 'Click to place · R turns · F mirrors · Red means it does not fit',
   roof: 'Drag a rectangle, or use the automatic button',
   terrain: 'Drag on the ground to shape or surface it',
   delete: 'Click anything to remove it',
