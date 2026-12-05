@@ -1,0 +1,195 @@
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { instantiate, itemDef } from '../catalog/catalog';
+import { matte } from '../catalog/kit';
+import { surface } from '../materials/materials';
+import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
+import { findRooms, roomFloorMaterial, wallRoomSides, type Room } from '../model/rooms';
+import { terrainHeight } from '../model/terrain';
+import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Wall } from '../model/types';
+import { nearestWall, wallLength, wallNormal } from '../model/walls';
+import { useStore } from '../store/store';
+import { buildOpening, buildRoof, buildStair, buildWall, stairHole } from './builders';
+import { GeoBuilder } from './geo';
+
+/** Free GPU buffers of generated geometry when it is replaced. */
+function useDisposed<T>(make: () => T, deps: unknown[], geometries: (t: T) => THREE.BufferGeometry[]) {
+  const value = useMemo(make, deps);
+  useEffect(() => () => geometries(value).forEach((g) => g.dispose()), [value]);
+  return value;
+}
+
+type WallDisplay = 'up' | 'cutaway' | 'down';
+const STUB = 0.16;
+/** Walls currently shown as stubs, so that things hung on them can hide too. */
+const loweredWalls = new Set<string>();
+
+function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index: number; wall: Wall; rooms: Room[]; display: WallDisplay }) {
+  const openings = floor.openings.filter((o) => o.wallId === wall.id);
+  const signature = JSON.stringify(openings);
+  const below = index === 0 ? 0 : SLAB;
+  const full = useDisposed(() => buildWall(floor.walls, wall, openings, WALL_HEIGHT, below), [floor.walls, wall, signature, below], (m) => [m.geometry]);
+  const stub = useDisposed(() => buildWall(floor.walls, wall, openings.filter((o) => o.kind === 'door'), STUB, below), [floor.walls, wall, signature, below], (m) => [m.geometry]);
+  const foundation = useDisposed(() => {
+    if (index !== 0) return null;
+    const m = buildWall(floor.walls, wall, [], 0.001, floorElevation(0) + 0.05);
+    m.material = matte('#8d877d', 0.95);
+    return m;
+  }, [floor.walls, wall, index], (m) => (m ? [m.geometry] : []));
+  const doors = useMemo(
+    () =>
+      openings.map((o) => {
+        const g = buildOpening(o, wall.thickness);
+        const L = wallLength(wall);
+        const c = lerp2(wall.a, wall.b, o.offset / L);
+        g.position.set(c.x, o.sill, c.y);
+        g.rotation.y = -Math.atan2(wall.b.y - wall.a.y, wall.b.x - wall.a.x);
+        g.userData.pick = { kind: 'opening', id: o.id, floor: index };
+        return g;
+      }),
+    [signature, wall, index],
+  );
+  const sides = useMemo(() => wallRoomSides(wall, rooms), [wall, rooms]);
+  const tall = useRef<THREE.Group>(null);
+  const low = useRef<THREE.Group>(null);
+  const mid = mul(add(wall.a, wall.b), 0.5);
+  const n = wallNormal(wall);
+
+  useFrame(({ camera }, dt) => {
+    let lowered = display === 'down';
+    if (display === 'cutaway') {
+      const facingA = (camera.position.x - mid.x) * n.x + (camera.position.z - mid.y) * n.y > 0;
+      lowered = facingA ? sides[1] : sides[0];
+    }
+    tall.current!.visible = !lowered;
+    if (lowered) loweredWalls.add(wall.id);
+    else loweredWalls.delete(wall.id);
+    low.current!.visible = lowered;
+    const walking = useStore.getState().view === 'walk';
+    for (const g of doors) {
+      const near = walking && Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z) < 1.7 && Math.abs(camera.position.y - floorElevation(index) - 1.6) < 1;
+      for (const leaf of g.getObjectsByProperty('name', 'leaf')) leaf.rotation.y = THREE.MathUtils.damp(leaf.rotation.y, near ? leaf.userData.swing * 1.55 : 0, 6, dt);
+    }
+  });
+
+  return (
+    <group userData={{ pick: { kind: 'wall', id: wall.id, floor: index } }}>
+      <group ref={tall}>
+        <primitive object={full} />
+        {doors.map((d) => <primitive key={d.uuid} object={d} />)}
+      </group>
+      <group ref={low}>
+        <primitive object={stub} />
+      </group>
+      {foundation && <primitive object={foundation} />}
+    </group>
+  );
+}
+
+function RoomView({ floor, index, room, holes, ceilingHoles }: { floor: Floor; index: number; room: Room; holes: Stair[]; ceilingHoles: Stair[] }) {
+  const material = roomFloorMaterial(floor, room);
+  const inside = (list: Stair[]) => list.map(stairHole).filter((h) => h.every((p) => pointInPolygon(p, room.polygon)));
+  const key = JSON.stringify([room.polygon, holes, ceilingHoles]);
+  const [ground, ceiling] = useDisposed(
+    () => {
+      const g = new GeoBuilder();
+      g.slab(0, room.polygon, inside(holes), 0.002, true);
+      const c = new GeoBuilder();
+      c.slab(0, room.polygon, inside(ceilingHoles), WALL_HEIGHT - 0.004, false);
+      return [g.build(1), c.build(1)];
+    },
+    [key],
+    (list) => list,
+  );
+  return (
+    <>
+      <mesh geometry={ground} material={surface(material)} receiveShadow userData={{ pick: { kind: 'room', id: `${room.inner.x},${room.inner.y}`, floor: index } }} />
+      <mesh geometry={ceiling} material={matte('#f2efe8', 0.95)} castShadow raycast={() => null} />
+    </>
+  );
+}
+
+function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; index: number; rooms: Room[]; walls: Wall[]; terrain: Terrain; open: boolean }) {
+  const def = itemDef(item.catalogId);
+  const object = useMemo(() => def && instantiate(def, item.variant), [def, item.variant]);
+  const group = useRef<THREE.Group>(null);
+  const host = useMemo(() => {
+    if (def?.mount !== 'wall') return undefined;
+    // The wall behind the item is the one nearest to its back.
+    const back = add(item, rotate({ x: 0, y: -def.size[2] / 2 }, item.rot));
+    return nearestWall(walls, back, 0.3)?.wall.id;
+  }, [def, item, walls]);
+  useFrame(() => {
+    if (group.current) group.current.visible = !host || !loweredWalls.has(host);
+  });
+  // Flush ceiling fittings would float in mid-air once the room is opened up.
+  if (!object || (open && def!.id === 'ceilingLight')) return null;
+  const outside = index === 0 && !rooms.some((r) => pointInPolygon(item, r.polygon));
+  const ground = outside ? terrainHeight(terrain, item) - floorElevation(0) : 0;
+  return (
+    <group ref={group} position={[item.x, ground + item.elevation + (def!.mount === 'rug' ? 0.004 : 0), item.y]} rotation={[0, -item.rot, 0]} userData={{ pick: { kind: 'item', id: item.id, floor: index } }}>
+      <primitive object={object} />
+    </group>
+  );
+}
+
+function StairView({ stair, index }: { stair: Stair; index: number }) {
+  const object = useMemo(() => buildStair(stair), [stair.width, stair.material]);
+  return (
+    <group position={[stair.x, 0, stair.y]} rotation={[0, -stair.rot, 0]} userData={{ pick: { kind: 'stair', id: stair.id, floor: index } }}>
+      <primitive object={object} />
+    </group>
+  );
+}
+
+function FloorView({ index, terrain, display }: { index: number; terrain: Terrain; display: WallDisplay }) {
+  const floor = useStore((s) => s.project.floors[index]);
+  const below = useStore((s) => s.project.floors[index - 1]);
+  const rooms = useMemo(() => findRooms(floor.walls), [floor.walls]);
+  const none: Stair[] = [];
+  return (
+    <group position={[0, floorElevation(index), 0]}>
+      {floor.walls.map((w) => <WallView key={w.id} floor={floor} index={index} wall={w} rooms={rooms} display={display} />)}
+      {rooms.map((r, i) => <RoomView key={i} floor={floor} index={index} room={r} holes={below?.stairs ?? none} ceilingHoles={floor.stairs} />)}
+      {floor.items.map((item) => <ItemView key={item.id} item={item} index={index} rooms={rooms} walls={floor.walls} terrain={terrain} open={display !== 'up'} />)}
+      {floor.stairs.map((s) => <StairView key={s.id} stair={s} index={index} />)}
+    </group>
+  );
+}
+
+function Roofs() {
+  const roofs = useStore((s) => s.project.roofs);
+  return (
+    <>
+      {roofs.map((r) => <RoofView key={r.id} roof={r} />)}
+    </>
+  );
+}
+
+function RoofView({ roof }: { roof: ReturnType<typeof useStore.getState>['project']['roofs'][number] }) {
+  const object = useDisposed(() => buildRoof(roof), [roof.width, roof.depth, roof.pitch, roof.overhang, roof.type, roof.material, roof.gableMaterial], (g) => g.children.flatMap((c) => (c instanceof THREE.Mesh ? [c.geometry] : [])));
+  return (
+    <group position={[roof.x, floorElevation(roof.floorIndex) + WALL_HEIGHT, roof.y]} rotation={[0, -roof.rot, 0]} userData={{ pick: { kind: 'roof', id: roof.id, floor: roof.floorIndex } }}>
+      <primitive object={object} />
+    </group>
+  );
+}
+
+export function House({ terrain }: { terrain: Terrain }) {
+  const count = useStore((s) => s.project.floors.length);
+  const active = useStore((s) => s.floorIndex);
+  const view = useStore((s) => s.view);
+  const exterior = useStore((s) => s.exterior);
+  const wallMode = useStore((s) => s.wallMode);
+  const everything = view === 'walk' || (exterior && view !== 'plan');
+  const visible = everything ? count : active + 1;
+  return (
+    <>
+      {Array.from({ length: visible }, (_, i) => (
+        <FloorView key={i} index={i} terrain={terrain} display={!everything && view === 'orbit' && i === active ? wallMode : 'up'} />
+      ))}
+      {everything && <Roofs />}
+    </>
+  );
+}

@@ -1,0 +1,100 @@
+import type * as THREE from 'three';
+import type { Footprint, Mount } from '../model/placement';
+import { builders } from './models';
+
+export interface ItemDef extends Footprint {
+  id: string;
+  name: string;
+  category: string;
+  variants: string[];
+  light?: { y: number; color: string; intensity: number; distance: number };
+  /** Blocks the walking camera. */
+  solid: boolean;
+  build: (color: string) => THREE.Group;
+}
+
+const WOODS = ['#a87f55', '#4a3526', '#d4bd98', '#26262a'];
+const FABRICS = ['#8d9aa0', '#b98d6a', '#5f6e58', '#3d4b63', '#d8d0c2', '#8c4a3c'];
+const CABINETS = ['#e9e6de', '#44564c', '#2f3d4f', '#b9a58a'];
+const METALS = ['#27292c', '#c9a25e', '#c8cbce'];
+const CERAMICS = ['#e9e4da', '#b86a4c', '#3f5a66', '#2c2d30'];
+const WHITES = ['#f4f3ef', '#d9d4c8', '#4a4d52'];
+const GREENS = ['#46702c', '#6b8a35', '#8a5a2a'];
+
+type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid'>>;
+const item = (id: keyof typeof builders, name: string, category: string, size: [number, number, number], variants: string[], extra: Extra = {}): ItemDef => {
+  const mount: Mount = extra.mount ?? 'floor';
+  return { id, name, category, size, variants, mount, solid: mount === 'floor', build: builders[id], ...extra };
+};
+const lamp = (y: number, intensity: number, distance = 7) => ({ y, color: '#ffd7a3', intensity, distance });
+
+export const CATALOG: ItemDef[] = [
+  item('sofa', 'Three-seat sofa', 'Living', [2.3, 0.86, 0.92], FABRICS),
+  item('loveseat', 'Two-seat sofa', 'Living', [1.7, 0.86, 0.92], FABRICS),
+  item('armchair', 'Armchair', 'Living', [0.98, 0.86, 0.92], FABRICS),
+  item('coffeeTable', 'Coffee table', 'Living', [1.15, 0.42, 0.62], WOODS, { surface: 0.42 }),
+  item('sideTable', 'Side table', 'Living', [0.54, 0.55, 0.54], WOODS, { surface: 0.55 }),
+  item('tvUnit', 'TV and unit', 'Living', [1.8, 1.38, 0.43], WOODS),
+  item('bookshelf', 'Bookshelf', 'Living', [1, 2, 0.32], WOODS),
+  item('fireplace', 'Fireplace', 'Living', [1.55, 2.75, 0.55], ['#d9d3c7', '#8b8780', '#3b3c3f'], { light: { y: 0.4, color: '#ff9340', intensity: 5, distance: 5 } }),
+  item('rug', 'Area rug', 'Living', [2.6, 0.015, 1.8], FABRICS, { mount: 'rug' }),
+  item('diningTable', 'Dining table', 'Dining', [1.8, 0.76, 0.95], WOODS, { surface: 0.76 }),
+  item('roundTable', 'Round table', 'Dining', [1.2, 0.75, 1.2], WOODS, { surface: 0.75 }),
+  item('diningChair', 'Dining chair', 'Dining', [0.46, 0.9, 0.48], WOODS),
+  item('sideboard', 'Sideboard', 'Dining', [1.6, 0.8, 0.44], WOODS, { surface: 0.8 }),
+  item('counter', 'Counter', 'Kitchen', [0.6, 0.9, 0.63], CABINETS, { surface: 0.9 }),
+  item('counterWide', 'Wide counter', 'Kitchen', [1.2, 0.9, 0.63], CABINETS, { surface: 0.9 }),
+  item('sink', 'Sink counter', 'Kitchen', [1.2, 0.9, 0.63], CABINETS),
+  item('stove', 'Range cooker', 'Kitchen', [0.62, 0.9, 0.63], ['#e9e6de']),
+  item('fridge', 'Fridge', 'Kitchen', [0.72, 1.92, 0.72], ['#aeb3b7', '#303236', '#e8e6df']),
+  item('island', 'Kitchen island', 'Kitchen', [1.84, 0.91, 0.94], CABINETS, { surface: 0.91 }),
+  item('wallCabinet', 'Wall cabinet', 'Kitchen', [0.9, 0.7, 0.37], CABINETS, { mount: 'wall', height: 1.45 }),
+  item('stool', 'Bar stool', 'Kitchen', [0.38, 0.69, 0.38], FABRICS),
+  item('bedDouble', 'Double bed', 'Bedroom', [1.74, 1.08, 2.2], FABRICS),
+  item('bedSingle', 'Single bed', 'Bedroom', [1.09, 1.08, 2.2], FABRICS),
+  item('nightstand', 'Nightstand', 'Bedroom', [0.49, 0.52, 0.42], WOODS, { surface: 0.52 }),
+  item('wardrobe', 'Wardrobe', 'Bedroom', [1.5, 2.2, 0.61], WOODS),
+  item('dresser', 'Dresser', 'Bedroom', [1.1, 0.85, 0.5], WOODS, { surface: 0.85 }),
+  item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES),
+  item('bathtub', 'Freestanding bath', 'Bathroom', [1.9, 0.83, 0.82], WHITES),
+  item('shower', 'Walk-in shower', 'Bathroom', [0.95, 2.15, 0.95], WHITES),
+  item('vanity', 'Vanity basin', 'Bathroom', [0.94, 1.1, 0.5], WOODS),
+  item('desk', 'Desk', 'Office', [1.4, 0.75, 0.7], WOODS, { surface: 0.75 }),
+  item('officeChair', 'Office chair', 'Office', [0.62, 1.2, 0.6], FABRICS),
+  item('laptop', 'Laptop', 'Office', [0.34, 0.25, 0.27], ['#b9bdc1', '#3a3d42'], { mount: 'surface' }),
+  item('floorLamp', 'Floor lamp', 'Lighting', [0.44, 1.65, 0.44], METALS, { light: lamp(1.45, 6) }),
+  item('tableLamp', 'Table lamp', 'Lighting', [0.3, 0.44, 0.3], CERAMICS, { mount: 'surface', light: lamp(0.35, 2.5, 5) }),
+  item('pendant', 'Pendant', 'Lighting', [0.52, 0.9, 0.52], METALS, { mount: 'ceiling', light: lamp(-0.05, 8) }),
+  item('ceilingLight', 'Ceiling light', 'Lighting', [0.44, 0.08, 0.44], METALS, { mount: 'ceiling', light: lamp(-0.15, 8, 8) }),
+  item('wallLamp', 'Wall light', 'Lighting', [0.16, 0.22, 0.17], METALS, { mount: 'wall', height: 1.6, light: lamp(0.15, 2.5, 4) }),
+  item('plant', 'Potted plant', 'Decor', [0.6, 1.28, 0.6], CERAMICS),
+  item('vase', 'Vase with stems', 'Decor', [0.18, 0.5, 0.18], CERAMICS, { mount: 'surface' }),
+  item('bookStack', 'Book stack', 'Decor', [0.28, 0.1, 0.2], FABRICS, { mount: 'surface' }),
+  item('painting', 'Painting', 'Decor', [0.9, 0.65, 0.045], ['#7891a3', '#b9745b', '#6f8267'], { mount: 'wall', height: 1.25 }),
+  item('mirror', 'Mirror', 'Decor', [0.7, 0.95, 0.04], METALS, { mount: 'wall', height: 1.05 }),
+  item('curtains', 'Curtains', 'Decor', [2.2, 2.4, 0.13], FABRICS, { mount: 'wall', height: 0 }),
+  item('tree', 'Broadleaf tree', 'Garden', [0.5, 4.8, 0.5], GREENS),
+  item('pine', 'Pine tree', 'Garden', [0.8, 4.4, 0.8], ['#2c5238', '#3d6247']),
+  item('bush', 'Shrub', 'Garden', [1, 0.85, 1], GREENS),
+  item('hedge', 'Hedge', 'Garden', [1.2, 0.95, 0.5], ['#42632a', '#5c7a33']),
+  item('flowers', 'Flower box', 'Garden', [1, 0.46, 0.4], ['#d9566b', '#e8c04a', '#8f6fc2', '#f1efe9']),
+  item('patioTable', 'Patio table', 'Garden', [1, 0.73, 1], WOODS, { surface: 0.73 }),
+  item('lounger', 'Sun lounger', 'Garden', [0.72, 0.9, 1.95], FABRICS),
+  item('parasol', 'Parasol', 'Garden', [0.6, 2.45, 0.6], ['#e6ddc8', '#a8503e', '#46635a']),
+  item('fence', 'Fence panel', 'Garden', [1.54, 1.1, 0.12], ['#e4e0d6', '#8d6847']),
+  item('pathLight', 'Path light', 'Garden', [0.2, 0.7, 0.2], METALS, { light: lamp(0.62, 1.5, 4) }),
+];
+
+const byId = new Map(CATALOG.map((d) => [d.id, d]));
+export const itemDef = (id: string) => byId.get(id);
+export const CATEGORIES = [...new Set(CATALOG.map((d) => d.category))];
+
+const prototypes = new Map<string, THREE.Group>();
+/** A fresh instance of a catalogue model, sharing geometry with its siblings. */
+export function instantiate(def: ItemDef, variant: number): THREE.Group {
+  const color = def.variants[variant % def.variants.length];
+  const key = `${def.id}:${color}`;
+  let proto = prototypes.get(key);
+  if (!proto) prototypes.set(key, (proto = def.build(color)));
+  return proto.clone(true);
+}

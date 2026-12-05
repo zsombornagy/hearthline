@@ -1,0 +1,188 @@
+/** Placement previews, selection outlines and measurements. */
+import { Html, Line } from '@react-three/drei';
+import { useMemo } from 'react';
+import * as THREE from 'three';
+import { instantiate, itemDef } from '../catalog/catalog';
+import { add, dist, lerp2, mul } from '../model/geometry';
+import { supportHeight } from '../model/ground';
+import { openingStyle } from '../model/openings';
+import { findRooms } from '../model/rooms';
+import { STAIR_RUN } from '../model/stairs';
+import { terrainHeight } from '../model/terrain';
+import { floorElevation, STOREY, WALL_HEIGHT, type Terrain, type Vec2 } from '../model/types';
+import { wallLength } from '../model/walls';
+import { useStore } from '../store/store';
+import { buildStair } from './builders';
+import { useGhost } from './ghost';
+
+const ACCENT = '#ffb547';
+
+function Label({ at, y, text }: { at: Vec2; y: number; text: string }) {
+  return (
+    <Html position={[at.x, y, at.y]} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+      <div className="measure">{text}</div>
+    </Html>
+  );
+}
+
+function Outline({ size, position, rot }: { size: [number, number, number]; position: [number, number, number]; rot: number }) {
+  const geometry = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(size[0] + 0.04, size[1] + 0.04, size[2] + 0.04)), [size[0], size[1], size[2]]);
+  return (
+    <lineSegments geometry={geometry} position={[position[0], position[1] + size[1] / 2, position[2]]} rotation={[0, -rot, 0]} raycast={() => null} renderOrder={10}>
+      <lineBasicMaterial color={ACCENT} depthTest={false} toneMapped={false} />
+    </lineSegments>
+  );
+}
+
+const heading = (a: Vec2, b: Vec2) => Math.atan2(b.y - a.y, b.x - a.x);
+
+function SelectionOutline({ terrain }: { terrain: Terrain }) {
+  const selection = useStore((s) => s.selection);
+  const project = useStore((s) => s.project);
+  const floorIndex = useStore((s) => s.floorIndex);
+  const floor = project.floors[floorIndex];
+  if (!selection) return null;
+  const y = floorElevation(floorIndex);
+  const { kind, id } = selection;
+  if (kind === 'item') {
+    const item = floor.items.find((i) => i.id === id);
+    const def = item && itemDef(item.catalogId);
+    if (!item || !def) return null;
+    const base = supportHeight(project, floorIndex, item, findRooms(floor.walls), terrain) + item.elevation;
+    return <Outline size={def.size} position={[item.x, base, item.y]} rot={item.rot} />;
+  }
+  if (kind === 'wall' || kind === 'opening') {
+    const opening = floor.openings.find((o) => o.id === id);
+    const wall = floor.walls.find((w) => w.id === (opening?.wallId ?? id));
+    if (!wall) return null;
+    const L = wallLength(wall);
+    const c = lerp2(wall.a, wall.b, opening ? opening.offset / L : 0.5);
+    const size: [number, number, number] = opening ? [opening.width, opening.height, wall.thickness + 0.05] : [L, WALL_HEIGHT, wall.thickness];
+    return (
+      <>
+        <Outline size={size} position={[c.x, y + (opening?.sill ?? 0), c.y]} rot={heading(wall.a, wall.b)} />
+        <Label at={c} y={y + WALL_HEIGHT + 0.25} text={`${(opening ? opening.width : L).toFixed(2)} m`} />
+      </>
+    );
+  }
+  if (kind === 'stair') {
+    const s = floor.stairs.find((x) => x.id === id);
+    return s ? <Outline size={[s.width, STOREY, STAIR_RUN]} position={[s.x, y, s.y]} rot={s.rot} /> : null;
+  }
+  if (kind === 'roof') {
+    const r = project.roofs.find((x) => x.id === id);
+    return r ? <Outline size={[r.width, 0.2, r.depth]} position={[r.x, floorElevation(r.floorIndex) + WALL_HEIGHT, r.y]} rot={r.rot} /> : null;
+  }
+  const room = findRooms(floor.walls).find((r) => `${r.inner.x},${r.inner.y}` === id);
+  if (!room) return null;
+  return <Line points={[...room.polygon, room.polygon[0]].map((p) => [p.x, y + 0.03, p.y] as [number, number, number])} color={ACCENT} lineWidth={3} />;
+}
+
+function GhostItem({ catalogId, variant }: { catalogId: string; variant: number }) {
+  const object = useMemo(() => {
+    const o = instantiate(itemDef(catalogId)!, variant);
+    o.traverse((c) => (c.raycast = () => {}));
+    return o;
+  }, [catalogId, variant]);
+  return <primitive object={object} />;
+}
+
+function GhostStair({ width }: { width: number }) {
+  const object = useMemo(() => {
+    const o = buildStair({ id: 'ghost', x: 0, y: 0, rot: 0, width, material: 'oak' });
+    o.traverse((c) => (c.raycast = () => {}));
+    return o;
+  }, [width]);
+  return <primitive object={object} />;
+}
+
+function GhostView({ terrain }: { terrain: Terrain }) {
+  const ghost = useGhost((s) => s.ghost);
+  const floorIndex = useStore((s) => s.floorIndex);
+  const walls = useStore((s) => s.project.floors[s.floorIndex].walls);
+  if (!ghost) return null;
+  const y = floorElevation(floorIndex);
+  const flat = (p: Vec2, lift = 0.05): [number, number, number] => [p.x, y + lift, p.y];
+  switch (ghost.type) {
+    case 'cursor':
+      return (
+        <mesh position={flat(ghost.at)} rotation-x={-Math.PI / 2} raycast={() => null}>
+          <ringGeometry args={[0.1, 0.15, 24]} />
+          <meshBasicMaterial color={ACCENT} depthTest={false} toneMapped={false} />
+        </mesh>
+      );
+    case 'segment':
+    case 'rect': {
+      const { a, b } = ghost;
+      const corners = ghost.type === 'segment' ? [a, b] : [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }, a];
+      const edges = ghost.type === 'segment' ? [[a, b]] : [[a, { x: b.x, y: a.y }], [{ x: b.x, y: a.y }, b]];
+      return (
+        <>
+          {[0.05, WALL_HEIGHT].map((h) => <Line key={h} points={corners.map((p) => flat(p, h))} color={ACCENT} lineWidth={3} depthTest={false} />)}
+          {corners.map((p, i) => <Line key={i} points={[flat(p, 0.05), flat(p, WALL_HEIGHT)]} color={ACCENT} lineWidth={1} />)}
+          {edges.map(([p, q], i) => dist(p, q) > 0.1 && <Label key={i} at={mul(add(p, q), 0.5)} y={y + 0.4} text={`${dist(p, q).toFixed(2)} m`} />)}
+        </>
+      );
+    }
+    case 'item': {
+      const def = itemDef(ghost.catalogId)!;
+      const p = ghost.placement;
+      const base = supportHeight(useStore.getState().project, floorIndex, p, findRooms(walls), terrain) + p.elevation;
+      return (
+        <>
+          <group position={[p.x, base, p.y]} rotation={[0, -p.rot, 0]}>
+            <GhostItem catalogId={ghost.catalogId} variant={ghost.variant} />
+          </group>
+          <Outline size={def.size} position={[p.x, base, p.y]} rot={p.rot} />
+        </>
+      );
+    }
+    case 'opening': {
+      const s = openingStyle(ghost.style);
+      const c = lerp2(ghost.wall.a, ghost.wall.b, ghost.offset / wallLength(ghost.wall));
+      return <Outline size={[s.width, s.height, ghost.wall.thickness + 0.06]} position={[c.x, y + s.sill, c.y]} rot={heading(ghost.wall.a, ghost.wall.b)} />;
+    }
+    case 'stair': {
+      const s = ghost.stair;
+      return (
+        <>
+          <group position={[s.x, y, s.y]} rotation={[0, -s.rot, 0]}>
+            <GhostStair width={s.width} />
+          </group>
+          <Outline size={[s.width, STOREY, STAIR_RUN]} position={[s.x, y, s.y]} rot={s.rot} />
+        </>
+      );
+    }
+    case 'brush': {
+      const points = Array.from({ length: 49 }, (_, i) => {
+        const a = (i / 48) * Math.PI * 2;
+        const p = { x: ghost.at.x + Math.cos(a) * ghost.radius, y: ghost.at.y + Math.sin(a) * ghost.radius };
+        return [p.x, terrainHeight(terrain, p) + 0.08, p.y] as [number, number, number];
+      });
+      return <Line points={points} color={ACCENT} lineWidth={2} />;
+    }
+  }
+}
+
+function RoomLabels() {
+  const floorIndex = useStore((s) => s.floorIndex);
+  const walls = useStore((s) => s.project.floors[s.floorIndex].walls);
+  const rooms = useMemo(() => findRooms(walls), [walls]);
+  return (
+    <>
+      {rooms.map((r, i) => <Label key={i} at={r.inner} y={floorElevation(floorIndex) + 0.2} text={`${r.area.toFixed(1)} m²`} />)}
+    </>
+  );
+}
+
+export function Overlays({ terrain }: { terrain: Terrain }) {
+  const view = useStore((s) => s.view);
+  if (view === 'walk') return null;
+  return (
+    <>
+      <GhostView terrain={terrain} />
+      <SelectionOutline terrain={terrain} />
+      {view === 'plan' && <RoomLabels />}
+    </>
+  );
+}

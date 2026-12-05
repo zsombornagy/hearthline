@@ -1,0 +1,15 @@
+import { create } from 'zustand';
+import type { Placement } from '../model/placement';
+import type { Stair, Vec2, Wall } from '../model/types';
+
+export type Ghost =
+  | { type: 'segment'; a: Vec2; b: Vec2 }
+  | { type: 'cursor'; at: Vec2 }
+  | { type: 'rect'; a: Vec2; b: Vec2 }
+  | { type: 'item'; catalogId: string; variant: number; placement: Placement }
+  | { type: 'opening'; wall: Wall; offset: number; style: string }
+  | { type: 'stair'; stair: Stair }
+  | { type: 'brush'; at: Vec2; radius: number };
+
+export const useGhost = create<{ ghost: Ghost | null; rotation: number }>(() => ({ ghost: null, rotation: 0 }));
+export const showGhost = (ghost: Ghost | null) => useGhost.setState({ ghost });

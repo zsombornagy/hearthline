@@ -1,0 +1,157 @@
+import { itemDef } from '../catalog/catalog';
+import { materialsIn } from '../materials/materials';
+import { openingStyle, OPENING_STYLES } from '../model/openings';
+import { findRooms, paintRoom, roomFloorMaterial } from '../model/rooms';
+import type { Floor, Item, Opening, Roof, RoofType, Stair, Wall } from '../model/types';
+import { fitOpening, wallLength } from '../model/walls';
+import { duplicateSelection, remove, rotateSelection } from '../store/actions';
+import { useStore } from '../store/store';
+import { Swatches } from './Panels';
+
+function Range({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (n: number) => void }) {
+  return (
+    <label className="field">
+      <span>{label}<b>{value.toFixed(step < 1 ? 2 : 0)}{unit}</b></span>
+      <input
+        type="range" min={min} max={max} step={step} value={value}
+        // One undo step per slider drag.
+        onPointerDown={() => useStore.getState().checkpoint()}
+        onKeyDown={() => useStore.getState().checkpoint()}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  );
+}
+
+const patch = <T extends { id: string }>(list: T[], id: string, change: Partial<T>) => list.map((x) => (x.id === id ? { ...x, ...change } : x));
+
+function ItemPanel({ item }: { item: Item }) {
+  const { commitFloor, mutateFloor } = useStore.getState();
+  const def = itemDef(item.catalogId);
+  if (!def) return null;
+  return (
+    <>
+      <h2>{def.name}</h2>
+      <p>{def.size[0].toFixed(2)} × {def.size[2].toFixed(2)} × {def.size[1].toFixed(2)} m</p>
+      <div className="variants">
+        {def.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={item.variant === i ? 'on' : ''} onClick={() => commitFloor((f) => ({ ...f, items: patch(f.items, item.id, { variant: i }) }))} />)}
+      </div>
+      <Range label="Height above floor" value={item.elevation} min={0} max={2.7} step={0.01} unit=" m" onChange={(elevation) => mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { elevation }) }))} />
+      <div className="row">
+        <button onClick={() => rotateSelection(Math.PI / 4)}>Rotate (R)</button>
+        <button onClick={duplicateSelection}>Duplicate</button>
+      </div>
+    </>
+  );
+}
+
+function OpeningPanel({ opening, floor }: { opening: Opening; floor: Floor }) {
+  const { commitFloor, mutateFloor } = useStore.getState();
+  const wall = floor.walls.find((w) => w.id === opening.wallId)!;
+  const change = (c: Partial<Opening>) => (f: Floor) => ({ ...f, openings: patch(f.openings, opening.id, c) });
+  const resize = (width: number) => mutateFloor((f) => {
+    const offset = fitOpening(f, wall, opening.offset, width, opening.id);
+    return offset == null ? f : change({ width, offset })(f);
+  });
+  return (
+    <>
+      <h2>{openingStyle(opening.style).name}</h2>
+      <select value={opening.style} onChange={(e) => commitFloor(change({ style: e.target.value }))}>
+        {OPENING_STYLES.filter((s) => s.kind === opening.kind).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>
+      <Range label="Width" value={opening.width} min={0.5} max={3.5} step={0.05} unit=" m" onChange={resize} />
+      <Range label="Height" value={opening.height} min={0.4} max={2.75 - opening.sill} step={0.05} unit=" m" onChange={(height) => mutateFloor(change({ height }))} />
+      {opening.kind === 'window' && <Range label="Sill height" value={opening.sill} min={0.05} max={2.75 - opening.height} step={0.05} unit=" m" onChange={(sill) => mutateFloor(change({ sill }))} />}
+      {opening.kind === 'door' && <button onClick={() => rotateSelection(0)}>Swap hinge side</button>}
+    </>
+  );
+}
+
+function WallPanel({ wall }: { wall: Wall }) {
+  const { commitFloor, mutateFloor } = useStore.getState();
+  const change = (c: Partial<Wall>) => (f: Floor) => ({ ...f, walls: patch(f.walls, wall.id, c) });
+  return (
+    <>
+      <h2>Wall</h2>
+      <p>{wallLength(wall).toFixed(2)} m long</p>
+      <Range label="Thickness" value={wall.thickness} min={0.08} max={0.4} step={0.01} unit=" m" onChange={(thickness) => mutateFloor(change({ thickness }))} />
+      {(['matA', 'matB'] as const).map((side, i) => (
+        <section key={side}>
+          <h3>Face {i + 1}</h3>
+          <Swatches list={materialsIn('wall')} value={wall[side]} onPick={(id) => commitFloor(change({ [side]: id }))} />
+        </section>
+      ))}
+    </>
+  );
+}
+
+function RoofPanel({ roof }: { roof: Roof }) {
+  const { commit, mutate } = useStore.getState();
+  const change = (c: Partial<Roof>) => (p: ReturnType<typeof useStore.getState>['project']) => ({ ...p, roofs: patch(p.roofs, roof.id, c) });
+  return (
+    <>
+      <h2>Roof</h2>
+      <div className="chips">{(['gable', 'hip', 'shed', 'flat'] as RoofType[]).map((t) => <button key={t} className={roof.type === t ? 'on' : ''} onClick={() => commit(change({ type: t }))}>{t}</button>)}</div>
+      {roof.type !== 'flat' && <Range label="Pitch" value={roof.pitch} min={8} max={55} step={1} unit="°" onChange={(pitch) => mutate(change({ pitch }))} />}
+      <Range label="Overhang" value={roof.overhang} min={0} max={1.2} step={0.05} unit=" m" onChange={(overhang) => mutate(change({ overhang }))} />
+      <Range label="Length" value={roof.width} min={1} max={30} step={0.1} unit=" m" onChange={(width) => mutate(change({ width }))} />
+      <Range label="Span" value={roof.depth} min={1} max={30} step={0.1} unit=" m" onChange={(depth) => mutate(change({ depth }))} />
+      <h3>Covering</h3>
+      <Swatches list={materialsIn('roof')} value={roof.material} onPick={(material) => commit(change({ material }))} />
+      {roof.type !== 'hip' && roof.type !== 'flat' && (
+        <>
+          <h3>Gable ends</h3>
+          <Swatches list={materialsIn('wall')} value={roof.gableMaterial} onPick={(gableMaterial) => commit(change({ gableMaterial }))} />
+        </>
+      )}
+      <button onClick={() => rotateSelection(Math.PI / 2)}>Turn ridge 90°</button>
+    </>
+  );
+}
+
+function StairPanel({ stair }: { stair: Stair }) {
+  const { commitFloor, mutateFloor } = useStore.getState();
+  const change = (c: Partial<Stair>) => (f: Floor) => ({ ...f, stairs: patch(f.stairs, stair.id, c) });
+  return (
+    <>
+      <h2>Staircase</h2>
+      <Range label="Width" value={stair.width} min={0.8} max={1.8} step={0.05} unit=" m" onChange={(width) => mutateFloor(change({ width }))} />
+      <h3>Treads</h3>
+      <Swatches list={materialsIn('floor')} value={stair.material} onPick={(material) => commitFloor(change({ material }))} />
+      <button onClick={() => rotateSelection(Math.PI / 2)}>Rotate 90°</button>
+    </>
+  );
+}
+
+export function Inspector() {
+  const selection = useStore((s) => s.selection);
+  const project = useStore((s) => s.project);
+  const floorIndex = useStore((s) => s.floorIndex);
+  if (!selection) return null;
+  const floor = project.floors[floorIndex];
+  const { id, kind } = selection;
+  let body = null;
+  if (kind === 'item') { const x = floor.items.find((i) => i.id === id); body = x && <ItemPanel item={x} />; }
+  if (kind === 'opening') { const x = floor.openings.find((i) => i.id === id); body = x && <OpeningPanel opening={x} floor={floor} />; }
+  if (kind === 'wall') { const x = floor.walls.find((i) => i.id === id); body = x && <WallPanel wall={x} />; }
+  if (kind === 'roof') { const x = project.roofs.find((i) => i.id === id); body = x && <RoofPanel roof={x} />; }
+  if (kind === 'stair') { const x = floor.stairs.find((i) => i.id === id); body = x && <StairPanel stair={x} />; }
+  if (kind === 'room') {
+    const room = findRooms(floor.walls).find((r) => `${r.inner.x},${r.inner.y}` === id);
+    body = room && (
+      <>
+        <h2>Room</h2>
+        <p>{room.area.toFixed(1)} m²</p>
+        <h3>Flooring</h3>
+        <Swatches list={materialsIn('floor')} value={roomFloorMaterial(floor, room)} onPick={(m) => useStore.getState().commitFloor((f) => paintRoom(f, room, m))} />
+      </>
+    );
+  }
+  if (!body) return null;
+  return (
+    <aside className="panel right" key={id}>
+      {body}
+      {kind !== 'room' && <button className="danger" onClick={() => remove(selection)}>Delete</button>}
+    </aside>
+  );
+}

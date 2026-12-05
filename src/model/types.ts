@@ -1,0 +1,116 @@
+/** Plan coordinates are metres. Plan `y` maps to world `z`. */
+export interface Vec2 {
+  x: number;
+  y: number;
+}
+
+export interface Wall {
+  id: string;
+  a: Vec2;
+  b: Vec2;
+  thickness: number;
+  /** Material on the side to the left of a→b (normal = perp(b - a)). */
+  matA: string;
+  /** Material on the opposite side. */
+  matB: string;
+}
+
+export type OpeningKind = 'door' | 'window';
+
+export interface Opening {
+  id: string;
+  wallId: string;
+  kind: OpeningKind;
+  style: string;
+  /** Distance in metres from wall point `a` to the centre of the opening. */
+  offset: number;
+  width: number;
+  height: number;
+  sill: number;
+  flip: boolean;
+}
+
+export interface Item {
+  id: string;
+  catalogId: string;
+  x: number;
+  y: number;
+  /** Rotation around the vertical axis, radians. */
+  rot: number;
+  /** Height of the item's base above the floor. */
+  elevation: number;
+  variant: number;
+}
+
+export interface Stair {
+  id: string;
+  /** Centre of the footprint. */
+  x: number;
+  y: number;
+  rot: number;
+  width: number;
+  material: string;
+}
+
+export interface RoomStyle {
+  /** Any point inside the room; survives most wall edits. */
+  at: Vec2;
+  floor: string;
+}
+
+export interface Floor {
+  id: string;
+  name: string;
+  walls: Wall[];
+  openings: Opening[];
+  items: Item[];
+  stairs: Stair[];
+  roomStyles: RoomStyle[];
+}
+
+export type RoofType = 'gable' | 'hip' | 'flat' | 'shed';
+
+export interface Roof {
+  id: string;
+  /** The roof rests on top of the walls of this floor. */
+  floorIndex: number;
+  x: number;
+  y: number;
+  width: number;
+  depth: number;
+  rot: number;
+  type: RoofType;
+  /** Degrees. */
+  pitch: number;
+  overhang: number;
+  material: string;
+  gableMaterial: string;
+}
+
+export interface Terrain {
+  /** Edge length of the square plot in metres. */
+  size: number;
+  /** Vertices per edge. */
+  res: number;
+  heights: number[];
+  /** Ground cover index per vertex, see GROUND_COVERS. */
+  paint: number[];
+}
+
+export interface Project {
+  version: 1;
+  name: string;
+  floors: Floor[];
+  roofs: Roof[];
+  terrain: Terrain;
+  /** Hour of day, 0–24. */
+  timeOfDay: number;
+}
+
+export const WALL_HEIGHT = 2.8;
+export const SLAB = 0.2;
+export const STOREY = WALL_HEIGHT + SLAB;
+/** Top of the ground floor above terrain zero. */
+export const BASE = 0.12;
+export const floorElevation = (index: number) => BASE + index * STOREY;
+export const MAX_FLOORS = 4;
