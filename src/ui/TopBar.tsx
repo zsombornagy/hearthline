@@ -3,7 +3,7 @@ import { parseProject } from '../model/project';
 import { sampleProject } from '../model/sample';
 import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
-import { download, fileName } from './files';
+import { download, fileName, saveHouse } from './files';
 import { Icon } from './icons';
 
 const VIEWS: [ViewMode, string][] = [['plan', 'Plan'], ['orbit', '3D'], ['walk', 'Walk']];
@@ -24,11 +24,7 @@ export function TopBar() {
       s.set({ message: (e as Error).message });
     }
   };
-  const save = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(s.project)], { type: 'application/json' }));
-    download(fileName(s.project.name, 'house.json'), url);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const save = () => saveHouse(s.project, s.project.name);
   const photo = () => {
     const image = takePhoto();
     if (image) download(fileName(s.project.name, 'png'), image);
@@ -73,6 +69,7 @@ export function TopBar() {
           <button key={id} className={s.view === id ? 'on' : ''} title={`Shortcut ${i + 1}`} onClick={(e) => { s.setView(id); e.currentTarget.blur(); }}>{name}</button>
         ))}
       </div>
+      <button title="Keyboard shortcuts (?)" onClick={() => s.set({ help: !s.help })}>Keys</button>
       <button title="Soft shading, glow, sharper picture and more lamps. Turn off to save power." className={s.quality === 'high' ? 'on' : ''} onClick={() => s.set({ quality: s.quality === 'high' ? 'low' : 'high' })}>HQ</button>
     </header>
   );

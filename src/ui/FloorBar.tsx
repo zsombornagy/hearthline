@@ -12,6 +12,7 @@ const HINTS: Record<Tool['type'], string> = {
   roof: 'Drag a rectangle, or use the automatic button',
   terrain: 'Drag on the ground to shape or surface it',
   delete: 'Click anything to remove it',
+  dropper: 'Click a floor, wall or piece of furniture to copy it · Esc to cancel',
 };
 
 export function FloorBar() {

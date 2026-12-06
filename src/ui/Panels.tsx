@@ -4,35 +4,26 @@ import { materialsIn, swatch, type MaterialDef } from '../materials/materials';
 import { OPENING_STYLES } from '../model/openings';
 import { roofForFloor } from '../model/roof';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
-import { useStore, type Tool } from '../store/store';
+import { useStore } from '../store/store';
 import { Icon } from './icons';
+import { keyFor, useKeymap } from './keymap';
+import { TOOLS } from './tools';
 import { stairLayout } from '../model/stairs';
 import { useGhost } from '../scene/ghost';
 import { StairOptions } from './StairOptions';
 import { useThumbnails } from './thumbnails';
 
-const TOOLS: { type: Tool['type']; name: string; make: Tool }[] = [
-  { type: 'select', name: 'Select', make: { type: 'select' } },
-  { type: 'room', name: 'Room', make: { type: 'room' } },
-  { type: 'wall', name: 'Wall', make: { type: 'wall' } },
-  { type: 'opening', name: 'Doors', make: { type: 'opening', style: 'interior' } },
-  { type: 'paint', name: 'Paint', make: { type: 'paint', material: 'oak', target: 'floor' } },
-  { type: 'item', name: 'Furnish', make: { type: 'item', catalogId: 'sofa', variant: 0 } },
-  { type: 'stair', name: 'Stairs', make: { type: 'stair' } },
-  { type: 'roof', name: 'Roof', make: { type: 'roof' } },
-  { type: 'terrain', name: 'Garden', make: { type: 'terrain' } },
-  { type: 'delete', name: 'Delete', make: { type: 'delete' } },
-];
-
 export function ToolRail() {
   const type = useStore((s) => s.tool.type);
   const setTool = useStore((s) => s.setTool);
+  useKeymap((s) => s.overrides);
   return (
     <nav className="rail">
       {TOOLS.map((t) => (
         <button key={t.type} className={type === t.type ? 'on' : ''} onClick={(e) => { setTool(t.make); e.currentTarget.blur(); }}>
           <Icon name={t.type} />
           <span>{t.name}</span>
+          <kbd>{keyFor(t.action)}</kbd>
         </button>
       ))}
     </nav>

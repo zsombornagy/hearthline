@@ -15,7 +15,8 @@ export type Tool =
   | { type: 'stair' }
   | { type: 'roof' }
   | { type: 'terrain' }
-  | { type: 'delete' };
+  | { type: 'delete' }
+  | { type: 'dropper' };
 
 export type ViewMode = 'plan' | 'orbit' | 'walk';
 export type WallMode = 'up' | 'cutaway' | 'down';
@@ -42,6 +43,9 @@ interface State {
   wallMode: WallMode;
   exterior: boolean;
   quality: 'high' | 'low';
+  grid: boolean;
+  snapping: boolean;
+  help: boolean;
   tool: Tool;
   selection: Selection | null;
   brush: Brush;
@@ -63,7 +67,7 @@ interface State {
   addFloor: () => void;
   removeTopFloor: () => void;
   setView: (v: ViewMode) => void;
-  set: (patch: Partial<Pick<State, 'wallMode' | 'exterior' | 'quality' | 'brush' | 'message'>>) => void;
+  set: (patch: Partial<Pick<State, 'wallMode' | 'exterior' | 'quality' | 'brush' | 'message' | 'grid' | 'snapping' | 'help'>>) => void;
 }
 
 const SAVE_KEY = 'hearthline.project.v1';
@@ -98,6 +102,9 @@ export const useStore = create<State>((set, get) => ({
   wallMode: 'cutaway',
   exterior: true,
   quality: 'high',
+  grid: false,
+  snapping: true,
+  help: false,
   tool: { type: 'select' },
   selection: null,
   brush: { mode: 'raise', radius: 3, strength: 0.08, cover: 2 },

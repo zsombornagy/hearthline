@@ -47,16 +47,33 @@ npm run dev
 
 ## Controls
 
-| Action | Input |
+The keys follow The Sims 4 and inZOI where they agree. Press `?` in the app for
+the full list; every key can be rebound there, and your choices are remembered.
+
+| Action | Keys |
 | --- | --- |
-| Orbit / pan / zoom | Right-drag / middle-drag or WASD / scroll |
-| Plan, 3D, walk | `1`, `2`, `3` |
-| Rotate | `R` (`Shift+R` reverses) |
-| Mirror a staircase | `F` |
-| Duplicate / delete | `Ctrl/Cmd+D` / `Delete` |
-| Undo / redo | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` |
-| Change floor | `Page Up` / `Page Down` |
-| Place without snapping | Hold `Alt` |
+| Move camera / faster | `W` `A` `S` `D` or arrows / hold `Shift` |
+| Lower / raise camera | `Q` / `E` |
+| Orbit / pan / zoom | right-drag / middle-drag / scroll |
+| Select, room, wall | `V`, `R`, `B` |
+| Door, window | `O`, `N` |
+| Floor finish, wall paint | `F`, `P` |
+| Furnish, stairs, roof, garden | `M`, `U`, `H`, `J` |
+| Demolish, eyedropper | `K`, `I` |
+| Plan / 3D / walk | `T` toggles plan and 3D; `1`, `2`, `3` |
+| Floor up / down | `Page Up` / `Page Down` |
+| Walls up / down | `Home` / `End` |
+| Grid, snapping, day or night | `G`, `X`, `L` |
+| Rotate | `Z` / `C` or `,` / `.` |
+| Raise / lower an item | `9` / `0` |
+| Stair width or brush size | `]` / `[` |
+| Next / previous colour | `=` / `-` |
+| Mirror a staircase | `Shift+F` |
+| Place without snapping | hold `Alt` |
+| Copy, cut, paste, duplicate | `Ctrl/Cmd+C`, `X`, `V`, `D` |
+| Undo / redo | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Y` or `Ctrl/Cmd+Shift+Z` |
+| Save to a file | `Ctrl/Cmd+S` |
+| Delete / cancel | `Delete` or `Backspace` / `Esc` |
 
 ## How it is put together
 

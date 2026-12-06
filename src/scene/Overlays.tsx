@@ -226,11 +226,35 @@ function StairPlans() {
   );
 }
 
+/** A metre grid with quarter-metre lines, laid on the floor being built. */
+function GridOverlay() {
+  const floorIndex = useStore((s) => s.floorIndex);
+  const [fine, coarse] = useMemo(() => {
+    const make = (divisions: number, color: string, opacity: number) => {
+      const grid = new THREE.GridHelper(60, divisions, color, color);
+      const material = grid.material as THREE.LineBasicMaterial;
+      Object.assign(material, { transparent: true, opacity, depthWrite: false, toneMapped: false });
+      grid.raycast = () => null;
+      return grid;
+    };
+    return [make(240, '#ffffff', 0.1), make(60, '#ffffff', 0.28)];
+  }, []);
+  const y = floorElevation(floorIndex) + 0.04;
+  return (
+    <>
+      <primitive object={fine} position={[0, y, 0]} renderOrder={2} />
+      <primitive object={coarse} position={[0, y + 0.002, 0]} renderOrder={3} />
+    </>
+  );
+}
+
 export function Overlays({ terrain }: { terrain: Terrain }) {
   const view = useStore((s) => s.view);
+  const grid = useStore((s) => s.grid);
   if (view === 'walk') return null;
   return (
     <>
+      {grid && <GridOverlay />}
       <GhostView terrain={terrain} />
       <SelectionOutline terrain={terrain} />
       {view === 'plan' && <RoomLabels />}

@@ -29,6 +29,9 @@ const activeFloor = (): Floor => {
   return s.project.floors[s.floorIndex];
 };
 
+/** Placement ignores the grid when snapping is off, or while Alt is held with snapping on. */
+const unsnapped = (e: { altKey: boolean }) => e.altKey === useStore.getState().snapping;
+
 function snapPoint(raw: Vec2, from: Vec2 | null, free: boolean): Vec2 {
   const { walls } = activeFloor();
   if (free) return raw;
@@ -132,12 +135,36 @@ export function Controller() {
       return true;
     };
 
+    /** Eyedropper: copy the finish under the cursor into the paint tool, or a piece into the furnish tool. */
+    const sample = (e: PointerEvent) => {
+      const s = useStore.getState();
+      const pick = pickAt(true);
+      const f = activeFloor();
+      if (pick?.kind === 'item') {
+        const item = f.items.find((i) => i.id === pick.id);
+        if (item) return s.setTool({ type: 'item', catalogId: item.catalogId, variant: item.variant });
+      }
+      if (pick && (pick.kind === 'wall' || pick.kind === 'opening')) {
+        const opening = f.openings.find((o) => o.id === pick.id);
+        const wall = f.walls.find((w) => w.id === (opening?.wallId ?? pick.id));
+        if (wall) {
+          const at = v(pick.point.x, pick.point.z);
+          const side = dot(sub(at, projectOnSegment(at, wall.a, wall.b).point), wallNormal(wall)) >= 0;
+          return s.setTool({ type: 'paint', target: 'wall', material: side ? wall.matA : wall.matB });
+        }
+      }
+      const room = roomUnder();
+      if (room) return s.setTool({ type: 'paint', target: 'floor', material: roomFloorMaterial(f, room) });
+      s.set({ message: 'Point at a floor, wall or piece of furniture.' });
+      void e;
+    };
+
     const hover = (e: PointerEvent) => {
       const s = useStore.getState();
       const tool = s.tool;
       const raw = planPoint();
       if (!raw) return showGhost(null);
-      const free = e.altKey;
+      const free = unsnapped(e);
       const floor = activeFloor();
       if (tool.type === 'wall') {
         const p = snapPoint(raw, start, free);
@@ -204,7 +231,7 @@ export function Controller() {
         const at = planPoint();
         if (target && at) drag = { pick, offset: pick.kind === 'opening' ? v(0, 0) : sub(target, at), moved: false };
       } else if (tool.type === 'wall' && raw) {
-        const p = snapPoint(raw, start, e.altKey);
+        const p = snapPoint(raw, start, unsnapped(e));
         if (start && dist(start, p) > 0.2) {
           const a = start;
           const joins = activeFloor().walls.some((w) => projectOnSegment(p, w.a, w.b).distance < 0.01);
@@ -212,7 +239,7 @@ export function Controller() {
           start = joins ? null : p;
         } else start = p;
       } else if ((tool.type === 'room' || tool.type === 'roof') && raw) {
-        start = snapPoint(raw, null, e.altKey);
+        start = snapPoint(raw, null, unsnapped(e));
       } else if (tool.type === 'item' && ghost?.type === 'item') {
         s.commitFloor((f) => ({ ...f, items: [...f.items, { id: uid('i'), catalogId: ghost.catalogId, variant: ghost.variant, ...ghost.placement }] }));
       } else if (tool.type === 'opening' && ghost?.type === 'opening') {
@@ -233,6 +260,8 @@ export function Controller() {
         const opening = f.openings.find((o) => o.id === pick.id);
         const wall = f.walls.find((w) => w.id === (opening?.wallId ?? pick.id));
         if (wall) paintWall(wall, v(pick.point.x, pick.point.z), tool.material, e.shiftKey);
+      } else if (tool.type === 'dropper') {
+        sample(e);
       } else if (tool.type === 'terrain') {
         s.checkpoint();
         brushing = true;
@@ -265,7 +294,7 @@ export function Controller() {
             const old = f.stairs.find((x) => x.id === id);
             if (!old) return f;
             let next = { ...old, x: snap(p.x, 0.05), y: snap(p.y, 0.05) };
-            if (!e.altKey) next = snapStair(f, next);
+            if (!unsnapped(e)) next = snapStair(f, next);
             // A stair that fits is never dragged somewhere it does not.
             if (stairProblem(f, upper, next) && !stairProblem(f, upper, old)) return f;
             return { ...f, stairs: f.stairs.map((x) => (x.id === id ? next : x)) };
@@ -278,7 +307,7 @@ export function Controller() {
             items: f.items.map((i) => {
               const def = i.id === id ? itemDef(i.catalogId) : undefined;
               if (!def) return i;
-              const next = placeItem(f, def, itemDef, p, i.rot, { free: e.altKey, ignoreId: id, ceiling: WALL_HEIGHT });
+              const next = placeItem(f, def, itemDef, p, i.rot, { free: unsnapped(e), ignoreId: id, ceiling: WALL_HEIGHT });
               return next ? { ...i, ...next, elevation: def.mount === 'wall' ? i.elevation : next.elevation } : i;
             }),
           }));
@@ -314,7 +343,7 @@ export function Controller() {
         const raw = planPoint();
         if (raw) {
           const a = start;
-          const b = snapPoint(raw, null, e.altKey);
+          const b = snapPoint(raw, null, unsnapped(e));
           if (s.tool.type === 'room') s.commitFloor((f) => addRectangle(f, a, b));
           else if (Math.abs(a.x - b.x) > 1 && Math.abs(a.y - b.y) > 1) {
             const roof = makeRoof(s.floorIndex, mul(add(a, b), 0.5), Math.abs(a.x - b.x) + 0.2, Math.abs(a.y - b.y) + 0.2);

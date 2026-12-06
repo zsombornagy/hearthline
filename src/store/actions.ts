@@ -1,6 +1,7 @@
 import { itemDef } from '../catalog/catalog';
 import { uid } from '../model/id';
 import { createFloor } from '../model/project';
+import { useGhost } from '../scene/ghost';
 import { outerWalls } from '../model/rooms';
 import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { MAX_FLOORS, type Floor, type Project, type Stair } from '../model/types';
@@ -85,4 +86,60 @@ export function changeStair(id: string, change: (s: Stair) => Partial<Stair>, li
   }
   set({ message: '' });
   (live ? mutateFloor : commitFloor)((f) => ({ ...f, stairs: f.stairs.map((x) => (x.id === id ? next : x)) }));
+}
+
+// ---- Keyboard helpers --------------------------------------------------------------
+
+let clipboard: { catalogId: string; variant: number } | null = null;
+
+const selectedItem = () => {
+  const { selection, project, floorIndex } = useStore.getState();
+  return selection?.kind === 'item' ? project.floors[floorIndex].items.find((i) => i.id === selection.id) : undefined;
+};
+
+/** Remember the selected furniture so it can be pasted; `cut` also removes it. */
+export function copySelection(cut = false) {
+  const item = selectedItem();
+  if (!item) return useStore.getState().set({ message: 'Select a piece of furniture first.' });
+  clipboard = { catalogId: item.catalogId, variant: item.variant };
+  if (cut) remove({ kind: 'item', id: item.id });
+}
+
+/** Pasting picks the copied piece up, ready to put down wherever you click. */
+export function pasteClipboard() {
+  if (clipboard) useStore.getState().setTool({ type: 'item', ...clipboard });
+}
+
+export function nudgeElevation(delta: number) {
+  const item = selectedItem();
+  if (!item) return;
+  const elevation = Math.min(2.7, Math.max(0, Math.round((item.elevation + delta) * 100) / 100));
+  if (elevation !== item.elevation) useStore.getState().commitFloor((f) => ({ ...f, items: f.items.map((i) => (i.id === item.id ? { ...i, elevation } : i)) }));
+}
+
+/** Next or previous colour of the selected piece, or of the one about to be placed. */
+export function cycleVariant(direction: number) {
+  const { tool, setTool, commitFloor } = useStore.getState();
+  const item = selectedItem();
+  const def = item ? itemDef(item.catalogId) : tool.type === 'item' ? itemDef(tool.catalogId) : undefined;
+  if (!def) return;
+  const next = (((item ? item.variant : (tool as { variant: number }).variant) + direction) % def.variants.length + def.variants.length) % def.variants.length;
+  if (item) commitFloor((f) => ({ ...f, items: f.items.map((i) => (i.id === item.id ? { ...i, variant: next } : i)) }));
+  else if (tool.type === 'item') setTool({ ...tool, variant: next });
+}
+
+/** Quarter turns for stairs and roofs, eighth turns for everything else. */
+export function turn(direction: number) {
+  const s = useStore.getState();
+  if (s.selection) return rotateSelection(direction * (s.selection.kind === 'roof' ? Math.PI / 2 : Math.PI / 4));
+  useGhost.setState((g) => ({ rotation: s.tool.type === 'stair' ? quarterTurn(g.rotation, direction) : g.rotation + (direction * Math.PI) / 4 }));
+}
+
+/** [ and ]: stair width, or the size of the garden brush. */
+export function resize(direction: number) {
+  const s = useStore.getState();
+  const grow = (v: number, step: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round((v + direction * step) * 100) / 100));
+  if (s.selection?.kind === 'stair') changeStair(s.selection.id, (x) => ({ width: grow(x.width, 0.05, 0.8, 1.8) }));
+  else if (s.tool.type === 'stair') useGhost.setState((g) => ({ stair: { ...g.stair, width: grow(g.stair.width, 0.05, 0.8, 1.8) } }));
+  else if (s.tool.type === 'terrain') s.set({ brush: { ...s.brush, radius: grow(s.brush.radius, 0.25, 0.5, 8) } });
 }

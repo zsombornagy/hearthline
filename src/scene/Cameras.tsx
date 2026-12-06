@@ -7,24 +7,18 @@ import { findRooms } from '../model/rooms';
 import { walk, walkerHeight, type Walker } from '../model/walk';
 import { floorElevation, type Terrain } from '../model/types';
 import { useStore } from '../store/store';
+import { axisOf, held } from '../ui/keymap';
 import { wake } from './render';
 
 /** Where the build cameras look; shared so switching views keeps your place. */
 const focus = new THREE.Vector3(0, 1, 0);
 const orbitEye = new THREE.Vector3(13, 13, 17);
 
-const keys = new Set<string>();
-const typing = (e: Event) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
-window.addEventListener('keydown', (e) => {
-  if (typing(e) || e.ctrlKey || e.metaKey) return;
-  keys.add(e.code);
-  wake();
-});
-window.addEventListener('keyup', (e) => keys.delete(e.code));
-window.addEventListener('blur', () => keys.clear());
-const axis = (plus: string[], minus: string[]) => Number(plus.some((k) => keys.has(k))) - Number(minus.some((k) => keys.has(k)));
-const forwardInput = () => axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']);
-const sideInput = () => axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']);
+const forwardInput = () => axisOf('camForward', 'camBack');
+const sideInput = () => axisOf('camRight', 'camLeft');
+const fastInput = () => held.has('ShiftLeft') || held.has('ShiftRight');
+// Waking on any movement key is handled by the shortcut layer's key tracking.
+window.addEventListener('keydown', () => wake());
 
 function BuildCamera({ plan }: { plan: boolean }) {
   const controls = useRef<any>(null);
@@ -47,10 +41,16 @@ function BuildCamera({ plan }: { plan: boolean }) {
       if (plan) ahead.set(0, 0, -1);
       ahead.setY(0).normalize();
       const right = new THREE.Vector3(-ahead.z, 0, ahead.x);
-      const speed = dt * (plan ? 10 : Math.max(5, camera.position.distanceTo(c.target) * 0.6));
+      const speed = dt * (plan ? 10 : Math.max(5, camera.position.distanceTo(c.target) * 0.6)) * (fastInput() ? 2.5 : 1);
       const move = ahead.multiplyScalar(f * speed).addScaledVector(right, s * speed);
       camera.position.add(move);
       c.target.add(move);
+      wake(100);
+    }
+    // Q and E move the point we look at up and down.
+    const climb = axisOf('camUp', 'camDown');
+    if (climb && !plan) {
+      focus.y = THREE.MathUtils.clamp(focus.y + climb * dt * 4, 0.3, 30);
       wake(100);
     }
     const lift = (focus.y - c.target.y) * Math.min(1, dt * 8);
@@ -144,7 +144,7 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
     const s = sideInput();
     const { yaw, pitch } = look.current;
     if (f || s) {
-      const speed = (keys.has('ShiftLeft') ? 4.6 : 2.4) * Math.min(dt, 0.05);
+      const speed = (fastInput() ? 4.6 : 2.4) * Math.min(dt, 0.05);
       const k = speed / Math.hypot(f, s);
       const delta = { x: (-Math.sin(yaw) * f + Math.cos(yaw) * s) * k, y: (-Math.cos(yaw) * f - Math.sin(yaw) * s) * k };
       state.current.walker = walk(project, state.current.walker, delta, itemDef);

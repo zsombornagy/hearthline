@@ -1,6 +1,7 @@
 import { Scene } from './scene/Scene';
 import { FloorBar } from './ui/FloorBar';
 import { Inspector } from './ui/Inspector';
+import { KeyHelp } from './ui/KeyHelp';
 import { Panel, ToolRail } from './ui/Panels';
 import { TopBar } from './ui/TopBar';
 import { useShortcuts } from './ui/shortcuts';
@@ -23,6 +24,7 @@ export function App() {
           </>
         )}
         <FloorBar />
+        <KeyHelp />
       </main>
     </div>
   );
