@@ -83,6 +83,18 @@ describe('sample house', () => {
     const down = walk(project, up, { x: 0, y: -5.2 }, itemDef);
     expect(down.floor).toBe(0);
   });
+
+  it('lets a walker out onto the balcony but not over its railing', () => {
+    const out = walk(project, { x: -3.2, y: 3, floor: 1 }, { x: 0, y: 1.9 }, itemDef);
+    expect(out.floor).toBe(1);
+    expect(out.y).toBeGreaterThan(4.6);
+    const edge = walk(project, out, { x: 0, y: 3 }, itemDef);
+    expect(edge.y).toBeLessThan(5.6);
+    expect(edge.y).toBeGreaterThan(5.3);
+    // Beside the balcony the wall still stops you.
+    const wall = walk(project, { x: -0.5, y: 3, floor: 1 }, { x: 0, y: 2 }, itemDef);
+    expect(wall.y).toBeLessThan(4);
+  });
 });
 
 describe('walking camera', () => {

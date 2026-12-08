@@ -129,7 +129,8 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
   const object = useMemo(() => def && instantiate(def, item.variant, item.color), [def, item.variant, item.color]);
   const group = useRef<THREE.Group>(null);
   const host = useMemo(() => {
-    if (def?.mount !== 'wall') return undefined;
+    // Balconies stay put when the wall they hang on is cut away.
+    if (def?.mount !== 'wall' || def.walkable !== undefined) return undefined;
     // The wall behind the item is the one nearest to its back.
     const back = add(item, rotate({ x: 0, y: -def.size[2] / 2 }, item.rot));
     return nearestWall(walls, back, 0.3)?.wall.id;

@@ -152,7 +152,7 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
     }
     const w = state.current.walker;
     if (w.floor !== floorIndex) useStore.setState({ floorIndex: w.floor });
-    const target = walkerHeight(project, w, terrain) + EYE;
+    const target = walkerHeight(project, w, terrain, itemDef) + EYE;
     height.current = height.current === null ? target : THREE.MathUtils.damp(height.current, target, 14, dt);
     if (Math.abs(height.current - target) > 0.002) wake(100);
     c.position.set(w.x, height.current, w.y);

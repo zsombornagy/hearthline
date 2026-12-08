@@ -13,6 +13,8 @@ export interface ItemDef extends Footprint {
   solid: boolean;
   /** Depth of an in-ground pool, which cuts the ground and the ground-floor slab. */
   pool?: number;
+  /** Can be walked on: the height of its top above where it stands. */
+  walkable?: number;
   build: (color: string) => THREE.Group;
 }
 
@@ -24,7 +26,7 @@ const CERAMICS = ['#e9e4da', '#b86a4c', '#3f5a66', '#2c2d30'];
 const WHITES = ['#f4f3ef', '#d9d4c8', '#4a4d52'];
 const GREENS = ['#46702c', '#6b8a35', '#8a5a2a'];
 
-type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid' | 'pool'>>;
+type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid' | 'pool' | 'walkable'>>;
 const item = (id: keyof typeof builders, name: string, category: string, size: [number, number, number], variants: string[], extra: Extra = {}): ItemDef => {
   const mount: Mount = extra.mount ?? 'floor';
   return { id, name, category, size, variants, mount, solid: mount === 'floor', build: builders[id], ...extra };
@@ -144,6 +146,19 @@ export const CATALOG: ItemDef[] = [
   item('swimRing', 'Swim ring', 'Pools', [1.06, 0.1, 1.06], ['#e85a4f', '#f2b134', '#e84ab8'], { solid: false }),
   item('poolShower', 'Outdoor shower', 'Pools', [0.5, 2.3, 0.5], ['#c8cbce', '#27292c']),
   item('daybed', 'Poolside daybed', 'Pools', [1.4, 2.25, 2.0], ['#f4f1ea', '#8d9aa0', '#5f6e58']),
+  item('balcony', 'Balcony, glass', 'Terrace', [3, 1.05, 1.5], ['#c8cbce', '#27292c', '#f4f3ef'], { mount: 'wall', height: 0, walkable: 0, solid: false }),
+  item('balconyBars', 'Balcony, railings', 'Terrace', [2.4, 1.05, 1.2], ['#27292c', '#f4f3ef', '#3f5a4f'], { mount: 'wall', height: 0, walkable: 0, solid: false }),
+  item('balconyTimber', 'Balcony, timber', 'Terrace', [4.5, 1.05, 1.8], ['#8c6a4a', '#d4bd98', '#4a3526'], { mount: 'wall', height: 0, walkable: 0, solid: false }),
+  item('juliet', 'Juliet balcony', 'Terrace', [1.5, 1.05, 0.2], ['#27292c', '#f4f3ef'], { mount: 'wall', height: 0 }),
+  item('deck', 'Timber deck', 'Terrace', [4, 0.12, 3], ['#a87f55', '#8c6a4a', '#c2a27a', '#7d7a74'], { walkable: 0.12, solid: false }),
+  item('raisedDeck', 'Raised deck with steps', 'Terrace', [3.6, 1.65, 3.5], ['#a87f55', '#8c6a4a', '#7d7a74'], { walkable: 0.6, solid: false }),
+  item('terrace', 'Stone terrace', 'Terrace', [5, 0.1, 4], ['#c9c1b2', '#9a948a', '#d8c4a4'], { walkable: 0.1, solid: false }),
+  item('pergola', 'Pergola', 'Terrace', [3.9, 2.7, 2.65], WOODS, { solid: false }),
+  item('outdoorSofa', 'Outdoor corner sofa', 'Terrace', [2.4, 0.8, 2.15], ['#e6ddc8', '#8d9aa0', '#46635a']),
+  item('bistroSet', 'Bistro table and chairs', 'Terrace', [0.6, 0.8, 1.5], ['#27292c', '#3f5a4f', '#f4f3ef']),
+  item('firePit', 'Fire pit', 'Terrace', [1, 0.6, 1], ['#6b6c70', '#8c5a3c'], { light: { y: 0.4, color: '#ff8a3a', intensity: 2, distance: 4 } }),
+  item('bbq', 'Barbecue', 'Terrace', [1.2, 1.15, 0.55], ['#27292c', '#8c2f2f']),
+  item('railPlanter', 'Railing planter', 'Terrace', [0.8, 0.3, 0.22], ['#6b6c70', '#b86a4c', '#f4f3ef'], { mount: 'surface' }),
   item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES),
   item('bathtub', 'Freestanding bath', 'Bathroom', [1.9, 0.83, 0.82], WHITES),
   item('shower', 'Walk-in shower', 'Bathroom', [0.95, 2.15, 0.95], WHITES),

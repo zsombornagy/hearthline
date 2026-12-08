@@ -20,7 +20,21 @@ const RADIUS = 0.25;
 export const EYE = 1.62;
 const STEP_ON = 0.55;
 
-type Lookup = (id: string) => (Footprint & { solid: boolean }) | undefined;
+type Lookup = (id: string) => (Footprint & { solid: boolean; walkable?: number }) | undefined;
+
+/** A deck, terrace or balcony under p, with the height of its top above the item's base. */
+function deckAt(f: Project['floors'][number], p: Vec2, lookup: Lookup) {
+  for (const item of f.items) {
+    const def = lookup(item.catalogId);
+    if (def?.walkable === undefined) continue;
+    const l = rotate(sub(p, item), -item.rot);
+    // Keep the head inside the railings; a balcony reaches back through the wall to the door.
+    const margin = 0.15;
+    const back = def.mount === 'wall' ? 0.35 : margin;
+    if (Math.abs(l.x) <= def.size[0] / 2 - margin && l.y <= def.size[2] / 2 - margin && l.y >= -def.size[2] / 2 - back + margin) return { item, top: def.walkable };
+  }
+  return undefined;
+}
 
 /** Keep the head out of the walls of one floor, except through doorways. */
 function pushFromWalls(f: Project['floors'][number], p: Vec2, from: Vec2): Vec2 {
@@ -92,7 +106,7 @@ function move(project: Project, w: Walker, to: Vec2, lookup: Lookup): Walker {
     }
   }
   const p = pushOut(project, w.floor, to, lookup, w);
-  if (w.floor > 0 && !roomAt(findRooms(project.floors[w.floor].walls), p)) return w;
+  if (w.floor > 0 && !roomAt(findRooms(project.floors[w.floor].walls), p) && !deckAt(project.floors[w.floor], p, lookup)) return w;
   return { x: p.x, y: p.y, floor: w.floor };
 }
 
@@ -117,12 +131,17 @@ export function walk(project: Project, from: Walker, delta: Vec2, lookup: Lookup
   return w;
 }
 
-export function walkerHeight(project: Project, w: Walker, terrain: Terrain) {
+export function walkerHeight(project: Project, w: Walker, terrain: Terrain, lookup: Lookup = () => undefined) {
   if (w.stair) {
     const base = project.floors.findIndex((f) => f.stairs.some((s) => s.id === w.stair));
     const stair = project.floors[base]?.stairs.find((s) => s.id === w.stair);
     if (stair) return floorElevation(base) + (stairHeightAt(stair, w) ?? 0);
   }
-  if (w.floor === 0 && !roomAt(findRooms(project.floors[0].walls), w)) return terrainHeight(terrain, w);
+  if (w.floor === 0 && !roomAt(findRooms(project.floors[0].walls), w)) {
+    const deck = deckAt(project.floors[0], w, lookup);
+    // Outdoor things stand on the ground at their centre, like ItemView draws them.
+    if (deck) return Math.max(terrainHeight(terrain, w), terrainHeight(terrain, deck.item) + deck.item.elevation + deck.top);
+    return terrainHeight(terrain, w);
+  }
   return floorElevation(w.floor);
 }

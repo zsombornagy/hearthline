@@ -142,7 +142,7 @@ export function sampleProject(): Project {
   u = roomPaint(u, [3, 3], 'subway');
   for (const [at, style] of [
     [[-1.2, 1.2], 'oakDoor'], [[-1.2, -1.6], 'oakDoor'], [[1, 1.55], 'oakDoor'], [[1, 3.1], 'oakDoor'],
-    [[-3.6, 4], 'casement'], [[-0.1, 4], 'small'], [[4.8, 4], 'small'], [[-3.5, -4], 'casement'], [[3.5, -4], 'casement'],
+    [[-3.6, 4], 'french'], [[-0.1, 4], 'small'], [[4.8, 4], 'small'], [[-3.5, -4], 'casement'], [[3.5, -4], 'casement'],
     [[-6, 2], 'sash'], [[-6, -2], 'sash'], [[6, -1], 'sash'],
   ] as [XY, string][]) u = opening(u, at, style);
   // Main bedroom, front left.
@@ -155,6 +155,10 @@ export function sampleProject(): Project {
   u = item(u, 'wardrobe', [-2.7, 0.37], 0, 2);
   u = item(u, 'armchair', [-2.1, 3.2], 200, 2);
   u = item(u, 'ceilingLight', [-3.6, 2], 0, 1);
+  // A balcony over the front garden, through French doors.
+  u = hung(u, 'balcony', [-3.6, 4.5], 0);
+  u = item(u, 'bistroSet', [-4.25, 4.9], 90, 0);
+  u = item(u, 'railPlanter', [-2.7, 5.43], 0, 0, 0.85);
   // Study, back left.
   u = item(u, 'desk', [-3.5, -3.52], 0, 0);
   u = item(u, 'officeChair', [-3.5, -2.85], 180, 3);

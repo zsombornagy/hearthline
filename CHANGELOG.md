@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.16
+
+- Balconies and terraces, in a new Terrace category. Balconies (glass,
+  railings or timber) hang on the outside of a wall at floor level on any
+  storey; walk out to them through a door. Also a Juliet balcony.
+- Timber deck, raised deck with steps and railings, and a stone terrace, all
+  walkable in Walk mode, plus pergola, outdoor corner sofa, bistro set, fire
+  pit, barbecue and a railing planter.
+- The sample house has French doors from the main bedroom onto a balcony.
+
 ## 0.2.15
 
 - Fixed: the Pools category added a second parasol with the same id as the
