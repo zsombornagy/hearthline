@@ -2,6 +2,15 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.18
+
+- 19 more pieces for living rooms, dining rooms and bedrooms: corner sofa,
+  chaise longue, wingback chair, hanging egg chair, ottoman, pouf, console
+  table, glass display cabinet, kitchen dresser with plates, pedestal dining
+  table, bench, drinks trolley, king-size and four-poster beds, dressing table
+  with stool, tall chest of drawers, blanket box, clothes rail and a floor
+  mirror.
+
 ## 0.2.17
 
 - Nine new doors: glazed, half-glazed, flush, stable, arched (with a
