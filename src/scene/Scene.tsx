@@ -6,6 +6,7 @@ import { useStore } from '../store/store';
 import { Atmosphere, Effects } from './Atmosphere';
 import { Cameras } from './Cameras';
 import { Controller } from './Controller';
+import { DevHandle } from './DevHandle';
 import { Ground } from './Ground';
 import { House } from './House';
 import { Overlays } from './Overlays';
@@ -24,6 +25,7 @@ function World() {
       <Overlays terrain={level} />
       <Controller />
       <Effects />
+      {import.meta.env.DEV && <DevHandle />}
     </>
   );
 }

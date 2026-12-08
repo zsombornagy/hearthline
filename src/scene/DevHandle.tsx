@@ -1,0 +1,13 @@
+/** Development builds expose the store and renderer for scripted screenshots. */
+import { useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
+import { useStore } from '../store/store';
+import { wake } from './render';
+
+export function DevHandle() {
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    (window as any).__hl = { store: useStore, three: get, wake };
+  }, [get]);
+  return null;
+}
