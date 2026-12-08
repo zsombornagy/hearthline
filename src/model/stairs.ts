@@ -205,6 +205,9 @@ export const stairHeightAt = (stair: Stair, p: Vec2) => stairLayout(stair).heigh
 
 export const stairOpenings = (stair: Stair) => stairLayout(stair).openings.map((o) => o.map((p) => toWorld(stair, p)));
 
+/** Boundary of the floor opening above a stair, in world space. */
+export const stairOutline = (stair: Stair) => stairLayout(stair).outline.map((p) => toWorld(stair, p));
+
 /** The ends of the edge where the stair arrives upstairs, in world space. */
 export function arrivalEdge(stair: Stair): [Vec2, Vec2] {
   const { outline, arrival } = stairLayout(stair);

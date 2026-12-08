@@ -203,6 +203,28 @@ function stairParts(stair: Stair): THREE.Group {
   return k.group;
 }
 
+/**
+ * The sides of a stair opening through the floor: plastered faces from the
+ * ceiling below up to the floor above, so the floor reads as a solid slab.
+ */
+export function buildWell(outline: Vec2[], depth: number): THREE.Mesh {
+  const geo = new GeoBuilder();
+  // Faces look into the opening whichever way the outline winds.
+  const winding = Math.sign(outline.reduce((s, p, i) => s + cross(p, outline[(i + 1) % outline.length]), 0)) || 1;
+  let u = 0;
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length];
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    if (l < 1e-4) return;
+    const inward = mul(perp(norm(sub(b, a))), winding);
+    geo.polygon(0, [p3(a.x, -depth, a.y), p3(b.x, -depth, b.y), p3(b.x, 0, b.y), p3(a.x, 0, a.y)], [[u, 0], [u + l, 0], [u + l, depth], [u, depth]], p3(inward.x, 0, inward.y));
+    u += l;
+  });
+  const o = mesh(geo.build(1), matte('#ece8e0', 0.9));
+  o.castShadow = false;
+  return o;
+}
+
 /** Guard rails on the upper floor, around the stair opening. World plan coordinates. */
 export function buildGuards(runs: [Vec2, Vec2][], style: GuardStyle): THREE.Group {
   const k = new Kit();

@@ -11,8 +11,8 @@ import { terrainHeight } from '../model/terrain';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
-import { guardRuns, stairOpenings } from '../model/stairs';
-import { buildGuards, buildOpening, buildRoof, buildStair, buildWall } from './builders';
+import { guardRuns, stairOpenings, stairOutline } from '../model/stairs';
+import { buildGuards, buildOpening, buildRoof, buildStair, buildWall, buildWell } from './builders';
 import { GeoBuilder, triangles } from './geo';
 import { wake } from './render';
 
@@ -162,6 +162,12 @@ const meshGeometries = (g: THREE.Group) => {
   return list;
 };
 
+/** The sides of the hole a stair from the floor below makes in this floor. */
+function WellView({ stair }: { stair: Stair }) {
+  const object = useDisposed(() => buildWell(stairOutline(stair), SLAB + 0.004), [stair.x, stair.y, stair.rot, stair.width, stair.shape, stair.mirror], (m) => [m.geometry]);
+  return <primitive object={object} />;
+}
+
 /** Rails around the opening where a stair from the floor below arrives. */
 function GuardView({ floor, index, stair }: { floor: Floor; index: number; stair: Stair }) {
   const object = useDisposed(() => buildGuards(guardRuns(floor, stair), stair.guard ?? 'posts'), [floor.walls, stair], meshGeometries);
@@ -184,6 +190,7 @@ function FloorView({ index, terrain, display }: { index: number; terrain: Terrai
       {floor.items.map((item) => <ItemView key={item.id} item={item} index={index} rooms={rooms} walls={floor.walls} terrain={terrain} open={display !== 'up'} />)}
       {floor.stairs.map((s) => <StairView key={s.id} stair={s} index={index} />)}
       {below?.stairs.map((s) => <GuardView key={s.id} floor={floor} index={index} stair={s} />)}
+      {below?.stairs.map((s) => <WellView key={`well${s.id}`} stair={s} />)}
     </group>
   );
 }

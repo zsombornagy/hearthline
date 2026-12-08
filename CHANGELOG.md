@@ -2,6 +2,11 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.2
+
+- The opening a staircase makes in the floor above now has plastered sides, so
+  the floor between storeys looks solid instead of like a thin plate.
+
 ## 0.2.1
 
 - Sample house: the staircase now climbs from the back of the dining room and
