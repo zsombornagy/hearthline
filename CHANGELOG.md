@@ -2,6 +2,11 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.27
+
+- Fixed flickering pool steps: they were overlapping blocks with their faces in
+  one plane, and are now separate steps side by side.
+
 ## 0.2.26
 
 - Fixed flickering on balconies, decks and railings: decking no longer sits

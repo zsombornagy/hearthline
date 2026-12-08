@@ -66,7 +66,8 @@ const pool = (w: number, d: number, depth: number, entry: 'steps' | 'ladder' | '
   k.box([w - 1.2, 0.004, 0.22], [0, -depth, 0], matte('#2b4f63', 0.4), 0);
   if (entry === 'steps') {
     const n = Math.max(3, Math.round((depth - WATER) / 0.3));
-    for (let i = 0; i < n; i++) k.box([0.4 + i * 0.4, (depth / n) * (n - i), Math.min(1.6, d)], [-w / 2 + 0.2 + i * 0.2, -depth, d / 2 - Math.min(1.6, d) / 2], t, 0);
+    // Side by side, highest against the wall, so no two step faces lie in one plane.
+    for (let i = 0; i < n; i++) k.box([0.4, (depth / n) * (n - i) - WATER / n, Math.min(1.6, d)], [-w / 2 + 0.2 + i * 0.4, -depth, d / 2 - Math.min(1.6, d) / 2], t, 0);
   } else if (entry === 'bench') {
     k.box([w, depth - 0.55, 0.45], [0, -depth, -d / 2 + 0.225], t, 0);
   } else {
