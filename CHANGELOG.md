@@ -2,6 +2,14 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.12
+
+- New Crafts category with 14 pieces for a pottery studio and other
+  workshops: pottery wheel with stool, kiln, wedging table, drying rack of
+  pots, workbench, tool pegboard, tool chest, sewing table, yarn and fabric
+  cabinet, studio easel with paints, drafting table, floor loom, 3D printer and
+  a utility sink.
+
 ## 0.2.11
 
 - New Music category with 20 pieces for music and rehearsal rooms: drum kit,
