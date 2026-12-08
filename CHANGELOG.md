@@ -2,6 +2,10 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.24
+
+- The HQ setting is remembered in this browser.
+
 ## 0.2.23
 
 - Fixed the yarn and fabric cabinet flickering: it was a solid block with its

@@ -71,6 +71,8 @@ interface State {
 }
 
 const SAVE_KEY = 'hearthline.project.v1';
+const QUALITY_KEY = 'hearthline.quality';
+const savedQuality = (): 'high' | 'low' => (globalThis.localStorage?.getItem(QUALITY_KEY) === 'low' ? 'low' : 'high');
 const HISTORY = 80;
 
 function initialProject(): Project {
@@ -101,7 +103,7 @@ export const useStore = create<State>((set, get) => ({
   view: 'orbit',
   wallMode: 'cutaway',
   exterior: true,
-  quality: 'high',
+  quality: savedQuality(),
   grid: false,
   snapping: true,
   help: false,
@@ -175,7 +177,11 @@ export const useStore = create<State>((set, get) => ({
   },
   setView: (view) =>
     set(view === 'walk' ? { view, tool: { type: 'select' }, selection: null } : view === 'plan' ? { view, exterior: false } : { view }),
-  set: (patch) => set(patch),
+  set: (patch) => {
+    // The rendering quality is a preference of this browser, not part of the house.
+    if (patch.quality) globalThis.localStorage?.setItem(QUALITY_KEY, patch.quality);
+    set(patch);
+  },
 }));
 
 let timer: ReturnType<typeof setTimeout> | undefined;
