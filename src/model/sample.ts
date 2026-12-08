@@ -171,6 +171,13 @@ export function sampleProject(): Project {
   u = item(u, 'bookshelf', [1.225, -2.5], -90, 2);
   u = item(u, 'rug', [3.3, -1], 0, 3);
   u = item(u, 'ceilingLight', [3.5, -1], 0, 0);
+  u = item(u, 'kidsTable', [3.1, -1], 0, 0);
+  u = item(u, 'toyShelf', [2.2, -3.715], 0, 0);
+  u = item(u, 'teddy', [1.95, -3.7], 0, 0, 0.8);
+  u = item(u, 'playTent', [2.0, -2.55], 0, 1);
+  u = item(u, 'toyBox', [3.4, 1.89], 180, 0);
+  u = hung(u, 'nightLight', [3.4, 2.1], 0);
+  u = hung(u, 'poster', [1.15, -0.6], 0);
   // Bathroom, front right.
   u = item(u, 'bathtub', [4.8, 3.465], 180, 0);
   u = item(u, 'toilet', [5.535, 2.7], 90, 0);

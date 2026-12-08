@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.10
+
+- New Kids category with 25 pieces from baby to teen: cot and mobile,
+  changing table, nursing rocker, toddler car bed, bunk beds, loft bed with
+  desk, study desk, play table and chairs, toy chest and storage, play
+  kitchen, dolls' house, rocking horse, teddy, blocks, train set, play mat,
+  play tent, ball pit, slide, art easel, beanbag, globe and a cloud night light.
+- Garden play: swing set, trampoline, sandpit and playhouse.
+- The sample children's room is furnished with some of them.
+
 ## 0.2.9
 
 - New Plants category with 17 house plants: monstera, fiddle-leaf fig, snake
