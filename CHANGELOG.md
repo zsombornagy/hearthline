@@ -2,6 +2,15 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.11
+
+- New Music category with 20 pieces for music and rehearsal rooms: drum kit,
+  electric, acoustic and bass guitars on stands, a guitar on a wall hook,
+  guitar amp, bass stack, PA speaker, hi-fi floor speakers, studio monitors,
+  subwoofer, stereo amplifier, record player and record shelf, studio desk
+  with mixer, keyboard, upright and grand pianos, microphone stand and
+  acoustic panels.
+
 ## 0.2.10
 
 - New Kids category with 25 pieces from baby to teen: cot and mobile,

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { kidsBuilders } from './models/kids';
+import { musicBuilders } from './models/music';
 import { plantBuilders } from './models/plants';
 import { wallBuilders } from './models/wall';
 import { ceramic, fabric, glass, glow, Kit, matte, metal, mirrorGlass, stoneTop, wood } from './kit';
@@ -439,6 +440,7 @@ export const builders = {
   ...wallBuilders,
   ...plantBuilders,
   ...kidsBuilders,
+  ...musicBuilders,
   sofa: sofa(2.3, 3), loveseat: sofa(1.7, 2), armchair: sofa(0.98, 1), coffeeTable: table(1.15, 0.62, 0.42), sideTable: roundTable(0.27, 0.55),
   tvUnit, bookshelf, rug: rug(2.6, 1.8), fireplace, diningTable: table(1.8, 0.95, 0.76), roundTable: roundTable(0.6, 0.75), diningChair,
   sideboard: storage(1.6, 0.8, 0.44, 4, 1, 0.14), counter: counter(0.6), counterWide: counter(1.2), sink: counter(1.2, 'sink'), stove: counter(0.62, 'hob'),
