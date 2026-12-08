@@ -2,6 +2,11 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.3
+
+- Walking: the camera no longer slides into walls beside a staircase, keeps
+  further from walls and door frames, and has a closer near plane.
+
 ## 0.2.2
 
 - The opening a staircase makes in the floor above now has plastered sides, so

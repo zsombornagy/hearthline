@@ -15,23 +15,38 @@ export interface Walker {
   stair?: string;
 }
 
-const RADIUS = 0.22;
+const RADIUS = 0.25;
+/** Eye height above the surface walked on. */
+export const EYE = 1.62;
 const STEP_ON = 0.55;
 
 type Lookup = (id: string) => (Footprint & { solid: boolean }) | undefined;
 
-function pushOut(project: Project, floor: number, p: Vec2, lookup: Lookup): Vec2 {
+/** Keep the head out of the walls of one floor, except through doorways. */
+function pushFromWalls(f: Project['floors'][number], p: Vec2, from: Vec2): Vec2 {
+  let q = p;
+  for (const wall of f.walls) {
+    const pr = projectOnSegment(q, wall.a, wall.b);
+    const min = wall.thickness / 2 + RADIUS;
+    if (pr.distance >= min) continue;
+    const along = pr.t * wallLength(wall);
+    const throughDoor = f.openings.some((o) => o.wallId === wall.id && o.kind === 'door' && Math.abs(o.offset - along) < o.width / 2 - 0.25);
+    if (throughDoor) continue;
+    // Exactly on the centre line: push back towards the side we came from.
+    let away = sub(q, pr.point);
+    if (Math.hypot(away.x, away.y) < 1e-6) away = sub(from, projectOnSegment(from, wall.a, wall.b).point);
+    const l = Math.hypot(away.x, away.y);
+    if (l < 1e-6) continue;
+    q = add(pr.point, mul(away, min / l));
+  }
+  return q;
+}
+
+function pushOut(project: Project, floor: number, p: Vec2, lookup: Lookup, from: Vec2): Vec2 {
   const f = project.floors[floor];
   let q = p;
   for (let pass = 0; pass < 2; pass++) {
-    for (const wall of f.walls) {
-      const pr = projectOnSegment(q, wall.a, wall.b);
-      const min = wall.thickness / 2 + RADIUS;
-      if (pr.distance >= min || pr.distance < 1e-6) continue;
-      const along = pr.t * wallLength(wall);
-      const throughDoor = f.openings.some((o) => o.wallId === wall.id && o.kind === 'door' && Math.abs(o.offset - along) < o.width / 2 - 0.18);
-      if (!throughDoor) q = add(pr.point, mul(sub(q, pr.point), min / pr.distance));
-    }
+    q = pushFromWalls(f, q, from);
     for (const item of f.items) {
       const def = lookup(item.catalogId);
       if (!def?.solid || item.elevation > 1) continue;
@@ -57,8 +72,11 @@ function move(project: Project, w: Walker, to: Vec2, lookup: Lookup): Walker {
     const stair = project.floors[base]?.stairs.find((s) => s.id === w.stair);
     if (!stair) return { x: to.x, y: to.y, floor: w.floor };
     const h = stairHeightAt(stair, w) ?? 0;
-    const next = stairHeightAt(stair, to);
-    if (next !== null) return Math.abs(next - h) > MAX_RISE ? w : { ...w, x: to.x, y: to.y };
+    // Walls beside the stair still stop the camera, on the floor below and, once the head is up there, the floor above.
+    let kept = pushFromWalls(project.floors[base], to, w);
+    if (h + EYE > STOREY && project.floors[base + 1]) kept = pushFromWalls(project.floors[base + 1], kept, w);
+    const next = stairHeightAt(stair, kept);
+    if (next !== null) return Math.abs(next - h) > MAX_RISE ? w : { ...w, x: kept.x, y: kept.y };
     if (h > STOREY - STEP_ON && project.floors[base + 1] && arrives(stair, w, to)) return { x: to.x, y: to.y, floor: base + 1 };
     if (h < STEP_ON && !pointInPolygon(toLocal(stair, to), stairLayout(stair).outline)) return { x: to.x, y: to.y, floor: base };
     // The banisters stop you stepping off the side.
@@ -73,7 +91,7 @@ function move(project: Project, w: Walker, to: Vec2, lookup: Lookup): Walker {
       return entry ? { x: to.x, y: to.y, floor: w.floor, stair: stair.id } : w;
     }
   }
-  const p = pushOut(project, w.floor, to, lookup);
+  const p = pushOut(project, w.floor, to, lookup, w);
   if (w.floor > 0 && !roomAt(findRooms(project.floors[w.floor].walls), p)) return w;
   return { x: p.x, y: p.y, floor: w.floor };
 }

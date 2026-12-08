@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { itemDef } from '../catalog/catalog';
 import { findRooms } from '../model/rooms';
-import { walk, walkerHeight, type Walker } from '../model/walk';
+import { EYE, walk, walkerHeight, type Walker } from '../model/walk';
 import { floorElevation, type Terrain } from '../model/types';
 import { useStore } from '../store/store';
 import { axisOf, held } from '../ui/keymap';
@@ -152,14 +152,14 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
     }
     const w = state.current.walker;
     if (w.floor !== floorIndex) useStore.setState({ floorIndex: w.floor });
-    const target = walkerHeight(project, w, terrain) + 1.62;
+    const target = walkerHeight(project, w, terrain) + EYE;
     height.current = height.current === null ? target : THREE.MathUtils.damp(height.current, target, 14, dt);
     if (Math.abs(height.current - target) > 0.002) wake(100);
     c.position.set(w.x, height.current, w.y);
     c.rotation.set(pitch, yaw, 0, 'YXZ');
   });
 
-  return <PerspectiveCamera ref={camera} makeDefault fov={68} near={0.08} far={5000} />;
+  return <PerspectiveCamera ref={camera} makeDefault fov={68} near={0.05} far={5000} />;
 }
 
 export function Cameras({ terrain }: { terrain: Terrain }) {

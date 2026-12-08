@@ -7,7 +7,7 @@ import { sampleProject } from './sample';
 import { stairHeightAt, stairProblem } from './stairs';
 import { walk, type Walker } from './walk';
 import type { Vec2 } from './types';
-import { pointInPolygon } from './geometry';
+import { pointInPolygon, projectOnSegment } from './geometry';
 
 const pointIn = (poly: Vec2[], p: Vec2) => pointInPolygon(p, poly);
 
@@ -82,5 +82,36 @@ describe('sample house', () => {
     expect(up.floor).toBe(1);
     const down = walk(project, up, { x: 0, y: -5.2 }, itemDef);
     expect(down.floor).toBe(0);
+  });
+});
+
+describe('walking camera', () => {
+  const project = sampleProject();
+  const clearance = (p: Vec2, floor: number) => Math.min(...project.floors[floor].walls.map((w) => projectOnSegment(p, w.a, w.b).distance - w.thickness / 2));
+
+  it('keeps the head out of the wall beside the stairs', () => {
+    const [ground] = project.floors;
+    const s = ground.stairs[0];
+    // Climb half way, then push sideways into the partition the stair runs along.
+    let w = walk(project, { x: s.x, y: -3.55, floor: 0 }, { x: 0, y: 2.5 }, itemDef);
+    expect(w.stair).toBe(s.id);
+    w = walk(project, w, { x: 1, y: 0 }, itemDef);
+    expect(clearance(w, 0)).toBeGreaterThan(0.2);
+    w = walk(project, w, { x: 0, y: 1.8 }, itemDef);
+    w = walk(project, w, { x: 1, y: 0 }, itemDef);
+    expect(clearance(w, 1)).toBeGreaterThan(0.2);
+  });
+
+  it('keeps the head away from door jambs', () => {
+    // Walk at the front door off-centre and diagonally.
+    let w = walk(project, { x: 2.3, y: 5, floor: 0 }, { x: 0, y: 0 }, itemDef);
+    for (let i = 0; i < 40; i++) w = walk(project, w, { x: i % 2 ? 0.05 : -0.05, y: -0.06 }, itemDef);
+    const door = project.floors[0].walls.find((x) => x.a.y === 4 && x.b.y === 4 && Math.min(x.a.x, x.b.x) < 2.3 && Math.max(x.a.x, x.b.x) > 2.3)!;
+    expect(door).toBeTruthy();
+    for (let i = 0; i < 30; i++) {
+      w = walk(project, w, { x: 0.1, y: 0 }, itemDef);
+      const pr = projectOnSegment(w, door.a, door.b);
+      if (pr.distance < door.thickness / 2) expect(Math.abs(w.x - 2.3)).toBeLessThan(0.55 - 0.18);
+    }
   });
 });
