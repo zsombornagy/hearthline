@@ -90,6 +90,9 @@ function stepWalls(direction: number) {
 }
 
 /** Every action that has a handler, for the cheat sheet to flag any that do not. */
+/** Run a named action, as its key would. */
+export const runAction = (id: string) => HANDLERS[id]?.();
+
 export const handled = (action: Action) => action.hold || action.id in HANDLERS;
 export const unhandled = ACTIONS.filter((a) => !handled(a)).map((a) => a.id);
 

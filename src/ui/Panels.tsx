@@ -1,27 +1,27 @@
 import { useState } from 'react';
 import { CATALOG, CATEGORIES } from '../catalog/catalog';
 import { materialsIn, swatch, type MaterialDef } from '../materials/materials';
-import { OPENING_STYLES } from '../model/openings';
+import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { roofForFloor } from '../model/roof';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
 import { useStore } from '../store/store';
 import { Icon } from './icons';
 import { keyFor, useKeymap } from './keymap';
-import { TOOLS } from './tools';
+import { runAction } from './shortcuts';
+import { isActive, toolButton, TOOLS } from './tools';
 import { stairLayout } from '../model/stairs';
 import { useGhost } from '../scene/ghost';
 import { StairOptions } from './StairOptions';
 import { useThumbnails } from './thumbnails';
 
 export function ToolRail() {
-  const type = useStore((s) => s.tool.type);
-  const setTool = useStore((s) => s.setTool);
+  const tool = useStore((s) => s.tool);
   useKeymap((s) => s.overrides);
   return (
     <nav className="rail">
       {TOOLS.map((t) => (
-        <button key={t.type} className={type === t.type ? 'on' : ''} onClick={(e) => { setTool(t.make); e.currentTarget.blur(); }}>
-          <Icon name={t.type} />
+        <button key={t.id} className={isActive(t, tool) ? 'on' : ''} onClick={(e) => { runAction(t.action); e.currentTarget.blur(); }}>
+          <Icon name={t.id} />
           <span>{t.name}</span>
           <kbd>{keyFor(t.action)}</kbd>
         </button>
@@ -99,9 +99,8 @@ function Doors() {
   if (tool.type !== 'opening') return null;
   return (
     <>
-      {(['door', 'window'] as const).map((kind) => (
+      {[openingStyle(tool.style).kind].map((kind) => (
         <section key={kind}>
-          <h3>{kind === 'door' ? 'Doors' : 'Windows'}</h3>
           <div className="list">
             {OPENING_STYLES.filter((s) => s.kind === kind).map((s) => (
               <button key={s.id} className={tool.style === s.id ? 'on' : ''} onClick={() => setTool({ type: 'opening', style: s.id })}>
@@ -173,12 +172,13 @@ function Stairs() {
 }
 
 export function Panel() {
-  const type = useStore((s) => s.tool.type);
+  const tool = useStore((s) => s.tool);
+  const type = tool.type;
   const body = type === 'item' ? <Furnish /> : type === 'paint' ? <Paint /> : type === 'opening' ? <Doors /> : type === 'roof' ? <RoofPanel /> : type === 'terrain' ? <Garden /> : type === 'stair' ? <Stairs /> : null;
   if (!body) return null;
   return (
     <aside className="panel left">
-      <h2>{TOOLS.find((t) => t.type === type)!.name}</h2>
+      <h2>{toolButton(tool)?.name}</h2>
       {body}
     </aside>
   );

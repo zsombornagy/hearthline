@@ -2,6 +2,11 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.25
+
+- Doors and windows have their own toolbar buttons (O and N), each listing
+  only its own styles and reopening the style you used last.
+
 ## 0.2.24
 
 - The HQ setting is remembered in this browser.
