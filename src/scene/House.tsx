@@ -7,8 +7,9 @@ import { surface } from '../materials/materials';
 import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
 import { findRooms, roomFloorMaterial, roomFloorTint, wallRoomSides, type Room } from '../model/rooms';
+import { poolOutline, poolRects } from '../model/pools';
 import { terrainHeight } from '../model/terrain';
-import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Wall } from '../model/types';
+import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Vec2, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
 import { guardRuns, stairOpenings, stairOutline, stairRails } from '../model/stairs';
@@ -100,14 +101,14 @@ function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index:
   );
 }
 
-function RoomView({ floor, index, room, holes, ceilingHoles }: { floor: Floor; index: number; room: Room; holes: Stair[]; ceilingHoles: Stair[] }) {
+function RoomView({ floor, index, room, holes, ceilingHoles, pools }: { floor: Floor; index: number; room: Room; holes: Stair[]; ceilingHoles: Stair[]; pools: Vec2[][] }) {
   const material = roomFloorMaterial(floor, room);
-  const key = JSON.stringify([room.polygon, room.holes, holes, ceilingHoles]);
+  const key = JSON.stringify([room.polygon, room.holes, holes, ceilingHoles, pools]);
   const [ground, ceiling] = useDisposed(
     () => {
       const g = new GeoBuilder();
       const inner = room.holes.flatMap(triangles);
-      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...holes.flatMap(stairOpenings)])) g.slab(0, piece, [], 0.002, true);
+      for (const piece of subtractAll(triangles(room.polygon), [...inner, ...holes.flatMap(stairOpenings), ...pools])) g.slab(0, piece, [], 0.002, true);
       const c = new GeoBuilder();
       for (const piece of subtractAll(triangles(room.polygon), [...inner, ...ceilingHoles.flatMap(stairOpenings)])) c.slab(0, piece, [], WALL_HEIGHT - 0.004, false);
       return [g.build(1), c.build(1)];
@@ -183,11 +184,12 @@ function FloorView({ index, terrain, display }: { index: number; terrain: Terrai
   const floor = useStore((s) => s.project.floors[index]);
   const below = useStore((s) => s.project.floors[index - 1]);
   const rooms = useMemo(() => findRooms(floor.walls), [floor.walls]);
+  const pools = useMemo(() => (index === 0 ? poolRects(floor.items, itemDef).map(poolOutline) : []), [floor.items, index]);
   const none: Stair[] = [];
   return (
     <group position={[0, floorElevation(index), 0]}>
       {floor.walls.map((w) => <WallView key={w.id} floor={floor} index={index} wall={w} rooms={rooms} display={display} />)}
-      {rooms.map((r, i) => <RoomView key={i} floor={floor} index={index} room={r} holes={below?.stairs ?? none} ceilingHoles={floor.stairs} />)}
+      {rooms.map((r, i) => <RoomView key={i} floor={floor} index={index} room={r} holes={below?.stairs ?? none} ceilingHoles={floor.stairs} pools={pools} />)}
       {floor.items.map((item) => <ItemView key={item.id} item={item} index={index} rooms={rooms} walls={floor.walls} terrain={terrain} open={display !== 'up'} />)}
       {floor.stairs.map((s) => <StairView key={s.id} stair={s} index={index} floor={floor} />)}
       {below?.stairs.map((s) => <GuardView key={s.id} floor={floor} index={index} stair={s} />)}

@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.14
+
+- Swimming pools, indoors and out. In-ground pools (swimming, family, lap and
+  plunge) cut away the lawn, or the ground-floor floor where they stand
+  indoors, and have stone coping, a tiled shell with steps, a ladder or a
+  bench, underwater lights and water you can see into.
+- Also in the new Pools category: hot tub, above-ground pool, paddling pool,
+  diving board, swim ring that floats on the water, parasol, outdoor shower
+  and a poolside daybed.
+
 ## 0.2.13
 
 - New Games category with 16 pieces for a gaming room or games room: gaming

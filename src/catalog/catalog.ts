@@ -11,6 +11,8 @@ export interface ItemDef extends Footprint {
   light?: { y: number; color: string; intensity: number; distance: number };
   /** Blocks the walking camera. */
   solid: boolean;
+  /** Depth of an in-ground pool, which cuts the ground and the ground-floor slab. */
+  pool?: number;
   build: (color: string) => THREE.Group;
 }
 
@@ -22,7 +24,7 @@ const CERAMICS = ['#e9e4da', '#b86a4c', '#3f5a66', '#2c2d30'];
 const WHITES = ['#f4f3ef', '#d9d4c8', '#4a4d52'];
 const GREENS = ['#46702c', '#6b8a35', '#8a5a2a'];
 
-type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid'>>;
+type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid' | 'pool'>>;
 const item = (id: keyof typeof builders, name: string, category: string, size: [number, number, number], variants: string[], extra: Extra = {}): ItemDef => {
   const mount: Mount = extra.mount ?? 'floor';
   return { id, name, category, size, variants, mount, solid: mount === 'floor', build: builders[id], ...extra };
@@ -131,6 +133,18 @@ export const CATALOG: ItemDef[] = [
   item('foosball', 'Table football', 'Games', [1.4, 0.9, 1.3], WOODS),
   item('tableTennis', 'Table tennis', 'Games', [2.74, 0.9, 1.7], ['#1b4f8a', '#2a6a4a']),
   item('dartboard', 'Dartboard', 'Games', [0.48, 0.48, 0.04], ['#c0392b', '#2a8a4a'], { mount: 'wall', height: 1.5 }),
+  item('pool', 'Swimming pool', 'Pools', [8.6, 0.05, 4.6], ['#7cc6d6', '#4fb3a6', '#e9e4da', '#3a4a5a'], { pool: 1.5 }),
+  item('familyPool', 'Family pool', 'Pools', [6.6, 0.05, 4.1], ['#7cc6d6', '#4fb3a6', '#e9e4da', '#3a4a5a'], { pool: 1.3 }),
+  item('lapPool', 'Lap pool', 'Pools', [12.6, 0.05, 3.1], ['#7cc6d6', '#4fb3a6', '#e9e4da', '#3a4a5a'], { pool: 1.4 }),
+  item('plungePool', 'Plunge pool', 'Pools', [3.6, 0.05, 2.6], ['#7cc6d6', '#4fb3a6', '#e9e4da', '#3a4a5a'], { pool: 1.4 }),
+  item('hotTub', 'Hot tub', 'Pools', [2.12, 0.92, 2.5], ['#6b4a32', '#a87f55', '#5d5f63']),
+  item('aboveGround', 'Above-ground pool', 'Pools', [4.6, 1.4, 3.7], ['#4f7fa8', '#8d9296', '#6b4a32']),
+  item('paddlingPool', 'Paddling pool', 'Pools', [1.86, 0.45, 1.86], ['#f2b134', '#5bb86a', '#f4f1ea']),
+  item('divingBoard', 'Diving board', 'Pools', [0.5, 0.45, 2.2], ['#4fa3d9', '#f4f1ea']),
+  item('swimRing', 'Swim ring', 'Pools', [1.06, 0.1, 1.06], ['#e85a4f', '#f2b134', '#e84ab8'], { solid: false }),
+  item('parasol', 'Parasol', 'Pools', [2.7, 2.5, 2.7], ['#f4f1ea', '#3d5a73', '#c56a3d', '#5f6e58'], { solid: false }),
+  item('poolShower', 'Outdoor shower', 'Pools', [0.5, 2.3, 0.5], ['#c8cbce', '#27292c']),
+  item('daybed', 'Poolside daybed', 'Pools', [1.4, 2.25, 2.0], ['#f4f1ea', '#8d9aa0', '#5f6e58']),
   item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES),
   item('bathtub', 'Freestanding bath', 'Bathroom', [1.9, 0.83, 0.82], WHITES),
   item('shower', 'Walk-in shower', 'Bathroom', [0.95, 2.15, 0.95], WHITES),
