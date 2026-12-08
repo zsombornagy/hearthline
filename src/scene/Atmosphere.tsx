@@ -87,7 +87,7 @@ function ItemLights({ night }: { night: number }) {
         const l = lights[i];
         if (!l) return <pointLight key={i} intensity={0} />;
         const spec = l.def!.light!;
-        const offset = rotate({ x: 0, y: l.item.catalogId === 'fireplace' ? 0.35 : l.item.catalogId === 'wallLamp' ? 0.08 : 0 }, l.item.rot);
+        const offset = rotate({ x: spec.x ?? 0, y: spec.z ?? 0 }, l.item.rot);
         return <pointLight key={i} position={[l.item.x + offset.x, floorElevation(l.index) + l.item.elevation + spec.y, l.item.y + offset.y]} color={spec.color} intensity={spec.intensity * (0.25 + 0.9 * night)} distance={spec.distance} decay={1.7} />;
       })}
     </>

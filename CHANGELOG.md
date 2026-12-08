@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.19
+
+- 25 more pieces for kitchens, bathrooms, laundry, the office and lighting:
+  dishwasher, double range cooker, cooker hood, tall pantry, American fridge
+  freezer, microwave, espresso machine, roll-top bath, double vanity, shower
+  enclosure, pedestal basin, towel ladder, washing machine, tumble dryer,
+  radiator, ironing board, laundry basket, standing desk, monitor, filing
+  cabinet, desk lamp, chandelier, ceiling fan, arc floor lamp and a pendant
+  cluster. Lights can now sit off the item's centre, as on the arc lamp.
+
 ## 0.2.18
 
 - 19 more pieces for living rooms, dining rooms and bedrooms: corner sofa,

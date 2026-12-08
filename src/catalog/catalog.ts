@@ -8,7 +8,8 @@ export interface ItemDef extends Footprint {
   name: string;
   category: string;
   variants: string[];
-  light?: { y: number; color: string; intensity: number; distance: number };
+  /** A point light: y above the item's base, x and z (optional) off its centre. */
+  light?: { y: number; x?: number; z?: number; color: string; intensity: number; distance: number };
   /** Blocks the walking camera. */
   solid: boolean;
   /** Depth of an in-ground pool, which cuts the ground and the ground-floor slab. */
@@ -41,7 +42,7 @@ export const CATALOG: ItemDef[] = [
   item('sideTable', 'Side table', 'Living', [0.54, 0.55, 0.54], WOODS, { surface: 0.55 }),
   item('tvUnit', 'TV and unit', 'Living', [1.8, 1.38, 0.43], WOODS),
   item('bookshelf', 'Bookshelf', 'Living', [1, 2, 0.32], WOODS),
-  item('fireplace', 'Fireplace', 'Living', [1.55, 2.75, 0.55], ['#d9d3c7', '#8b8780', '#3b3c3f'], { light: { y: 0.4, color: '#ff9340', intensity: 5, distance: 5 } }),
+  item('fireplace', 'Fireplace', 'Living', [1.55, 2.75, 0.55], ['#d9d3c7', '#8b8780', '#3b3c3f'], { light: { y: 0.4, z: 0.35, color: '#ff9340', intensity: 5, distance: 5 } }),
   item('rug', 'Area rug', 'Living', [2.6, 0.015, 1.8], FABRICS, { mount: 'rug' }),
   item('diningTable', 'Dining table', 'Dining', [1.8, 0.76, 0.95], WOODS, { surface: 0.76 }),
   item('roundTable', 'Round table', 'Dining', [1.2, 0.75, 1.2], WOODS, { surface: 0.75 }),
@@ -178,6 +179,31 @@ export const CATALOG: ItemDef[] = [
   item('blanketBox', 'Blanket box', 'Bedroom', [1.22, 0.52, 0.47], WOODS, { surface: 0.52 }),
   item('clothesRail', 'Clothes rail', 'Bedroom', [1.25, 1.62, 0.46], ['#27292c', '#c9a25e', '#f4f3ef']),
   item('floorMirror', 'Floor mirror', 'Bedroom', [0.65, 1.75, 0.45], WOODS),
+  item('dishwasher', 'Dishwasher', 'Kitchen', [0.62, 0.9, 0.64], CABINETS, { surface: 0.9 }),
+  item('doubleRange', 'Double range cooker', 'Kitchen', [1.0, 1.0, 0.66], ['#2f3d4f', '#8c2f2f', '#e9e6de', '#26272a']),
+  item('hood', 'Cooker hood', 'Kitchen', [0.9, 0.9, 0.55], ['#c8cbce', '#27292c'], { mount: 'wall', height: 1.55 }),
+  item('pantry', 'Tall pantry cupboard', 'Kitchen', [0.6, 2.2, 0.62], CABINETS),
+  item('americanFridge', 'American fridge freezer', 'Kitchen', [0.92, 1.78, 0.78], ['#c8cbce', '#27292c', '#f4f3ef']),
+  item('microwave', 'Microwave', 'Kitchen', [0.5, 0.3, 0.39], ['#27292c', '#c8cbce', '#f4f3ef'], { mount: 'surface' }),
+  item('coffeeMachine', 'Espresso machine', 'Kitchen', [0.3, 0.38, 0.4], ['#c8cbce', '#27292c', '#8c2f2f'], { mount: 'surface' }),
+  item('rollTopBath', 'Roll-top bath', 'Bathroom', [1.74, 0.72, 0.78], WHITES),
+  item('doubleVanity', 'Double vanity', 'Bathroom', [1.52, 1.1, 0.52], WOODS),
+  item('showerEnclosure', 'Shower enclosure', 'Bathroom', [0.9, 2.12, 0.9], ['#d4d7da', '#27292c', '#c9a25e']),
+  item('pedestalBasin', 'Pedestal basin', 'Bathroom', [0.55, 0.95, 0.47], WHITES),
+  item('towelLadder', 'Towel ladder', 'Bathroom', [0.48, 1.62, 0.42], WOODS),
+  item('washingMachine', 'Washing machine', 'Utility', [0.6, 0.85, 0.65], ['#f4f3ef', '#27292c', '#c8cbce'], { surface: 0.85 }),
+  item('tumbleDryer', 'Tumble dryer', 'Utility', [0.6, 0.85, 0.65], ['#f4f3ef', '#27292c', '#c8cbce'], { surface: 0.85 }),
+  item('radiator', 'Radiator', 'Utility', [0.92, 0.6, 0.08], ['#f4f3ef', '#27292c', '#5f6e58', '#2f3d4f'], { mount: 'wall', height: 0.15 }),
+  item('ironingBoard', 'Ironing board', 'Utility', [1.3, 0.95, 0.4], ['#8d9aa0', '#d98c9a', '#f4f1ea']),
+  item('laundryBasket', 'Laundry basket', 'Utility', [0.5, 0.55, 0.5], ['#c9a06a', '#8d9296', '#f4f1ea']),
+  item('standingDesk', 'Standing desk', 'Office', [1.5, 1.08, 0.75], WOODS, { surface: 1.08 }),
+  item('monitor', 'Monitor', 'Office', [0.62, 0.55, 0.2], ['#202225', '#e9e6de'], { mount: 'surface' }),
+  item('filingCabinet', 'Filing cabinet', 'Office', [0.45, 1.0, 0.62], ['#8d9296', '#27292c', '#f4f3ef', '#3f5a4f'], { surface: 1.0 }),
+  item('deskLamp', 'Desk lamp', 'Lighting', [0.3, 0.5, 0.3], ['#27292c', '#f4f3ef', '#c0392b', '#3f5a4f'], { mount: 'surface', light: lamp(0.36, 2, 3) }),
+  item('chandelier', 'Chandelier', 'Lighting', [0.8, 0.9, 0.8], ['#c9a25e', '#c8cbce', '#27292c'], { mount: 'ceiling', light: lamp(0.3, 9) }),
+  item('ceilingFan', 'Ceiling fan', 'Lighting', [1.3, 0.44, 1.3], WOODS, { mount: 'ceiling', light: lamp(-0.05, 6) }),
+  item('arcLamp', 'Arc floor lamp', 'Lighting', [1.8, 2.3, 0.45], METALS, { light: { y: 1.62, x: 0.9, color: '#ffd7a3', intensity: 6, distance: 6 } }),
+  item('pendantCluster', 'Pendant cluster', 'Lighting', [0.5, 1.0, 0.5], ['#e8c98a', '#c8d8e0', '#d8a0a0'], { mount: 'ceiling', light: lamp(0.4, 8) }),
   item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES),
   item('bathtub', 'Freestanding bath', 'Bathroom', [1.9, 0.83, 0.82], WHITES),
   item('shower', 'Walk-in shower', 'Bathroom', [0.95, 2.15, 0.95], WHITES),
@@ -189,7 +215,7 @@ export const CATALOG: ItemDef[] = [
   item('tableLamp', 'Table lamp', 'Lighting', [0.3, 0.44, 0.3], CERAMICS, { mount: 'surface', light: lamp(0.35, 2.5, 5) }),
   item('pendant', 'Pendant', 'Lighting', [0.52, 0.9, 0.52], METALS, { mount: 'ceiling', light: lamp(-0.05, 8) }),
   item('ceilingLight', 'Ceiling light', 'Lighting', [0.44, 0.08, 0.44], METALS, { mount: 'ceiling', light: lamp(-0.15, 8, 8) }),
-  item('wallLamp', 'Wall light', 'Lighting', [0.16, 0.22, 0.17], METALS, { mount: 'wall', height: 1.6, light: lamp(0.15, 2.5, 4) }),
+  item('wallLamp', 'Wall light', 'Lighting', [0.16, 0.22, 0.17], METALS, { mount: 'wall', height: 1.6, light: { ...lamp(0.15, 2.5, 4), z: 0.08 } }),
   item('plant', 'Leafy plant', 'Plants', [0.6, 1.28, 0.6], CERAMICS),
   item('monstera', 'Monstera', 'Plants', [1.3, 1.35, 1.3], CERAMICS),
   item('fiddleFig', 'Fiddle-leaf fig', 'Plants', [0.8, 1.9, 0.8], CERAMICS),
