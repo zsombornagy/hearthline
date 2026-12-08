@@ -2,6 +2,13 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.8
+
+- New "On the wall" category with 16 pieces: wall TVs in two sizes with
+  soundbars, abstract, landscape and portrait art, a gallery wall, a framed
+  poster, floating and stacked shelves, a clock, coat hooks with a coat, a towel
+  radiator, a mirror cabinet, a round mirror, a planter and a kitchen rail.
+
 ## 0.2.7
 
 - Custom colours: furniture can take any colour, doors and windows get frame
