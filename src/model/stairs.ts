@@ -49,10 +49,13 @@ export interface StairLayout {
   bottom: { at: Vec2; dir: Vec2 };
   top: { at: Vec2; dir: Vec2 };
   banisters: RailPoint[][];
+  /** For each banister, the side it is on for someone walking up. */
+  sides: Side[];
   /** Walking height at a local point, or null where there is no step. */
   height: (p: Vec2) => number | null;
 }
 
+export type Side = 'left' | 'right';
 type Spec = Pick<Stair, 'width' | 'shape' | 'mirror'>;
 const box = (x0: number, y0: number, x1: number, y1: number) => [v(x0, y0), v(x1, y0), v(x1, y1), v(x0, y1)];
 const within = (p: Vec2, x0: number, y0: number, x1: number, y1: number) => p.x >= x0 - 1e-9 && p.x <= x1 + 1e-9 && p.y >= y0 - 1e-9 && p.y <= y1 + 1e-9;
@@ -80,6 +83,7 @@ function straight(w: number): StairLayout {
     bottom: { at: v(0, -y), dir: v(0, 1) },
     top: { at: v(0, y), dir: v(0, 1) },
     banisters: [-1, 1].map((s) => [rail(s * (x - 0.04), -y, 0), rail(s * (x - 0.04), y, STOREY)]),
+    sides: ['right', 'left'],
     height: (p) => (within(p, -x, -y, x, y) ? ((p.y + y) / STAIR_RUN) * STOREY : null),
   };
 }
@@ -109,6 +113,7 @@ function lShape(w: number): StairLayout {
       [rail(0.04, 0, 0), rail(0.04, A, MID), rail(0.04, A + w - 0.04, MID), rail(w, A + w - 0.04, MID), rail(w + B, A + w - 0.04, STOREY)],
       [rail(w - 0.04, 0, 0), rail(w - 0.04, A + 0.04, MID), rail(w, A + 0.04, MID), rail(w + B, A + 0.04, STOREY)],
     ],
+    sides: ['right', 'left'],
     height: (p) => (within(p, 0, 0, w, A) ? lower(p.y) : within(p, 0, A, w, A + w) ? MID : within(p, w, A, w + B, A + w) ? upper(p.x - w) : null),
   };
 }
@@ -132,6 +137,7 @@ function uShape(w: number): StairLayout {
       [rail(w - 0.04, start, 0), rail(w - 0.04, turn, MID)],
       [rail(w + 0.04, turn, MID), rail(w + 0.04, 0, STOREY)],
     ],
+    sides: ['right', 'left', 'left'],
     height: (p) => {
       if (within(p, 0, turn, 2 * w, turn + w)) return MID;
       if (within(p, 0, start, w, turn)) return lower(p.y - start);
@@ -157,6 +163,7 @@ function spiral(w: number): StairLayout {
     bottom: { at: at(0, mid), dir: v(0, 1) },
     top: { at: at(SPIRAL_SWEEP, mid), dir: v(-Math.sin(SPIRAL_SWEEP), Math.cos(SPIRAL_SWEEP)) },
     banisters: [Array.from({ length: STAIR_STEPS + 1 }, (_, i) => ({ ...at(angle(i), R - 0.04), h: STAIR_RISE * i }))],
+    sides: ['left'],
     height: (p) => {
       const r = Math.hypot(p.x, p.y);
       const a = (Math.atan2(p.y, p.x) + Math.PI * 2) % (Math.PI * 2);
@@ -191,6 +198,7 @@ export function stairLayout({ width, shape = 'straight', mirror = false }: Spec)
     bottom: way(raw.bottom),
     top: way(raw.top),
     banisters: raw.banisters.map((line) => line.map(move)),
+    sides: mirror ? raw.sides.map((x) => (x === 'left' ? 'right' : 'left')) : raw.sides,
     height: (p) => raw.height(v(p.x * flip + centre.x, p.y + centre.y)),
   };
   cache.set(key, layout);
@@ -236,6 +244,28 @@ export function guardRuns(upperFloor: Floor, stair: Stair): [Vec2, Vec2][] {
     }
   });
   return runs;
+}
+
+/** Is this banister of a stair running along a wall of `floor`? */
+export function banisterWalled(floor: Floor, stair: Stair, line: RailPoint[]): boolean {
+  const pts = line.map((p) => toWorld(stair, p));
+  let near = 0;
+  let total = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    for (let k = 0; k < 4; k++) {
+      const m = lerp2(pts[i], pts[i + 1], (k + 0.5) / 4);
+      total++;
+      if (floor.walls.some((w) => projectOnSegment(m, w.a, w.b).distance < w.thickness / 2 + 0.15)) near++;
+    }
+  }
+  return total > 0 && near / total > 0.6;
+}
+
+/** Which sides get a railing: the stair's own choice, or every side that is not against a wall. */
+export function stairRails(floor: Floor | undefined, stair: Stair): { left: boolean; right: boolean; top: boolean } {
+  const layout = stairLayout(stair);
+  const auto = (side: Side) => !floor || layout.banisters.some((line, i) => layout.sides[i] === side && !banisterWalled(floor, stair, line));
+  return { left: stair.rails?.left ?? auto('left'), right: stair.rails?.right ?? auto('right'), top: stair.rails?.top ?? true };
 }
 
 /** Slide a stair flush against a wall that runs alongside one of its sides. */

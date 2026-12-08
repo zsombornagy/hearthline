@@ -11,7 +11,7 @@ import { terrainHeight } from '../model/terrain';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
-import { guardRuns, stairOpenings, stairOutline } from '../model/stairs';
+import { guardRuns, stairOpenings, stairOutline, stairRails } from '../model/stairs';
 import { buildGuards, buildOpening, buildRoof, buildStair, buildWall, buildWell } from './builders';
 import { GeoBuilder, triangles } from './geo';
 import { wake } from './render';
@@ -147,8 +147,9 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
   );
 }
 
-function StairView({ stair, index }: { stair: Stair; index: number }) {
-  const object = useDisposed(() => buildStair(stair), [stair.width, stair.material, stair.shape, stair.mirror, stair.treads, stair.guard], meshGeometries);
+function StairView({ stair, index, floor }: { stair: Stair; index: number; floor: Floor }) {
+  const { left, right } = stairRails(floor, stair);
+  const object = useDisposed(() => buildStair(stair, { left, right }), [stair.width, stair.material, stair.shape, stair.mirror, stair.treads, stair.guard, left, right], meshGeometries);
   return (
     <group position={[stair.x, 0, stair.y]} rotation={[0, -stair.rot, 0]} userData={{ pick: { kind: 'stair', id: stair.id, floor: index } }}>
       <primitive object={object} />
@@ -170,7 +171,7 @@ function WellView({ stair }: { stair: Stair }) {
 
 /** Rails around the opening where a stair from the floor below arrives. */
 function GuardView({ floor, index, stair }: { floor: Floor; index: number; stair: Stair }) {
-  const object = useDisposed(() => buildGuards(guardRuns(floor, stair), stair.guard ?? 'posts'), [floor.walls, stair], meshGeometries);
+  const object = useDisposed(() => buildGuards(stair.rails?.top === false ? [] : guardRuns(floor, stair), stair.guard ?? 'posts'), [floor.walls, stair], meshGeometries);
   return (
     <group userData={{ pick: { kind: 'stair', id: stair.id, floor: index - 1 } }}>
       <primitive object={object} />
@@ -188,7 +189,7 @@ function FloorView({ index, terrain, display }: { index: number; terrain: Terrai
       {floor.walls.map((w) => <WallView key={w.id} floor={floor} index={index} wall={w} rooms={rooms} display={display} />)}
       {rooms.map((r, i) => <RoomView key={i} floor={floor} index={index} room={r} holes={below?.stairs ?? none} ceilingHoles={floor.stairs} />)}
       {floor.items.map((item) => <ItemView key={item.id} item={item} index={index} rooms={rooms} walls={floor.walls} terrain={terrain} open={display !== 'up'} />)}
-      {floor.stairs.map((s) => <StairView key={s.id} stair={s} index={index} />)}
+      {floor.stairs.map((s) => <StairView key={s.id} stair={s} index={index} floor={floor} />)}
       {below?.stairs.map((s) => <GuardView key={s.id} floor={floor} index={index} stair={s} />)}
       {below?.stairs.map((s) => <WellView key={`well${s.id}`} stair={s} />)}
     </group>

@@ -44,7 +44,14 @@ export interface Item {
 
 export type StairShape = 'straight' | 'l' | 'u' | 'spiral';
 export type TreadStyle = 'closed' | 'open';
-export type GuardStyle = 'posts' | 'glass' | 'solid';
+export type GuardStyle = 'posts' | 'glass' | 'solid' | 'spindles' | 'cable';
+/** Which railings a stair has; missing means automatic (none along a wall). */
+export interface StairRails {
+  left?: boolean;
+  right?: boolean;
+  /** Round the opening on the floor above. */
+  top?: boolean;
+}
 
 export interface Stair {
   id: string;
@@ -60,6 +67,7 @@ export interface Stair {
   mirror?: boolean;
   treads?: TreadStyle;
   guard?: GuardStyle;
+  rails?: StairRails;
 }
 
 export interface RoomStyle {

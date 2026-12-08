@@ -122,7 +122,7 @@ function openingParts(opening: Opening, thickness: number): THREE.Group {
   return k.group;
 }
 
-export const buildStair = (stair: Stair) => mergeModel(stairParts(stair));
+export const buildStair = (stair: Stair, rails: { left: boolean; right: boolean } = { left: true, right: true }) => mergeModel(stairParts(stair, rails));
 
 const TRIM = () => matte('#efece5', 0.6);
 const BLACK = () => metal('#25272a', 0.45);
@@ -164,18 +164,31 @@ function balustrade(k: Kit, line: RailPoint[], style: GuardStyle) {
       k.add(panel(a, b, -0.05, GUARD_HEIGHT, 0.06, TRIM()), panel(a, b, GUARD_HEIGHT, GUARD_HEIGHT + 0.04, 0.085, OAK()));
       continue;
     }
+    if (style === 'spindles') {
+      // Painted turned balusters under a moulded oak rail, about 11 cm apart.
+      k.add(panel(a, b, GUARD_HEIGHT - 0.03, GUARD_HEIGHT + 0.03, 0.07, OAK()));
+      const count = Math.max(1, Math.round(length / 0.11));
+      for (let j = 0; j <= count; j++) {
+        const p = lerp2(a, b, j / count);
+        const h = a.h + ((b.h - a.h) * j) / count;
+        const post = j === 0 || j === count;
+        k.box(post ? [0.08, GUARD_HEIGHT + 0.08, 0.08] : [0.028, GUARD_HEIGHT - 0.03, 0.028], [p.x, h, p.y], TRIM(), 0.004);
+      }
+      continue;
+    }
     k.rod([a.x, a.h + GUARD_HEIGHT, a.y], [b.x, b.h + GUARD_HEIGHT, b.y], 0.028, OAK());
     if (style === 'glass') k.add(panel(a, b, 0.08, GUARD_HEIGHT - 0.06, 0.012, glass()));
-    const count = Math.max(1, Math.round(length / (style === 'glass' ? 1.1 : 0.4)));
+    if (style === 'cable') for (let c = 1; c <= 6; c++) k.rod([a.x, a.h + c * 0.13, a.y], [b.x, b.h + c * 0.13, b.y], 0.003, metal('#c8cbce', 0.25));
+    const count = Math.max(1, Math.round(length / (style === 'glass' || style === 'cable' ? 1.1 : 0.4)));
     for (let j = 0; j <= count; j++) {
       const p = lerp2(a, b, j / count);
       const h = a.h + ((b.h - a.h) * j) / count;
-      k.rod([p.x, h, p.y], [p.x, h + GUARD_HEIGHT, p.y], style === 'glass' ? 0.018 : 0.012, BLACK());
+      k.rod([p.x, h, p.y], [p.x, h + GUARD_HEIGHT, p.y], style === 'glass' || style === 'cable' ? 0.02 : 0.012, BLACK());
     }
   }
 }
 
-function stairParts(stair: Stair): THREE.Group {
+function stairParts(stair: Stair, rails: { left: boolean; right: boolean }): THREE.Group {
   const k = new Kit();
   const tread = surface(stair.material);
   const open = stair.treads === 'open';
@@ -199,7 +212,10 @@ function stairParts(stair: Stair): THREE.Group {
     for (const line of layout.banisters) for (let i = 0; i + 1 < line.length; i++) k.add(panel(line[i], line[i + 1], -0.2, -0.07, 0.04, BLACK()));
   }
   // Rail lines start at floor level, half a riser below the first tread.
-  for (const line of layout.banisters) balustrade(k, line.map((p) => ({ ...p, h: Math.min(STOREY, p.h + STAIR_RISE / 2) })), stair.guard ?? 'posts');
+  layout.banisters.forEach((line, i) => {
+    if (!rails[layout.sides[i]]) return;
+    balustrade(k, line.map((p) => ({ ...p, h: Math.min(STOREY, p.h + STAIR_RISE / 2) })), stair.guard ?? 'posts');
+  });
   return k.group;
 }
 

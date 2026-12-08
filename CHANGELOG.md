@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.6
+
+- Stair railings: switch the left rail, the right rail and the rails round the
+  opening upstairs on or off. By default a side that runs along a wall has no
+  rail. Two new styles: white spindles and steel cable.
+
 ## 0.2.5
 
 - Drag a wall with the select tool to move it sideways. Its whole straight run

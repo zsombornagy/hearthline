@@ -4,7 +4,7 @@ import { cross, rectCorners, sub } from './geometry';
 import { parseProject } from './project';
 import { findRooms } from './rooms';
 import { sampleProject } from './sample';
-import { stairHeightAt, stairProblem } from './stairs';
+import { stairHeightAt, stairLayout, stairProblem, stairRails } from './stairs';
 import { walk, type Walker } from './walk';
 import type { Vec2 } from './types';
 import { pointInPolygon, projectOnSegment } from './geometry';
@@ -113,5 +113,25 @@ describe('walking camera', () => {
       const pr = projectOnSegment(w, door.a, door.b);
       if (pr.distance < door.thickness / 2) expect(Math.abs(w.x - 2.3)).toBeLessThan(0.55 - 0.18);
     }
+  });
+});
+
+describe('stair railings', () => {
+  const project = sampleProject();
+  const [ground] = project.floors;
+  const stair = ground.stairs[0];
+
+  it('leaves out the rail on the side that runs along a wall', () => {
+    // Climbing towards +y (world +z), the partition at x = 1 is on your left.
+    expect(stairRails(ground, stair)).toEqual({ left: false, right: true, top: true });
+  });
+
+  it('follows explicit choices', () => {
+    expect(stairRails(ground, { ...stair, rails: { left: true, top: false } })).toEqual({ left: true, right: true, top: false });
+  });
+
+  it('swaps sides when a stair is mirrored', () => {
+    const layout = stairLayout({ ...stair, shape: 'l', mirror: true });
+    expect(layout.sides).toEqual(['left', 'right']);
   });
 });
