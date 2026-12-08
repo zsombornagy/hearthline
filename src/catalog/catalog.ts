@@ -142,7 +142,6 @@ export const CATALOG: ItemDef[] = [
   item('paddlingPool', 'Paddling pool', 'Pools', [1.86, 0.45, 1.86], ['#f2b134', '#5bb86a', '#f4f1ea']),
   item('divingBoard', 'Diving board', 'Pools', [0.5, 0.45, 2.2], ['#4fa3d9', '#f4f1ea']),
   item('swimRing', 'Swim ring', 'Pools', [1.06, 0.1, 1.06], ['#e85a4f', '#f2b134', '#e84ab8'], { solid: false }),
-  item('parasol', 'Parasol', 'Pools', [2.7, 2.5, 2.7], ['#f4f1ea', '#3d5a73', '#c56a3d', '#5f6e58'], { solid: false }),
   item('poolShower', 'Outdoor shower', 'Pools', [0.5, 2.3, 0.5], ['#c8cbce', '#27292c']),
   item('daybed', 'Poolside daybed', 'Pools', [1.4, 2.25, 2.0], ['#f4f1ea', '#8d9aa0', '#5f6e58']),
   item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES),

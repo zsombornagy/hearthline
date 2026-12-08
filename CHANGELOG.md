@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.15
+
+- Fixed: the Pools category added a second parasol with the same id as the
+  garden one. Removed it, and added a test that catalogue ids are unique and
+  every swatch is a valid colour.
+
 ## 0.2.14
 
 - Swimming pools, indoors and out. In-ground pools (swimming, family, lap and

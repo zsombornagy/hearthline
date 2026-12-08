@@ -166,17 +166,6 @@ const swimRing: Builder = (color) => {
   return k.group;
 };
 
-const parasol: Builder = (color) => {
-  const k = new Kit();
-  k.cyl(0.25, 0.28, 0.08, [0, 0, 0], matte('#3a3b3e', 0.6), 24);
-  k.cyl(0.02, 0.02, 2.3, [0, 0.08, 0], wood('#d4bd98', 0.5), 12);
-  const canopy = new THREE.Mesh(new THREE.ConeGeometry(1.35, 0.45, 8, 1, true).translate(0, 2.2, 0), Object.assign(fabric(color).clone(), { side: THREE.DoubleSide }));
-  canopy.castShadow = true;
-  k.add(canopy);
-  k.ball(0.04, [0, 2.44, 0], wood('#d4bd98', 0.5));
-  return k.group;
-};
-
 const poolShower: Builder = (color) => {
   const k = new Kit();
   k.box([0.5, 0.04, 0.5], [0, 0, 0], wood('#a87f55', 0.6), 0.008);
@@ -199,5 +188,5 @@ const daybed: Builder = (color) => {
 
 export const poolBuilders = {
   pool: pool(8, 4, 1.5, 'steps'), lapPool: pool(12, 2.5, 1.4, 'ladder'), plungePool: pool(3, 2, 1.4, 'bench'), familyPool: pool(6, 3.5, 1.3, 'steps'),
-  hotTub, aboveGround, paddlingPool, divingBoard, swimRing, parasol, poolShower, daybed,
+  hotTub, aboveGround, paddlingPool, divingBoard, swimRing, poolShower, daybed,
 };
