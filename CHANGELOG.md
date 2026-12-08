@@ -2,6 +2,10 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.22
+
+- README brought up to date with the new features.
+
 ## 0.2.21
 
 - Furniture search also matches category names, so searching for "music"

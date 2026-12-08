@@ -18,16 +18,18 @@ garden, then walk through it.
 
 ## Features
 
-- **Building:** room and wall tools with snapping, automatic wall joints and room detection
-- **Doors and windows:** 11 styles, resizable, sliding along walls
-- **Finishes:** photographed and generated floor, wall and roof materials with normal and roughness maps
-- **Furnishing:** more than 50 items with colour options; wall snapping and stacking on tables
-- **Multiple floors:** straight, L, U and spiral staircases with open or closed steps and post, glass or solid sides; they snap to walls, check that they fit, and cut and rail their own openings in the floor above
+- **Building:** room and wall tools with snapping to wall ends, the grid and straight 0°/45°/90° lines; drag a wall to move it and the walls joined to it stretch along
+- **Doors and windows:** 27 styles, including arched, round, barn, pocket, sliding and garage doors; resizable, sliding along walls
+- **Finishes:** 60 photographed and generated floor, wall and roof materials with normal and roughness maps
+- **Colours:** tint any wall side or floor, and recolour furniture, door leaves, frames and handrails with a palette or a free colour picker
+- **Furnishing:** about 240 items in 18 categories with colour options, from living, dining and bedroom furniture to kids' rooms for every age, plants, music and rehearsal gear, craft workshops (pottery wheel, kiln, loom), gaming and retro computers; wall snapping, things to hang on walls (TVs, art, shelves) and stacking on tables
+- **Pools, terraces and balconies:** in-ground pools that cut the lawn or the floor, hot tubs, decks and stone terraces, and balconies hung on any storey that you can walk out onto
+- **Multiple floors:** straight, L, U and spiral staircases with open or closed steps and post, spindle, cable, glass or solid railings; railings on each side can be switched on or off and are left off along walls automatically; stairs snap to walls, check that they fit, and cut and rail their own openings in the floor above
 - **Roofs:** gable, hip, shed and flat, with adjustable pitch and overhang
 - **Garden:** terrain sculpting, ground surfaces, planting and outdoor furniture
 - **Views:** top-down plan with room areas, 3D with wall cutaway, and first-person walking with collision, stairs and opening doors
 - **Lighting:** time of day, sun shadows, working lamps, ambient occlusion and bloom
-- **Projects:** undo and redo, browser autosave, JSON save files and PNG snapshots
+- **Projects:** undo and redo, browser autosave, JSON save files and PNG snapshots; the version is shown next to the title and changes are listed in [CHANGELOG.md](CHANGELOG.md)
 
 Many textures are CC0 scans from [Poly Haven](https://polyhaven.com)
 ([credits](public/assets/CREDITS.md)). All furniture models and the remaining
@@ -69,7 +71,7 @@ the full list; every key can be rebound there, and your choices are remembered.
 | Stair width or brush size | `]` / `[` |
 | Next / previous colour | `=` / `-` |
 | Mirror a staircase | `Shift+F` |
-| Place without snapping | hold `Alt` |
+| Place or drag without snapping | hold `Alt` |
 | Copy, cut, paste, duplicate | `Ctrl/Cmd+C`, `X`, `V`, `D` |
 | Undo / redo | `Ctrl/Cmd+Z` / `Ctrl/Cmd+Y` or `Ctrl/Cmd+Shift+Z` |
 | Save to a file | `Ctrl/Cmd+S` |
