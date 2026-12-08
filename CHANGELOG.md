@@ -2,6 +2,13 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.26
+
+- Fixed flickering on balconies, decks and railings: decking no longer sits
+  level with the slab under it, railing corners have one post instead of two,
+  rails stop at the posts, and the raised deck's posts, deck rims and the
+  outdoor sofa no longer overlap.
+
 ## 0.2.25
 
 - Doors and windows have their own toolbar buttons (O and N), each listing

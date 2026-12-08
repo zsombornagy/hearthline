@@ -7,17 +7,21 @@ import type { Builder } from '../models';
 type Rail = 'glass' | 'bars' | 'timber';
 const RAIL_H = 1.05;
 
-/** A railing from a to b (plan x, z) standing on y. */
-function railing(k: Kit, a: [number, number], b: [number, number], y: number, style: Rail, color: string) {
+/**
+ * A railing from a to b (plan x, z) standing on y. Rails run between the posts rather than through
+ * them, and a run that meets another at a corner leaves that post to it, so no two faces coincide.
+ */
+function railing(k: Kit, a: [number, number], b: [number, number], y: number, style: Rail, color: string, ends = { start: true, end: true }) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const ang = -Math.atan2(b[1] - a[1], b[0] - a[0]);
   const mid: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const frame = style === 'timber' ? wood(color, 0.6) : metal(color, 0.35);
-  k.box([len + 0.05, 0.05, 0.07], [mid[0], y + RAIL_H - 0.05, mid[1]], frame, 0.01, [0, ang, 0]);
+  k.box([len - 0.05, 0.05, 0.07], [mid[0], y + RAIL_H - 0.05, mid[1]], frame, 0.01, [0, ang, 0]);
   const posts = Math.max(2, Math.ceil(len / 1.2) + 1);
   for (let i = 0; i < posts; i++) {
+    if ((i === 0 && !ends.start) || (i === posts - 1 && !ends.end)) continue;
     const t = i / (posts - 1);
-    k.box([0.05, RAIL_H - 0.05, 0.05], [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t], frame, 0.008);
+    k.box([0.05, RAIL_H, 0.05], [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t], frame, 0.008);
   }
   if (style === 'glass') {
     const g = new THREE.MeshPhysicalMaterial({ color: '#cfe3ea', roughness: 0.05, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
@@ -30,7 +34,7 @@ function railing(k: Kit, a: [number, number], b: [number, number], y: number, st
       if (style === 'bars') k.box([0.018, RAIL_H - 0.11, 0.018], at, frame, 0);
       else k.box([0.06, RAIL_H - 0.11, 0.025], at, frame, 0.004, [0, ang, 0]);
     }
-    k.box([len, 0.04, 0.05], [mid[0], y + 0.05, mid[1]], frame, 0.006, [0, ang, 0]);
+    k.box([len - 0.05, 0.04, 0.04], [mid[0], y + 0.05, mid[1]], frame, 0.006, [0, ang, 0]);
   }
 }
 
@@ -47,15 +51,16 @@ function boards(k: Kit, w: number, d: number, y: number, color: string, z0 = 0) 
  */
 const balcony = (w: number, d: number, style: Rail, deck: string | null): Builder => (color) => {
   const k = new Kit();
-  k.box([w, SLAB, d], [0, -SLAB, 0], matte('#d8d4cc', 0.85), 0.01);
+  // The decking or paving is the top 3 cm; the slab stops below it.
+  k.box([w, SLAB - 0.03, d], [0, -SLAB, 0], matte('#d8d4cc', 0.85), 0.01);
   if (deck) boards(k, w - 0.04, d - 0.04, 0.0, deck);
-  else k.box([w - 0.02, 0.012, d - 0.02], [0, -0.006, 0], matte('#b9b2a6', 0.9), 0.002);
+  else k.box([w - 0.02, 0.03, d - 0.02], [0, -0.03, 0], matte('#b9b2a6', 0.9), 0.004);
   for (const s of [-1, 1]) k.box([0.12, 0.12, 0.25], [s * (w / 2 - 0.25), -SLAB - 0.12, -d / 2 + 0.125], matte('#8d877d', 0.8), 0.01);
   const x = w / 2 - 0.04;
   const z = d / 2 - 0.04;
   railing(k, [-x, -d / 2 + 0.02], [-x, z], 0, style, color);
-  railing(k, [-x, z], [x, z], 0, style, color);
-  railing(k, [x, z], [x, -d / 2 + 0.02], 0, style, color);
+  railing(k, [-x, z], [x, z], 0, style, color, { start: false, end: true });
+  railing(k, [x, z], [x, -d / 2 + 0.02], 0, style, color, { start: false, end: true });
   return k.group;
 };
 
@@ -64,7 +69,7 @@ const juliet: Builder = (color) => {
   const k = new Kit();
   k.box([1.5, 0.08, 0.2], [0, -0.08, 0], matte('#d8d4cc', 0.85), 0.01);
   railing(k, [-0.7, 0.05], [0.7, 0.05], 0, 'bars', color);
-  for (const s of [-1, 1]) k.box([0.05, 0.05, 0.12], [s * 0.7, RAIL_H - 0.05, -0.04], metal(color, 0.35), 0.008);
+  for (const s of [-1, 1]) k.box([0.05, 0.05, 0.1], [s * 0.7, RAIL_H - 0.05, -0.06], metal(color, 0.35), 0.008);
   return k.group;
 };
 
@@ -73,7 +78,7 @@ const deck = (w: number, d: number, h: number): Builder => (color) => {
   // Joists on footings, boards on top.
   const m = wood('#6b5340', 0.8);
   for (let i = 0; i < Math.ceil(w / 0.6) + 1; i++) k.box([0.05, h - 0.03, d - 0.04], [-w / 2 + 0.03 + i * ((w - 0.06) / Math.ceil(w / 0.6)), 0, 0], m, 0);
-  k.box([w, h - 0.03, 0.03], [0, 0, d / 2 - 0.015], wood(color, 0.7), 0.004).box([0.03, h - 0.03, d], [-w / 2 + 0.015, 0, 0], wood(color, 0.7), 0.004).box([0.03, h - 0.03, d], [w / 2 - 0.015, 0, 0], wood(color, 0.7), 0.004);
+  k.box([w, h - 0.03, 0.03], [0, 0, d / 2 - 0.015], wood(color, 0.7), 0.004).box([0.03, h - 0.03, d - 0.06], [-w / 2 + 0.015, 0, -0.03], wood(color, 0.7), 0.004).box([0.03, h - 0.03, d - 0.06], [w / 2 - 0.015, 0, -0.03], wood(color, 0.7), 0.004);
   boards(k, w, d, h, color);
   return k.group;
 };
@@ -84,14 +89,14 @@ const raisedDeck: Builder = (color) => {
   const d = 2.6;
   const h = 0.6;
   deck(w, d, h)(color).children.forEach((c) => k.add(c.clone()));
-  for (const x of [-w / 2 + 0.1, 0, w / 2 - 0.1]) for (const z of [-d / 2 + 0.1, d / 2 - 0.1]) k.box([0.1, h, 0.1], [x, 0, z], wood('#6b5340', 0.8), 0.01);
+  for (const x of [-w / 2 + 0.1, 0, w / 2 - 0.1]) for (const z of [-d / 2 + 0.1, d / 2 - 0.1]) k.box([0.1, h - 0.03, 0.1], [x, 0, z], wood('#6b5340', 0.8), 0.01);
   // Steps down the front, and rails on the sides and either side of the steps.
   const m = wood(color, 0.7);
   for (let i = 0; i < 3; i++) k.box([1.2, h - (i + 1) * 0.18 + 0.02, 0.3], [0, 0, d / 2 + 0.15 + i * 0.3], m, 0.004);
   railing(k, [-w / 2 + 0.03, -d / 2], [-w / 2 + 0.03, d / 2 - 0.03], h, 'timber', color);
   railing(k, [w / 2 - 0.03, -d / 2], [w / 2 - 0.03, d / 2 - 0.03], h, 'timber', color);
-  railing(k, [-w / 2 + 0.03, d / 2 - 0.03], [-0.65, d / 2 - 0.03], h, 'timber', color);
-  railing(k, [0.65, d / 2 - 0.03], [w / 2 - 0.03, d / 2 - 0.03], h, 'timber', color);
+  railing(k, [-w / 2 + 0.03, d / 2 - 0.03], [-0.65, d / 2 - 0.03], h, 'timber', color, { start: false, end: true });
+  railing(k, [0.65, d / 2 - 0.03], [w / 2 - 0.03, d / 2 - 0.03], h, 'timber', color, { start: true, end: false });
   // Centre the deck and its steps on the item.
   k.group.children.forEach((c) => (c.position.z -= 0.45));
   return k.group;
@@ -147,9 +152,9 @@ const outdoorSofa: Builder = (color) => {
   const k = new Kit();
   const frame = matte('#5d5a55', 0.85);
   // Woven-look base, deep seat cushions, an L.
-  k.box([2.4, 0.38, 0.85], [0, 0.02, -0.6], frame, 0.04).box([0.85, 0.38, 1.3], [-0.78, 0.02, 0.45], frame, 0.04);
+  k.box([2.4, 0.38, 0.85], [0, 0.02, -0.6], frame, 0.04).box([0.85, 0.38, 1.275], [-0.78, 0.02, 0.4625], frame, 0.04);
   k.box([2.3, 0.14, 0.75], [0, 0.4, -0.6], fabric(color), 0.06).box([0.75, 0.14, 1.25], [-0.78, 0.4, 0.42], fabric(color), 0.06);
-  k.box([2.4, 0.4, 0.14], [0, 0.4, -0.96], frame, 0.04).box([0.14, 0.4, 2.0], [-1.13, 0.4, 0.0], frame, 0.04);
+  k.box([2.4, 0.4, 0.14], [0, 0.4, -0.96], frame, 0.04).box([0.14, 0.4, 1.86], [-1.13, 0.4, 0.07], frame, 0.04);
   for (let i = 0; i < 4; i++) k.box([0.5, 0.4, 0.14], [-0.4 + i * 0.5, 0.52, -0.84], fabric(color), 0.06, [-0.15, 0, 0]);
   k.box([0.9, 0.35, 0.6], [0.5, 0, 0.3], wood('#a87f55', 0.7), 0.02);
   return k.group;
