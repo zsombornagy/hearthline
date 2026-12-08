@@ -76,7 +76,7 @@ export function sampleProject(): Project {
   g = roomPaint(g, [3, -2], 'plasterSage');
   g = roomPaint(g, [5, 2], 'subway');
   for (const [at, style] of [
-    [[2.3, 4], 'front'], [[1, -1.9], 'archway'], [[1, 2.3], 'archway'], [[3.6, 2.3], 'interior'],
+    [[2.3, 4], 'front'], [[2.3, 0.5], 'archway'], [[1, 2.3], 'archway'], [[3.6, 2.3], 'interior'],
     [[-3.5, 4], 'picture'], [[-0.8, 4], 'casement'], [[-3.2, -4], 'patio'], [[-6, -2], 'tall'], [[-6, 2], 'tall'],
     [[3.6, -4], 'picture'], [[6, -2], 'casement'], [[6, 2.4], 'small'],
   ] as [XY, string][]) g = opening(g, at, style);
@@ -113,7 +113,8 @@ export function sampleProject(): Project {
   g = item(g, 'vanity', [4.5, 0.82], 0, 2);
   g = hung(g, 'mirror', [4.5, 0.7], 0);
   g = item(g, 'ceilingLight', [4.8, 2.2], 0, 2);
-  g = { ...g, stairs: [{ id: 's_main', x: 0.38, y: -1.1, rot: Math.PI, width: 1, material: 'oak' }] };
+  // Climbs from the back of the dining area along the partition, arriving in the upstairs hall.
+  g = { ...g, stairs: [{ id: 's_main', x: 0.435, y: -1.14, rot: 0, width: 1, material: 'oak' }] };
 
   for (const [id, x, y, d, vnt] of [
     ['tree', -10, -6, 0, 0], ['tree', 10.5, 5, 40, 1], ['pine', 10, -8, 0, 0], ['pine', -11.5, 4, 0, 1], ['tree', -9, 10, 90, 0],
@@ -126,36 +127,56 @@ export function sampleProject(): Project {
 
   let u = createFloor(1);
   u = walls(u, [[-6, -4], [6, -4], [6, 4], [-6, 4], [-6, -4]], true);
-  u = walls(u, [[1.2, -4], [1.2, 4]], false);
-  u = walls(u, [[1.2, 0.2], [6, 0.2]], false);
-  u = floorFinish(u, [-3, 0], 'ashwood');
-  u = floorFinish(u, [3, -2], 'carpet');
-  u = floorFinish(u, [3, 2], 'walnut');
-  u = roomPaint(u, [-3, 0], 'plasterSand');
-  u = roomPaint(u, [3, -2], 'plasterBlue');
+  // A landing hall runs front to back beside the stair well; every room opens off it.
+  u = walls(u, [[1, -4], [1, 4]], false);
+  u = walls(u, [[-1.2, -4], [-1.2, 4]], false);
+  u = walls(u, [[-6, 0], [-1.2, 0]], false);
+  u = walls(u, [[1, 2.2], [6, 2.2]], false);
+  u = floorFinish(u, [-3, 2], 'ashwood');
+  u = floorFinish(u, [-3, -2], 'walnut');
+  u = floorFinish(u, [0, 3], 'oak');
+  u = floorFinish(u, [3, -1], 'carpet');
+  u = floorFinish(u, [3, 3], 'marble');
+  u = roomPaint(u, [-3, 2], 'plasterSand');
+  u = roomPaint(u, [3, -1], 'plasterBlue');
+  u = roomPaint(u, [3, 3], 'subway');
   for (const [at, style] of [
-    [[1.2, 1.6], 'oakDoor'], [[1.2, -2.4], 'oakDoor'], [[-4, 4], 'casement'], [[-1.2, 4], 'casement'], [[3.6, 4], 'casement'],
-    [[-3.5, -4], 'picture'], [[3.6, -4], 'casement'], [[-6, 0], 'sash'], [[6, 2], 'sash'], [[6, -2], 'sash'],
+    [[-1.2, 1.2], 'oakDoor'], [[-1.2, -1.6], 'oakDoor'], [[1, 1.55], 'oakDoor'], [[1, 3.1], 'oakDoor'],
+    [[-3.6, 4], 'casement'], [[-0.1, 4], 'small'], [[4.8, 4], 'small'], [[-3.5, -4], 'casement'], [[3.5, -4], 'casement'],
+    [[-6, 2], 'sash'], [[-6, -2], 'sash'], [[6, -1], 'sash'],
   ] as [XY, string][]) u = opening(u, at, style);
-  u = item(u, 'bedDouble', [-4.78, 1.9], -90, 4);
-  u = item(u, 'nightstand', [-5.65, 0.55], -90, 0);
-  u = item(u, 'nightstand', [-5.65, 3.25], -90, 0);
-  u = item(u, 'tableLamp', [-5.65, 0.55], 0, 0, 0.52);
-  u = item(u, 'tableLamp', [-5.65, 3.25], 0, 0, 0.52);
-  u = item(u, 'rug', [-4, 1.9], 90, 1);
-  u = item(u, 'wardrobe', [-4.6, -3.57], 0, 2);
-  u = item(u, 'desk', [-1.2, -3.5], 0, 0);
-  u = item(u, 'officeChair', [-1.2, -2.85], 180, 3);
-  u = item(u, 'laptop', [-1.4, -3.5], 0, 0, 0.75);
-  u = item(u, 'armchair', [-2.2, 2.9], 200, 2);
-  u = item(u, 'plant', [0.7, 3.4], 0, 1);
-  u = item(u, 'ceilingLight', [-2.6, 0], 0, 1);
-  u = item(u, 'bedSingle', [4.76, -2.2], 90, 3);
-  u = item(u, 'dresser', [2.6, -0.2], 180, 0);
-  u = item(u, 'ceilingLight', [3.6, -2], 0, 0);
-  u = item(u, 'bedSingle', [4.76, 2.6], 90, 2);
-  u = item(u, 'bookshelf', [2.6, 0.43], 0, 2);
-  u = item(u, 'ceilingLight', [3.6, 2], 0, 0);
+  // Main bedroom, front left.
+  u = item(u, 'bedDouble', [-4.78, 2], -90, 4);
+  u = item(u, 'nightstand', [-5.65, 0.8], -90, 0);
+  u = item(u, 'nightstand', [-5.65, 3.2], -90, 0);
+  u = item(u, 'tableLamp', [-5.65, 0.8], 0, 0, 0.52);
+  u = item(u, 'tableLamp', [-5.65, 3.2], 0, 0, 0.52);
+  u = item(u, 'rug', [-4, 2], 90, 1);
+  u = item(u, 'wardrobe', [-2.7, 0.37], 0, 2);
+  u = item(u, 'armchair', [-2.1, 3.2], 200, 2);
+  u = item(u, 'ceilingLight', [-3.6, 2], 0, 1);
+  // Study, back left.
+  u = item(u, 'desk', [-3.5, -3.52], 0, 0);
+  u = item(u, 'officeChair', [-3.5, -2.85], 180, 3);
+  u = item(u, 'laptop', [-3.7, -3.5], 0, 0, 0.75);
+  u = item(u, 'bookshelf', [-5.715, -1.2], -90, 2);
+  u = item(u, 'plant', [-1.7, -0.5], 0, 1);
+  u = item(u, 'ceilingLight', [-3.6, -2], 0, 0);
+  // Landing hall.
+  u = item(u, 'plant', [-0.8, 3.45], 0, 2);
+  u = item(u, 'ceilingLight', [-0.1, 2.6], 0, 0);
+  // Children's room, back right.
+  u = item(u, 'bedSingle', [4.78, -2.6], 90, 3);
+  u = item(u, 'bedSingle', [4.78, 0.6], 90, 2);
+  u = item(u, 'bookshelf', [1.225, -2.5], -90, 2);
+  u = item(u, 'rug', [3.3, -1], 0, 3);
+  u = item(u, 'ceilingLight', [3.5, -1], 0, 0);
+  // Bathroom, front right.
+  u = item(u, 'bathtub', [4.8, 3.465], 180, 0);
+  u = item(u, 'toilet', [5.535, 2.7], 90, 0);
+  u = item(u, 'vanity', [2.4, 2.515], 0, 2);
+  u = hung(u, 'mirror', [2.4, 2.3], 0);
+  u = item(u, 'ceilingLight', [3.5, 3.1], 0, 2);
 
   let terrain = project.terrain;
   for (let y = 4.5; y <= 13; y += 0.5) terrain = applyBrush(terrain, { x: 2.3, y }, 0.75, 'paint', 0, 3);

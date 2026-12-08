@@ -2,6 +2,13 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.1
+
+- Sample house: the staircase now climbs from the back of the dining room and
+  arrives in a landing hall upstairs that every room opens off. Before, it ran
+  across the kitchen archway and its well blocked the door to a bedroom.
+- A test walks from the front door into every room of the sample house.
+
 ## 0.2.0
 
 - The version number is shown in the top bar.

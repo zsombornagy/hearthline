@@ -4,9 +4,12 @@ import { cross, rectCorners, sub } from './geometry';
 import { parseProject } from './project';
 import { findRooms } from './rooms';
 import { sampleProject } from './sample';
-import { stairHeightAt } from './stairs';
-import { walk } from './walk';
+import { stairHeightAt, stairProblem } from './stairs';
+import { walk, type Walker } from './walk';
 import type { Vec2 } from './types';
+import { pointInPolygon } from './geometry';
+
+const pointIn = (poly: Vec2[], p: Vec2) => pointInPolygon(p, poly);
 
 const crosses = (a: Vec2, b: Vec2, c: Vec2, d: Vec2) =>
   cross(sub(b, a), sub(c, a)) * cross(sub(b, a), sub(d, a)) < 0 && cross(sub(d, c), sub(a, c)) * cross(sub(d, c), sub(b, c)) < 0;
@@ -17,7 +20,7 @@ describe('sample house', () => {
   it('is a valid two-storey project with enclosed rooms', () => {
     expect(parseProject(JSON.stringify(project)).floors).toHaveLength(2);
     expect(findRooms(project.floors[0].walls)).toHaveLength(4);
-    expect(findRooms(project.floors[1].walls)).toHaveLength(3);
+    expect(findRooms(project.floors[1].walls)).toHaveLength(5);
   });
 
   it('has no furniture poking through a wall', () => {
@@ -30,6 +33,35 @@ describe('sample house', () => {
       }).map((item) => `floor ${i}: ${item.catalogId} at ${item.x},${item.y}`),
     );
     expect(bad).toEqual([]);
+  });
+
+  it('has a staircase that fits', () => {
+    const [ground, upper] = project.floors;
+    expect(stairProblem(ground, upper, ground.stairs[0])).toBeNull();
+  });
+
+  it('lets a walker reach every room on every floor from the front door', () => {
+    // Flood fill over walker positions, stepping a quarter metre at a time.
+    const key = (w: Walker) => `${w.floor}:${w.stair}:${Math.round(w.x * 4)}:${Math.round(w.y * 4)}`;
+    const seen = new Map<string, Walker>();
+    const queue = [walk(project, { x: 2.3, y: 6, floor: 0 }, { x: 0, y: 0 }, itemDef)];
+    seen.set(key(queue[0]), queue[0]);
+    while (queue.length) {
+      const w = queue.pop()!;
+      for (const d of [{ x: 0.25, y: 0 }, { x: -0.25, y: 0 }, { x: 0, y: 0.25 }, { x: 0, y: -0.25 }]) {
+        const n = walk(project, w, d, itemDef);
+        if (Math.abs(n.x) > 9 || Math.abs(n.y) > 9 || seen.has(key(n))) continue;
+        seen.set(key(n), n);
+        queue.push(n);
+      }
+    }
+    const visited = [...seen.values()];
+    const missing = project.floors.flatMap((f, i) =>
+      findRooms(f.walls)
+        .filter((r) => !visited.some((w) => w.floor === i && pointIn(r.polygon, w)))
+        .map((r) => `floor ${i} room at ${r.inner.x.toFixed(1)},${r.inner.y.toFixed(1)}`),
+    );
+    expect(missing).toEqual([]);
   });
 
   it('keeps the staircase clear', () => {
@@ -46,9 +78,9 @@ describe('sample house', () => {
   });
 
   it('lets a walker climb the stairs to the first floor', () => {
-    const up = walk(project, { x: 0.38, y: 1.2, floor: 0 }, { x: 0, y: -5.2 }, itemDef);
+    const up = walk(project, { x: 0.435, y: -3.55, floor: 0 }, { x: 0, y: 5.2 }, itemDef);
     expect(up.floor).toBe(1);
-    const down = walk(project, up, { x: 0, y: 5.2 }, itemDef);
+    const down = walk(project, up, { x: 0, y: -5.2 }, itemDef);
     expect(down.floor).toBe(0);
   });
 });
