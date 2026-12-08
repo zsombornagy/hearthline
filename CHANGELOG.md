@@ -2,6 +2,15 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.13
+
+- New Games category with 16 pieces for a gaming room or games room: gaming
+  desk with two monitors and LED strip, gaming chair, gaming PC, racing
+  simulator, arcade cabinet, pinball machine, retro PC with CRT, 8-bit home
+  computer with joystick, CRT TV and console on a cabinet, games console,
+  games shelf, neon sign, pool table, table football, table tennis and a
+  dartboard.
+
 ## 0.2.12
 
 - New Crafts category with 14 pieces for a pottery studio and other
