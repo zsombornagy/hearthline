@@ -48,7 +48,9 @@ function Furnish() {
   const setTool = useStore((s) => s.setTool);
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [query, setQuery] = useState('');
-  const list = CATALOG.filter((d) => (query ? d.name.toLowerCase().includes(query.toLowerCase()) : d.category === category));
+  const q = query.trim().toLowerCase();
+  // Searching matches names and categories, so "music" or "pool" finds a whole set.
+  const list = CATALOG.filter((d) => (q ? d.name.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) : d.category === category));
   const thumb = useThumbnails(list);
   const current = tool.type === 'item' ? CATALOG.find((d) => d.id === tool.catalogId) : undefined;
   return (

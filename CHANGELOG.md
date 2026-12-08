@@ -2,6 +2,11 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.21
+
+- Furniture search also matches category names, so searching for "music"
+  or "pool" lists the whole set.
+
 ## 0.2.20
 
 - 30 more finishes. Floors: grey-washed oak, whitewashed pine, dark stained
