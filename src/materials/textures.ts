@@ -155,6 +155,54 @@ export const shingles = (color: string, rows = 10, cols = 8, round = false): Pat
   };
 };
 
+/** Square tiles in two alternating colours. */
+export const checker = (a: string, b: string, n: number, grout: string): Pattern => {
+  const c1 = hex(a);
+  const c2 = hex(b);
+  const g = hex(grout);
+  return (u, v) => {
+    const i = Math.floor(u * n);
+    const j = Math.floor(v * n);
+    const x = mod(u * n, 1);
+    const y = mod(v * n, 1);
+    if (Math.min(x, 1 - x, y, 1 - y) < 0.02) return { c: g, h: 0.2, r: 1 };
+    const k = 0.96 + hash(i, j, 3) * 0.06 + (fbm(u, v, 16, 5) - 0.5) * 0.05;
+    return { c: shade((i + j) % 2 ? c1 : c2, k), h: 0.7, r: 0.4 };
+  };
+};
+
+/** Wallpaper stripes, with a faint paper texture. */
+export const stripes = (a: string, b: string, n: number, ratio = 0.5): Pattern => {
+  const c1 = hex(a);
+  const c2 = hex(b);
+  return (u, v) => {
+    const x = mod(u * n, 1);
+    const p = noise(u, v, 96, 96, 81);
+    return { c: shade(x < ratio ? c1 : c2, 0.97 + p * 0.05), h: 0.5 + p * 0.1, r: 0.9 };
+  };
+};
+
+/** Pale cement with scattered chips of stone. */
+export const terrazzo = (base: string, chips: string[]): Pattern => {
+  const b = hex(base);
+  const cs = chips.map(hex);
+  return (u, v) => {
+    const cell = 22;
+    const i = Math.floor(u * cell);
+    const j = Math.floor(v * cell);
+    // One chip per cell, at a random spot and size.
+    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      const ci = i + di;
+      const cj = j + dj;
+      const cx = (ci + hash(mod(ci, cell), mod(cj, cell), 1)) / cell;
+      const cy = (cj + hash(mod(ci, cell), mod(cj, cell), 2)) / cell;
+      const r = (0.15 + hash(mod(ci, cell), mod(cj, cell), 3) * 0.3) / cell;
+      if (Math.hypot(u - cx, (v - cy) * 1.3) < r) return { c: cs[Math.floor(hash(mod(ci, cell), mod(cj, cell), 4) * cs.length)], h: 0.55, r: 0.3 };
+    }
+    return { c: shade(b, 0.97 + fbm(u, v, 64, 9) * 0.06), h: 0.5, r: 0.4 };
+  };
+};
+
 export const grass = (): Pattern => (u, v) => {
   const blade = noise(u, v, 180, 90, 3);
   const clump = fbm(u, v, 9, 8);

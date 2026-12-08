@@ -2,6 +2,15 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.20
+
+- 30 more finishes. Floors: grey-washed oak, whitewashed pine, dark stained
+  wood, smoked parquet, black and white tile, green glazed tile, terrazzo,
+  polished dark concrete, blue and grey carpet, sisal. Walls: olive, blush,
+  mustard, forest green, lilac, teal and off-black paint, two striped
+  wallpapers, blue glazed tile, yellow and grey brick, sage and navy
+  cladding, charred timber. Roofs: green metal, zinc and thatch.
+
 ## 0.2.19
 
 - 25 more pieces for kitchens, bathrooms, laundry, the office and lighting:
