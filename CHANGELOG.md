@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.17
+
+- Nine new doors: glazed, half-glazed, flush, stable, arched (with a
+  fanlight), sliding barn door on a rail, pocket door, sliding glass doors and
+  a sectional garage door. Sliding doors slide and the garage door lifts as
+  you walk up to them.
+- Seven new windows: triple casement, cottage (small panes), ribbon, arched,
+  round, frosted and louvre. Arched and round openings are filled in with the
+  wall's own finish, lined up with the bricks or boards around them.
+
 ## 0.2.16
 
 - Balconies and terraces, in a new Terrace category. Balconies (glass,

@@ -44,7 +44,7 @@ function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index:
   const doors = useMemo(
     () =>
       openings.map((o) => {
-        const g = buildOpening(o, wall.thickness);
+        const g = buildOpening(o, wall.thickness, wall);
         const L = wallLength(wall);
         const c = lerp2(wall.a, wall.b, o.offset / L);
         g.position.set(c.x, o.sill, c.y);
@@ -79,9 +79,15 @@ function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index:
     for (const g of doors) {
       const near = walking && Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z) < 1.7 && Math.abs(camera.position.y - floorElevation(index) - 1.6) < 1;
       for (const leaf of g.getObjectsByProperty('name', 'leaf')) {
-        const target = near ? leaf.userData.swing * 1.55 : 0;
-        if (Math.abs(leaf.rotation.y - target) < 0.002) continue;
-        leaf.rotation.y = THREE.MathUtils.damp(leaf.rotation.y, target, 6, dt);
+        // 0 is shut, 1 fully open: swung on its hinges, or slid or lifted out of the way.
+        const target = near ? 1 : 0;
+        const t0: number = leaf.userData.t ?? 0;
+        if (Math.abs(t0 - target) < 0.002) continue;
+        const t = Math.abs(t0 - target) < 0.004 ? target : THREE.MathUtils.damp(t0, target, 6, dt);
+        leaf.userData.t = t;
+        const slide = leaf.userData.slide as [number, number, number] | undefined;
+        if (slide) leaf.position.set(slide[0] * t, slide[1] * t, slide[2] * t);
+        else leaf.rotation.y = leaf.userData.swing * 1.55 * t;
         wake(100, true);
       }
     }
