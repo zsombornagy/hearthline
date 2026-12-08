@@ -1,0 +1,6 @@
+declare const __APP_VERSION__: string;
+declare const __APP_COMMIT__: string;
+
+/** Set from package.json at build time; see CHANGELOG.md. */
+export const VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
+export const COMMIT = typeof __APP_COMMIT__ === 'string' ? __APP_COMMIT__ : '';
