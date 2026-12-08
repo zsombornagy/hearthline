@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.4
+
+- Wall drawing: touching another wall no longer drops the grid. Ends land on
+  grid lines along the wall, a straight (0°, 45° or 90°) wall stays straight
+  where it meets another, and 45° lines lock as well as square ones.
+
 ## 0.2.3
 
 - Walking: the camera no longer slides into walls beside a staircase, keeps

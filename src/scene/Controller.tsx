@@ -10,6 +10,7 @@ import { placeItem } from '../model/placement';
 import { findRooms, paintRoom, roomAt, roomFloorMaterial } from '../model/rooms';
 import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { makeRoof } from '../model/roof';
+import { snapWallPoint } from '../model/snapping';
 import { applyBrush } from '../model/terrain';
 import { floorElevation, WALL_HEIGHT, type Floor, type Stair, type Vec2, type Wall } from '../model/types';
 import { addWall, fitOpening, nearestWall, wallNormal } from '../model/walls';
@@ -33,16 +34,7 @@ const activeFloor = (): Floor => {
 const unsnapped = (e: { altKey: boolean }) => e.altKey === useStore.getState().snapping;
 
 function snapPoint(raw: Vec2, from: Vec2 | null, free: boolean): Vec2 {
-  const { walls } = activeFloor();
-  if (free) return raw;
-  for (const w of walls) for (const end of [w.a, w.b]) if (dist(raw, end) < 0.3) return end;
-  let p = v(snap(raw.x, 0.25), snap(raw.y, 0.25));
-  if (from) {
-    if (Math.abs(raw.x - from.x) < Math.abs(raw.y - from.y) * 0.12) p = v(from.x, p.y);
-    if (Math.abs(raw.y - from.y) < Math.abs(raw.x - from.x) * 0.12) p = v(p.x, from.y);
-  }
-  const near = nearestWall(walls, raw, 0.2);
-  return near ? near.point : p;
+  return free ? raw : snapWallPoint(activeFloor().walls, raw, from);
 }
 
 /** Walls drawn inside an existing room are thin partitions. */
