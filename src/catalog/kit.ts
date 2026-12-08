@@ -21,6 +21,10 @@ export const mirrorGlass = () => matte('#dfe6e8', 0.03, 1);
 export const glow = (color = '#ffd9a0', intensity = 1.6) =>
   cached(`g${color}${intensity}`, () => new THREE.MeshStandardMaterial({ color: '#f5ead8', emissive: color, emissiveIntensity: intensity, roughness: 0.6 }));
 
+/** Two-sided, slightly glossy leaf material. */
+export const leafMaterial = (color: string) =>
+  cached(`leaf${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide }));
+
 export const fabric = (color: string) =>
   cached(`f${color}`, () => {
     const t = textureSet('fabric');
@@ -105,6 +109,16 @@ export class Kit {
     o.scale.set(...scale);
     return this.add(o);
   }
+  /** A ready-made geometry placed with Y-X-Z Euler angles; the geometry is shared, not copied. */
+  part(g: THREE.BufferGeometry, m: THREE.Material, at: V3, rot: V3 = [0, 0, 0], scale: V3 = [1, 1, 1]) {
+    const o = new THREE.Mesh(g, m);
+    o.position.set(...at);
+    o.rotation.order = 'YXZ';
+    o.rotation.set(...rot);
+    o.scale.set(...scale);
+    o.castShadow = o.receiveShadow = true;
+    return this.add(o);
+  }
   legs(w: number, d: number, h: number, r: number, m: THREE.Material, inset = 0.05, y = 0) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) this.cyl(r, r * 0.65, h, [sx * (w / 2 - inset), y, sz * (d / 2 - inset)], m, 14);
     return this;
@@ -118,7 +132,7 @@ export class Kit {
     const dummy = new THREE.Object3D();
     colors.forEach((color, ci) => {
       const n = Math.ceil(count / colors.length);
-      const m = cached(`leaf${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide }));
+      const m = leafMaterial(color);
       const inst = new THREE.InstancedMesh(shape, m, n);
       for (let i = 0; i < n; i++) {
         const theta = rnd() * Math.PI * 2;

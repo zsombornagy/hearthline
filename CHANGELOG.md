@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.9
+
+- New Plants category with 17 house plants: monstera, fiddle-leaf fig, snake
+  plant, kentia palm, fern on a stand, cactus, olive tree, bird of paradise,
+  rubber plant, bamboo, pampas grass, a hanging plant, succulents, bonsai,
+  orchid and herb pots.
+- 11 more for the garden: birch, cypress, palm, apple and cherry-blossom trees,
+  weeping willow, rose bush, lavender, ornamental grass, sunflowers and a
+  vegetable bed.
+
 ## 0.2.8
 
 - New "On the wall" category with 16 pieces: wall TVs in two sizes with
