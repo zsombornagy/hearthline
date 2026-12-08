@@ -13,6 +13,9 @@ export interface Wall {
   matA: string;
   /** Material on the opposite side. */
   matB: string;
+  /** Colours multiplied into each face's finish. */
+  tintA?: string;
+  tintB?: string;
 }
 
 export type OpeningKind = 'door' | 'window';
@@ -28,6 +31,9 @@ export interface Opening {
   height: number;
   sill: number;
   flip: boolean;
+  /** Custom colours for the frame and for a door's leaf. */
+  frameColor?: string;
+  leafColor?: string;
 }
 
 export interface Item {
@@ -40,6 +46,8 @@ export interface Item {
   /** Height of the item's base above the floor. */
   elevation: number;
   variant: number;
+  /** A custom colour in place of the chosen variant. */
+  color?: string;
 }
 
 export type StairShape = 'straight' | 'l' | 'u' | 'spiral';
@@ -68,12 +76,15 @@ export interface Stair {
   treads?: TreadStyle;
   guard?: GuardStyle;
   rails?: StairRails;
+  /** Colour of the handrail and balusters. */
+  railColor?: string;
 }
 
 export interface RoomStyle {
   /** Any point inside the room; survives most wall edits. */
   at: Vec2;
   floor: string;
+  tint?: string;
 }
 
 export interface Floor {

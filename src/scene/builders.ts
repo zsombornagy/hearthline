@@ -7,7 +7,7 @@ import { roofShape } from '../model/roof';
 import { SPIRAL_POLE, STAIR_RISE, stairLayout, type RailPoint } from '../model/stairs';
 import { STOREY, WALL_HEIGHT, type GuardStyle, type Opening, type Roof, type Stair, type Vec2, type Wall } from '../model/types';
 import { wallCorners, wallDir, wallLength, wallNormal, wallPieces, type WallPiece } from '../model/walls';
-import { openingStyle } from '../model/openings';
+import { openingStyle, type OpeningStyle } from '../model/openings';
 import { mergeModel } from '../catalog/merge';
 import { GeoBuilder, p3, type P } from './geo';
 
@@ -67,7 +67,7 @@ export function buildWall(walls: Wall[], wall: Wall, openings: Opening[], height
   const own = openings.filter((o) => o.wallId === wall.id);
   for (const piece of wallPieces(L, own, height)) wallPrism(geo, walls, wall, piece);
   if (below > 0) wallPrism(geo, walls, wall, { from: 0, to: L, bottom: -below, top: 0 });
-  return mesh(geo.build(3), [surface(wall.matA), surface(wall.matB), height < WALL_HEIGHT ? CUT : CAP]);
+  return mesh(geo.build(3), [surface(wall.matA, wall.tintA), surface(wall.matB, wall.tintB), height < WALL_HEIGHT ? CUT : CAP]);
 }
 
 /** Door or window, centred on the wall at the opening, x along the wall. */
@@ -77,7 +77,9 @@ function openingParts(opening: Opening, thickness: number): THREE.Group {
   const style = openingStyle(opening.style);
   const k = new Kit();
   const { width: w, height: h } = opening;
-  const frame = style.frame === 'wood' ? wood('#a87f55') : style.frame === 'black' ? metal('#25272a', 0.5) : matte('#f0eee8', 0.5);
+  const paintable = (kind: OpeningStyle['frame'], color: string | undefined, wooden: string, black: string, white: string) =>
+    kind === 'wood' ? wood(color ?? wooden) : kind === 'black' ? (color ? matte(color, 0.45, 0.4) : metal(black, 0.5)) : matte(color ?? white, 0.5);
+  const frame = paintable(style.frame, opening.frameColor, '#a87f55', '#25272a', '#f0eee8');
   const f = 0.065;
   const depth = thickness + 0.03;
   const isDoor = opening.kind === 'door';
@@ -110,7 +112,7 @@ function openingParts(opening: Opening, thickness: number): THREE.Group {
       for (const y of [0.008, lh - 0.07]) leaf.box([lw - 0.16, 0.08, 0.045], [x, y, 0], frame);
       leaf.box([lw - 0.16, lh - 0.15, 0.012], [x, 0.085, 0], glass(), 0);
     } else {
-      const m = style.frame === 'wood' ? wood('#96704a') : style.frame === 'black' ? matte('#2e4a43', 0.45) : matte('#f0eee8', 0.5);
+      const m = opening.leafColor ? (style.frame === 'wood' ? wood(opening.leafColor) : matte(opening.leafColor, 0.45)) : style.frame === 'wood' ? wood('#96704a') : style.frame === 'black' ? matte('#2e4a43', 0.45) : matte('#f0eee8', 0.5);
       leaf.box([lw - 0.006, lh, 0.044], [x, 0.008, 0], m, 0.006);
       for (const [py, ph] of [[0.16, lh * 0.34], [0.28 + lh * 0.34, lh * 0.5]]) for (const z of [-0.024, 0.024]) leaf.box([lw - 0.24, ph, 0.008], [x, py, z], m, 0.004);
     }
@@ -154,19 +156,20 @@ function panel(a: RailPoint, b: RailPoint, from: number, to: number, thickness: 
 }
 
 /** Handrail with posts, glass or a solid side along a line. */
-function balustrade(k: Kit, line: RailPoint[], style: GuardStyle) {
+function balustrade(k: Kit, line: RailPoint[], style: GuardStyle, railColor?: string) {
+  const handrail = railColor ? wood(railColor, 0.45) : OAK();
   for (let i = 0; i + 1 < line.length; i++) {
     const a = line[i];
     const b = line[i + 1];
     const length = Math.hypot(b.x - a.x, b.y - a.y);
     if (length < 0.02) continue;
     if (style === 'solid') {
-      k.add(panel(a, b, -0.05, GUARD_HEIGHT, 0.06, TRIM()), panel(a, b, GUARD_HEIGHT, GUARD_HEIGHT + 0.04, 0.085, OAK()));
+      k.add(panel(a, b, -0.05, GUARD_HEIGHT, 0.06, TRIM()), panel(a, b, GUARD_HEIGHT, GUARD_HEIGHT + 0.04, 0.085, handrail));
       continue;
     }
     if (style === 'spindles') {
       // Painted turned balusters under a moulded oak rail, about 11 cm apart.
-      k.add(panel(a, b, GUARD_HEIGHT - 0.03, GUARD_HEIGHT + 0.03, 0.07, OAK()));
+      k.add(panel(a, b, GUARD_HEIGHT - 0.03, GUARD_HEIGHT + 0.03, 0.07, handrail));
       const count = Math.max(1, Math.round(length / 0.11));
       for (let j = 0; j <= count; j++) {
         const p = lerp2(a, b, j / count);
@@ -176,7 +179,7 @@ function balustrade(k: Kit, line: RailPoint[], style: GuardStyle) {
       }
       continue;
     }
-    k.rod([a.x, a.h + GUARD_HEIGHT, a.y], [b.x, b.h + GUARD_HEIGHT, b.y], 0.028, OAK());
+    k.rod([a.x, a.h + GUARD_HEIGHT, a.y], [b.x, b.h + GUARD_HEIGHT, b.y], 0.028, handrail);
     if (style === 'glass') k.add(panel(a, b, 0.08, GUARD_HEIGHT - 0.06, 0.012, glass()));
     if (style === 'cable') for (let c = 1; c <= 6; c++) k.rod([a.x, a.h + c * 0.13, a.y], [b.x, b.h + c * 0.13, b.y], 0.003, metal('#c8cbce', 0.25));
     const count = Math.max(1, Math.round(length / (style === 'glass' || style === 'cable' ? 1.1 : 0.4)));
@@ -214,7 +217,7 @@ function stairParts(stair: Stair, rails: { left: boolean; right: boolean }): THR
   // Rail lines start at floor level, half a riser below the first tread.
   layout.banisters.forEach((line, i) => {
     if (!rails[layout.sides[i]]) return;
-    balustrade(k, line.map((p) => ({ ...p, h: Math.min(STOREY, p.h + STAIR_RISE / 2) })), stair.guard ?? 'posts');
+    balustrade(k, line.map((p) => ({ ...p, h: Math.min(STOREY, p.h + STAIR_RISE / 2) })), stair.guard ?? 'posts', stair.railColor);
   });
   return k.group;
 }
@@ -242,9 +245,9 @@ export function buildWell(outline: Vec2[], depth: number): THREE.Mesh {
 }
 
 /** Guard rails on the upper floor, around the stair opening. World plan coordinates. */
-export function buildGuards(runs: [Vec2, Vec2][], style: GuardStyle): THREE.Group {
+export function buildGuards(runs: [Vec2, Vec2][], style: GuardStyle, railColor?: string): THREE.Group {
   const k = new Kit();
-  for (const [a, b] of runs) balustrade(k, [{ ...a, h: 0 }, { ...b, h: 0 }], style);
+  for (const [a, b] of runs) balustrade(k, [{ ...a, h: 0 }, { ...b, h: 0 }], style, railColor);
   return mergeModel(k.group);
 }
 

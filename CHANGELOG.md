@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.7
+
+- Custom colours: furniture can take any colour, doors and windows get frame
+  and door colours, each wall face and each room's floor can be tinted, and
+  stair handrails can be recoloured. Pick from a palette or any colour.
+
 ## 0.2.6
 
 - Stair railings: switch the left rail, the right rail and the rails round the

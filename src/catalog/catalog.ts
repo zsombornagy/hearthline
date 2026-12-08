@@ -92,8 +92,8 @@ export const CATEGORIES = [...new Set(CATALOG.map((d) => d.category))];
 
 const prototypes = new Map<string, THREE.Group>();
 /** A fresh instance of a catalogue model, sharing geometry with its siblings. */
-export function instantiate(def: ItemDef, variant: number): THREE.Group {
-  const color = def.variants[variant % def.variants.length];
+export function instantiate(def: ItemDef, variant: number, custom?: string): THREE.Group {
+  const color = custom ?? def.variants[variant % def.variants.length];
   const key = `${def.id}:${color}`;
   let proto = prototypes.get(key);
   if (!proto) prototypes.set(key, (proto = mergeModel(def.build(color))));

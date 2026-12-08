@@ -110,9 +110,18 @@ export function roomFloorMaterial(floor: Floor, room: Room): string {
   return DEFAULT_FLOOR;
 }
 
-export function paintRoom(floor: Floor, room: Room, material: string): Floor {
+export function roomFloorTint(floor: Floor, room: Room): string | undefined {
+  for (let i = floor.roomStyles.length - 1; i >= 0; i--) {
+    if (within(floor.roomStyles[i].at, room)) return floor.roomStyles[i].tint;
+  }
+  return undefined;
+}
+
+/** Lay a finish in a room; a tint is kept unless a new one is given (null clears it). */
+export function paintRoom(floor: Floor, room: Room, material: string, tint?: string | null): Floor {
   const kept: RoomStyle[] = floor.roomStyles.filter((s) => !within(s.at, room));
-  return { ...floor, roomStyles: [...kept, { at: room.inner, floor: material }] };
+  const t = tint === undefined ? roomFloorTint(floor, room) : tint ?? undefined;
+  return { ...floor, roomStyles: [...kept, { at: room.inner, floor: material, ...(t ? { tint: t } : {}) }] };
 }
 
 /** When walls change, new rooms keep the finish of the room they were cut from. */
@@ -123,7 +132,8 @@ export function keepFloors(before: Floor, after: Floor): Floor {
     if (after.roomStyles.some((s) => within(s.at, room))) continue;
     const source = roomAt(old, room.inner);
     const material = source && roomFloorMaterial(before, source);
-    if (material && material !== DEFAULT_FLOOR) added.push({ at: room.inner, floor: material });
+    const tint = source && roomFloorTint(before, source);
+    if (material && (material !== DEFAULT_FLOOR || tint)) added.push({ at: room.inner, floor: material, ...(tint ? { tint } : {}) });
   }
   return added.length ? { ...after, roomStyles: [...after.roomStyles, ...added] } : after;
 }

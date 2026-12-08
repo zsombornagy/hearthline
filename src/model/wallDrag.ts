@@ -1,7 +1,7 @@
 /** Moving a wall sideways, with the walls joined to it stretching to follow. */
 import { itemDef } from '../catalog/catalog';
 import { add, cross, mul, norm, same, sub } from './geometry';
-import { DEFAULT_FLOOR, findRooms, roomFloorMaterial } from './rooms';
+import { DEFAULT_FLOOR, findRooms, roomFloorMaterial, roomFloorTint } from './rooms';
 import type { Floor, Vec2, Wall } from './types';
 import { MIN_WALL, wallLength, wallNormal } from './walls';
 
@@ -61,8 +61,9 @@ export function moveWallLine(floor: Floor, id: string, offset: number): Floor {
   const after = findRooms(walls);
   const roomStyles = findRooms(floor.walls).flatMap((room) => {
     const material = roomFloorMaterial(floor, room);
+    const tint = roomFloorTint(floor, room);
     const match = after.find((r) => roomKey(r.polygon, (p) => p) === roomKey(room.polygon, to));
-    return match && material !== DEFAULT_FLOOR ? [{ at: match.inner, floor: material }] : [];
+    return match && (material !== DEFAULT_FLOOR || tint) ? [{ at: match.inner, floor: material, ...(tint ? { tint } : {}) }] : [];
   });
 
   // Things hung on the moved walls go with them.

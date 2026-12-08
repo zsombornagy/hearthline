@@ -1,7 +1,7 @@
 import { itemDef } from '../catalog/catalog';
 import { materialsIn } from '../materials/materials';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
-import { findRooms, paintRoom, roomFloorMaterial } from '../model/rooms';
+import { findRooms, paintRoom, roomFloorMaterial, roomFloorTint } from '../model/rooms';
 import type { Floor, Item, Opening, Roof, RoofType, Stair, Wall } from '../model/types';
 import { fitOpening, wallLength } from '../model/walls';
 import { stairRails } from '../model/stairs';
@@ -9,6 +9,7 @@ import { changeStair, duplicateSelection, remove, rotateSelection } from '../sto
 import { useStore } from '../store/store';
 import { Swatches } from './Panels';
 import { StairOptions } from './StairOptions';
+import { ColorField } from './ColorField';
 
 function Range({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (n: number) => void }) {
   return (
@@ -36,8 +37,9 @@ function ItemPanel({ item }: { item: Item }) {
       <h2>{def.name}</h2>
       <p>{def.size[0].toFixed(2)} × {def.size[2].toFixed(2)} × {def.size[1].toFixed(2)} m</p>
       <div className="variants">
-        {def.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={item.variant === i ? 'on' : ''} onClick={() => commitFloor((f) => ({ ...f, items: patch(f.items, item.id, { variant: i }) }))} />)}
+        {def.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={item.variant === i && !item.color ? 'on' : ''} onClick={() => commitFloor((f) => ({ ...f, items: patch(f.items, item.id, { variant: i, color: undefined }) }))} />)}
       </div>
+      <ColorField label="Custom colour" value={item.color} onChange={(color, live) => (live ? mutateFloor : commitFloor)((f) => ({ ...f, items: patch(f.items, item.id, { color }) }))} />
       <Range label="Height above floor" value={item.elevation} min={0} max={2.7} step={0.01} unit=" m" onChange={(elevation) => mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { elevation }) }))} />
       <div className="row">
         <button onClick={() => rotateSelection(Math.PI / 4)}>Rotate (R)</button>
@@ -65,6 +67,8 @@ function OpeningPanel({ opening, floor }: { opening: Opening; floor: Floor }) {
       <Range label="Height" value={opening.height} min={0.4} max={2.75 - opening.sill} step={0.05} unit=" m" onChange={(height) => mutateFloor(change({ height }))} />
       {opening.kind === 'window' && <Range label="Sill height" value={opening.sill} min={0.05} max={2.75 - opening.height} step={0.05} unit=" m" onChange={(sill) => mutateFloor(change({ sill }))} />}
       {opening.kind === 'door' && <button onClick={() => rotateSelection(0)}>Swap hinge side</button>}
+      <ColorField label="Frame colour" value={opening.frameColor} onChange={(frameColor, live) => (live ? mutateFloor : commitFloor)(change({ frameColor }))} />
+      {opening.kind === 'door' && opening.style !== 'archway' && <ColorField label="Door colour" value={opening.leafColor} onChange={(leafColor, live) => (live ? mutateFloor : commitFloor)(change({ leafColor }))} />}
     </>
   );
 }
@@ -81,6 +85,7 @@ function WallPanel({ wall }: { wall: Wall }) {
         <section key={side}>
           <h3>Face {i + 1}</h3>
           <Swatches list={materialsIn('wall')} value={wall[side]} onPick={(id) => commitFloor(change({ [side]: id }))} />
+          <ColorField label="Tint" value={wall[side === 'matA' ? 'tintA' : 'tintB']} onChange={(t, live) => (live ? mutateFloor : commitFloor)(change({ [side === 'matA' ? 'tintA' : 'tintB']: t }))} />
         </section>
       ))}
     </>
@@ -127,6 +132,7 @@ function StairPanel({ stair, floor }: { stair: Stair; floor: Floor }) {
       </div>
       {stair.rails && <button onClick={() => commitFloor((f) => ({ ...f, stairs: patch(f.stairs, stair.id, { rails: undefined }) }))}>Automatic railings</button>}
       <Range label="Width" value={stair.width} min={0.8} max={1.8} step={0.05} unit=" m" onChange={(width) => changeStair(stair.id, () => ({ width }), true)} />
+      <ColorField label="Handrail colour" value={stair.railColor} onChange={(railColor, live) => (live ? useStore.getState().mutateFloor : commitFloor)((f) => ({ ...f, stairs: patch(f.stairs, stair.id, { railColor }) }))} />
       <h3>Tread finish</h3>
       <Swatches list={materialsIn('floor')} value={stair.material} onPick={(material) => commitFloor((f) => ({ ...f, stairs: patch(f.stairs, stair.id, { material }) }))} />
       <button onClick={() => rotateSelection(Math.PI / 2)}>Rotate 90°</button>
@@ -155,6 +161,7 @@ export function Inspector() {
         <p>{room.area.toFixed(1)} m²</p>
         <h3>Flooring</h3>
         <Swatches list={materialsIn('floor')} value={roomFloorMaterial(floor, room)} onPick={(m) => useStore.getState().commitFloor((f) => paintRoom(f, room, m))} />
+        <ColorField label="Floor tint" value={roomFloorTint(floor, room)} onChange={(t, live) => { const s = useStore.getState(); (live ? s.mutateFloor : s.commitFloor)((f) => paintRoom(f, room, roomFloorMaterial(f, room), t ?? null)); }} />
       </>
     );
   }

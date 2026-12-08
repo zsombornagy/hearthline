@@ -6,7 +6,7 @@ import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
 import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
-import { findRooms, roomFloorMaterial, wallRoomSides, type Room } from '../model/rooms';
+import { findRooms, roomFloorMaterial, roomFloorTint, wallRoomSides, type Room } from '../model/rooms';
 import { terrainHeight } from '../model/terrain';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
@@ -117,7 +117,7 @@ function RoomView({ floor, index, room, holes, ceilingHoles }: { floor: Floor; i
   );
   return (
     <>
-      <mesh geometry={ground} material={surface(material)} receiveShadow userData={{ pick: { kind: 'room', id: `${room.inner.x},${room.inner.y}`, floor: index } }} />
+      <mesh geometry={ground} material={surface(material, roomFloorTint(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: `${room.inner.x},${room.inner.y}`, floor: index } }} />
       <mesh geometry={ceiling} material={matte('#f2efe8', 0.95)} castShadow raycast={() => null} />
     </>
   );
@@ -125,7 +125,7 @@ function RoomView({ floor, index, room, holes, ceilingHoles }: { floor: Floor; i
 
 function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; index: number; rooms: Room[]; walls: Wall[]; terrain: Terrain; open: boolean }) {
   const def = itemDef(item.catalogId);
-  const object = useMemo(() => def && instantiate(def, item.variant), [def, item.variant]);
+  const object = useMemo(() => def && instantiate(def, item.variant, item.color), [def, item.variant, item.color]);
   const group = useRef<THREE.Group>(null);
   const host = useMemo(() => {
     if (def?.mount !== 'wall') return undefined;
@@ -149,7 +149,7 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
 
 function StairView({ stair, index, floor }: { stair: Stair; index: number; floor: Floor }) {
   const { left, right } = stairRails(floor, stair);
-  const object = useDisposed(() => buildStair(stair, { left, right }), [stair.width, stair.material, stair.shape, stair.mirror, stair.treads, stair.guard, left, right], meshGeometries);
+  const object = useDisposed(() => buildStair(stair, { left, right }), [stair.width, stair.material, stair.shape, stair.mirror, stair.treads, stair.guard, stair.railColor, left, right], meshGeometries);
   return (
     <group position={[stair.x, 0, stair.y]} rotation={[0, -stair.rot, 0]} userData={{ pick: { kind: 'stair', id: stair.id, floor: index } }}>
       <primitive object={object} />
@@ -171,7 +171,7 @@ function WellView({ stair }: { stair: Stair }) {
 
 /** Rails around the opening where a stair from the floor below arrives. */
 function GuardView({ floor, index, stair }: { floor: Floor; index: number; stair: Stair }) {
-  const object = useDisposed(() => buildGuards(stair.rails?.top === false ? [] : guardRuns(floor, stair), stair.guard ?? 'posts'), [floor.walls, stair], meshGeometries);
+  const object = useDisposed(() => buildGuards(stair.rails?.top === false ? [] : guardRuns(floor, stair), stair.guard ?? 'posts', stair.railColor), [floor.walls, stair], meshGeometries);
   return (
     <group userData={{ pick: { kind: 'stair', id: stair.id, floor: index - 1 } }}>
       <primitive object={object} />

@@ -109,8 +109,19 @@ export function textureSet(id: string): TextureSet {
 
 const cache = new Map<string, THREE.MeshStandardMaterial>();
 
-/** Shared surface material. UVs on the geometry must be in metres. */
-export function surface(id: string): THREE.MeshStandardMaterial {
+/** Shared surface material, optionally tinted. UVs on the geometry must be in metres. */
+export function surface(id: string, tint?: string): THREE.MeshStandardMaterial {
+  if (tint) {
+    const key = `${id}|${tint}`;
+    let t = cache.get(key);
+    if (!t) {
+      const base = surface(id);
+      t = base.clone();
+      t.color = base.color.clone().multiply(new THREE.Color(tint));
+      cache.set(key, t);
+    }
+    return t;
+  }
   let m = cache.get(id);
   if (!m) {
     const d = materialDef(id);
