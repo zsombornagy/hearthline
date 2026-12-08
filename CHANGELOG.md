@@ -2,6 +2,11 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.23
+
+- Fixed the yarn and fabric cabinet flickering: it was a solid block with its
+  shelves drawn on its face. It is now open shelving you can see into.
+
 ## 0.2.22
 
 - README brought up to date with the new features.

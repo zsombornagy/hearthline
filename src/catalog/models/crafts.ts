@@ -207,12 +207,14 @@ const utilitySink: Builder = (color) => {
 const craftCabinet: Builder = (color) => {
   const k = new Kit();
   const m = wood(color, 0.5);
-  k.box([1.0, 1.8, 0.4], [0, 0, 0], m, 0.006);
+  // An open carcass, so what is on the shelves shows: sides, dividers, shelves and a back.
+  for (const x of [-0.49, -0.163, 0.163, 0.49]) k.box([0.02, 1.8, 0.4], [x, 0, 0], m, 0.004);
+  for (let r = 0; r <= 4; r++) k.box([1.0, 0.02, 0.4], [0, r * 0.445, 0], m, 0.003);
+  k.box([0.96, 1.78, 0.01], [0, 0.01, -0.195], matte('#2a2520', 0.9), 0);
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
-    k.box([0.3, 0.4, 0.02], [-0.32 + c * 0.32, 0.04 + r * 0.44, 0.19], matte('#2a2520', 0.9), 0);
-    // Balls of yarn, fabric rolls and jars.
-    const x = -0.32 + c * 0.32;
-    const y = 0.04 + r * 0.44;
+    // Balls of yarn and rolls of fabric.
+    const x = -0.327 + c * 0.327;
+    const y = 0.02 + r * 0.445;
     if (r % 2 === 0) for (let i = 0; i < 3; i++) k.ball(0.05, [x - 0.08 + i * 0.08, y + 0.05, 0.05], fabric(['#c0492f', '#e3b04b', '#6a7fb0', '#7a8b4f', '#d98c9a'][(r + c + i) % 5]));
     else for (let i = 0; i < 3; i++) k.box([0.07, 0.3, 0.3], [x - 0.08 + i * 0.08, y, 0.02], fabric(['#e8e2d6', '#3d4b63', '#b98d6a', '#8c4a3c'][(r + c + i) % 4]), 0.02);
   }
