@@ -2,6 +2,13 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.2.5
+
+- Drag a wall with the select tool to move it sideways. Its whole straight run
+  moves, walls joined to it stretch so rooms stay closed, floor finishes stay
+  with their rooms, and pictures and lights hung on it go along. Square walls
+  land on the grid; hold Alt for free movement.
+
 ## 0.2.4
 
 - Wall drawing: touching another wall no longer drops the grid. Ends land on

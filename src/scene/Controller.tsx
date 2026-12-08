@@ -11,6 +11,7 @@ import { findRooms, paintRoom, roomAt, roomFloorMaterial } from '../model/rooms'
 import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { makeRoof } from '../model/roof';
 import { snapWallPoint } from '../model/snapping';
+import { moveWallLine } from '../model/wallDrag';
 import { applyBrush } from '../model/terrain';
 import { floorElevation, WALL_HEIGHT, type Floor, type Stair, type Vec2, type Wall } from '../model/types';
 import { addWall, fitOpening, nearestWall, wallNormal } from '../model/walls';
@@ -74,7 +75,7 @@ export function Controller() {
     const el = gl.domElement;
     const ray = new THREE.Raycaster();
     let start: Vec2 | null = null;
-    let drag: { pick: Pick; offset: Vec2; moved: boolean } | null = null;
+    let drag: { pick: Pick; offset: Vec2; moved: boolean; from?: Vec2; base?: Floor } | null = null;
     let brushing = false;
     let flooring = false;
     let pressed: { x: number; y: number; button: number } | null = null;
@@ -222,6 +223,8 @@ export function Controller() {
         const target = pick.kind === 'item' ? f.items.find((i) => i.id === pick.id) : pick.kind === 'stair' ? f.stairs.find((i) => i.id === pick.id) : pick.kind === 'roof' ? s.project.roofs.find((r) => r.id === pick.id) : pick.kind === 'opening' ? v(0, 0) : null;
         const at = planPoint();
         if (target && at) drag = { pick, offset: pick.kind === 'opening' ? v(0, 0) : sub(target, at), moved: false };
+        // Walls slide sideways, taking the walls joined to them along.
+        if (pick.kind === 'wall' && at) drag = { pick, offset: v(0, 0), moved: false, from: at, base: f };
       } else if (tool.type === 'wall' && raw) {
         const p = snapPoint(raw, start, unsnapped(e));
         if (start && dist(start, p) > 0.2) {
@@ -291,6 +294,23 @@ export function Controller() {
             if (stairProblem(f, upper, next) && !stairProblem(f, upper, old)) return f;
             return { ...f, stairs: f.stairs.map((x) => (x.id === id ? next : x)) };
           });
+        }
+        if (kind === 'wall' && drag.base && drag.from) {
+          const base = drag.base;
+          const wall = base.walls.find((w) => w.id === id);
+          if (wall) {
+            const n = wallNormal(wall);
+            let offset = dot(sub(at, drag.from), n);
+            if (!unsnapped(e)) {
+              // Square walls land on the grid; slanted ones move in 5 cm steps.
+              const axis = Math.abs(n.x) > 0.999 ? 'x' : Math.abs(n.y) > 0.999 ? 'y' : null;
+              offset = axis ? (snap(wall.a[axis] + offset * n[axis], 0.25) - wall.a[axis]) * n[axis] : snap(offset, 0.05);
+            }
+            s.mutateFloor((f) => {
+              const next = moveWallLine(base, id, offset);
+              return next === base && offset ? f : next;
+            });
+          }
         }
         if (kind === 'roof') s.mutate((pr) => ({ ...pr, roofs: place(pr.roofs) }));
         if (kind === 'item') {
