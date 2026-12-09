@@ -1,7 +1,7 @@
 /** House plants and garden planting, built from real leaf shapes. */
 import * as THREE from 'three';
 import { ceramic, Kit, leafMaterial, matte, wood, type V3 } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const SOIL = '#3d2c1f';
 const BARK = '#5a4535';

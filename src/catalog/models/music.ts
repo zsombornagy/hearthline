@@ -1,7 +1,7 @@
 /** Instruments, amplification and acoustic treatment for music and rehearsal rooms. */
 import * as THREE from 'three';
 import { fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const BLACK = '#1b1c1f';
 /** The variant colour that means natural wood. */

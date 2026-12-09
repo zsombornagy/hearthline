@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { Footprint, Mount } from '../model/placement';
 import { mergeModel } from './merge';
-import { builders } from './models';
+import { builders } from './builders';
 
 export interface ItemDef extends Footprint {
   id: string;

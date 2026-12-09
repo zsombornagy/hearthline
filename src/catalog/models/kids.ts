@@ -1,7 +1,7 @@
 /** Furniture and toys for children's rooms, from babies to teenagers, and play equipment outside. */
 import * as THREE from 'three';
 import { fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const WHITE = '#f4f3ef';
 const BRIGHT = ['#e85a4f', '#f2b134', '#4fa3d9', '#5bb86a', '#9b6ad6', '#f08aa8'];

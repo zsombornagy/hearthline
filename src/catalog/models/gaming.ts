@@ -1,7 +1,7 @@
 /** Gaming setups, retro computers and games-room tables. */
 import * as THREE from 'three';
 import { fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const BLACK = '#18191c';
 const ROT_X: V3 = [Math.PI / 2, 0, 0];

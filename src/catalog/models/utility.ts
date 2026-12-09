@@ -1,7 +1,7 @@
 /** More kitchen, bathroom, laundry, office and lighting pieces. */
 import * as THREE from 'three';
 import { ceramic, fabric, glass, glow, Kit, matte, metal, wood } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const STEEL = () => metal('#c8cbce', 0.25);
 const BLACK = '#202225';

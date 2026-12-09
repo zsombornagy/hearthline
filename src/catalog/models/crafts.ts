@@ -1,6 +1,6 @@
 /** Workshops and studios: pottery, woodwork, sewing, painting and making. */
 import { ceramic, fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const BLACK = '#202225';
 const CLAY = '#b98a6a';

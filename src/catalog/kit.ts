@@ -73,6 +73,9 @@ function metricUVs(g: THREE.BufferGeometry) {
   return g;
 }
 
+/** Makes one furniture model in the given colour. */
+export type Builder = (color: string) => THREE.Group;
+
 export class Kit {
   group = new THREE.Group();
   add(...objects: THREE.Object3D[]) {

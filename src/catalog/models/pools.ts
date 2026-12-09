@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { COPING } from '../../model/pools';
 import { fabric, glow, Kit, matte, metal, wood } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const STONE = () => matte('#d9d3c6', 0.9);
 const CHROME = () => metal('#d4d7da', 0.18);

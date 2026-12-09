@@ -1,7 +1,7 @@
 /** More living, dining and bedroom furniture. */
 import * as THREE from 'three';
 import { fabric, glass, Kit, matte, metal, wood } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const OAK = '#a87f55';
 const DARK = '#4a3526';

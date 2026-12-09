@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { SLAB } from '../../model/types';
 import { fabric, glow, Kit, matte, metal, wood } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 type Rail = 'glass' | 'bars' | 'timber';
 const RAIL_H = 1.05;

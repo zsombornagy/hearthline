@@ -1,6 +1,6 @@
 /** Things that hang on a wall. The back faces -z; the origin is the bottom centre. */
 import { ceramic, fabric, glow, Kit, matte, metal, mirrorGlass, wood } from '../kit';
-import type { Builder } from '../models';
+import type { Builder } from '../kit';
 
 const BLACK = '#202225';
 const DARK = '#4a3526';
