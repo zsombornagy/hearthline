@@ -63,6 +63,8 @@ interface State {
   replace: (p: Project) => void;
   setTool: (t: Tool) => void;
   select: (s: Selection | null) => void;
+  /** Select a roof, showing the whole house so it can be seen. */
+  selectRoof: (id: string, floorIndex?: number) => void;
   setFloor: (i: number) => void;
   addFloor: () => void;
   removeTopFloor: () => void;
@@ -136,6 +138,7 @@ export const useStore = create<State>((set, get) => ({
       exterior: tool.type === 'select' || tool.type === 'terrain' || tool.type === 'roof' ? s.exterior : false,
     })),
   select: (selection) => set({ selection }),
+  selectRoof: (id, floorIndex) => set((s) => ({ tool: { type: 'select' }, exterior: true, floorIndex: floorIndex ?? s.floorIndex, selection: { kind: 'roof', id } })),
   setFloor: (i) => set((s) => ({ floorIndex: clampFloor(i, s.project), selection: null, exterior: false })),
   addFloor: () => {
     const { project, commit } = get();

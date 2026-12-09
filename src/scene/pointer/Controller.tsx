@@ -193,7 +193,7 @@ export function Controller() {
       if (Math.abs(a.x - b.x) <= 1 || Math.abs(a.y - b.y) <= 1) return;
       const roof = makeRoof(s.floorIndex, mul(add(a, b), 0.5), Math.abs(a.x - b.x) + 0.2, Math.abs(a.y - b.y) + 0.2);
       s.commit((p) => ({ ...p, roofs: [...p.roofs, roof] }));
-      useStore.setState({ tool: { type: 'select' }, exterior: true, selection: { kind: 'roof', id: roof.id } });
+      s.selectRoof(roof.id);
     };
 
     const up = (e: PointerEvent) => {

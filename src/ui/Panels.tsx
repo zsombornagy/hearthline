@@ -4,7 +4,7 @@ import { materialsIn, swatch, type MaterialDef } from '../materials/materials';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { roofForFloor } from '../model/roof';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
-import { useStore } from '../store/store';
+import { useStore, type Tool } from '../store/store';
 import { Icon } from './icons';
 import { keyFor, useKeymap } from './keymap';
 import { runAction } from './shortcuts';
@@ -123,7 +123,7 @@ function RoofPanel() {
     const roof = roofForFloor(s.project.floors[s.floorIndex], s.floorIndex);
     if (!roof) return s.set({ message: 'Build some walls on this floor first.' });
     s.commit((p) => ({ ...p, roofs: [...p.roofs.filter((r) => r.floorIndex !== s.floorIndex), roof] }));
-    useStore.setState({ tool: { type: 'select' }, exterior: true, selection: { kind: 'roof', id: roof.id } });
+    s.selectRoof(roof.id);
   };
   return (
     <>
@@ -131,7 +131,7 @@ function RoofPanel() {
       <p>Or drag a rectangle to add a roof section. For L-shaped houses, use one section per wing.</p>
       <div className="list">
         {roofs.map((r, i) => (
-          <button key={r.id} onClick={() => useStore.setState({ tool: { type: 'select' }, exterior: true, floorIndex: r.floorIndex, selection: { kind: 'roof', id: r.id } })}>
+          <button key={r.id} onClick={() => useStore.getState().selectRoof(r.id, r.floorIndex)}>
             <span>Section {i + 1}: {r.type}</span>
             <small>floor {r.floorIndex}{r.floorIndex === floorIndex ? ' (current)' : ''}</small>
           </button>
@@ -171,15 +171,17 @@ function Stairs() {
   );
 }
 
+/** The left-hand panel for each tool that has choices to make. */
+const PANELS: Partial<Record<Tool['type'], () => React.ReactNode>> = { item: Furnish, paint: Paint, opening: Doors, roof: RoofPanel, terrain: Garden, stair: Stairs };
+
 export function Panel() {
   const tool = useStore((s) => s.tool);
-  const type = tool.type;
-  const body = type === 'item' ? <Furnish /> : type === 'paint' ? <Paint /> : type === 'opening' ? <Doors /> : type === 'roof' ? <RoofPanel /> : type === 'terrain' ? <Garden /> : type === 'stair' ? <Stairs /> : null;
-  if (!body) return null;
+  const Body = PANELS[tool.type];
+  if (!Body) return null;
   return (
     <aside className="panel left">
       <h2>{toolButton(tool)?.name}</h2>
-      {body}
+      <Body />
     </aside>
   );
 }
