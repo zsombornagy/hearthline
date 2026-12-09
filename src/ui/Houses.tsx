@@ -19,8 +19,8 @@ import {
   showHouses,
   snoozeReminder,
   trashHouse,
-  useLibrary,
-} from '../library/session';
+} from '../library/commands';
+import { useLibrary } from '../library/session';
 import { useStore } from '../store/store';
 
 const MINUTE = 60_000;

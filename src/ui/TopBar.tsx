@@ -1,4 +1,4 @@
-import { newHouse, showHouses } from '../library/session';
+import { newHouse, showHouses } from '../library/commands';
 import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
 import { download, fileName, saveHouse } from './files';

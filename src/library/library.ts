@@ -209,9 +209,9 @@ export class Library {
         result.broken++;
         continue;
       }
-      const json = JSON.stringify(project);
       const existing = typeof h.id === 'string' ? await this.backend.get('houseData', h.id) : undefined;
-      if (existing?.json === json) {
+      // The same house, though it may have been renamed here to keep names apart.
+      if (existing && existing.json === JSON.stringify({ ...project, name: JSON.parse(existing.json).name })) {
         result.skipped++;
         continue;
       }
@@ -220,9 +220,11 @@ export class Library {
       } else {
         const now = this.now();
         const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : now);
+        // A house of the same name already here keeps its name; this one is numbered.
+        const name = h.deleted ? project.name : uniqueName(project.name, await this.takenNames());
         const meta: HouseMeta = {
           id: h.id,
-          name: project.name,
+          name,
           created: num(h.created),
           updated: num(h.updated),
           opened: 0,
@@ -230,7 +232,7 @@ export class Library {
           thumbnail: typeof h.thumbnail === 'string' && h.thumbnail.startsWith('data:image/') ? h.thumbnail : undefined,
           ...(h.deleted ? { deleted: num(h.deleted) } : {}),
         };
-        await this.backend.put({ houses: [meta], houseData: [{ id: h.id, json }] });
+        await this.backend.put({ houses: [meta], houseData: [{ id: h.id, json: JSON.stringify({ ...project, name }) }] });
       }
       result.added++;
     }
