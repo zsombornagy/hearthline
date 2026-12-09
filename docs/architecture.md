@@ -110,8 +110,12 @@ keymap for the current key, so they follow rebinding.
 `npm test` runs the unit tests in Node with Vitest: the model (walls, rooms,
 stairs, snapping, placement, house files), the store and editing actions, the
 house library and session against an in-memory store, and the furniture
-catalogue. The 3D scene and panels are not unit-tested; check those in the
-browser.
+catalogue. `scripts/check-tools.mjs` covers the 3D side: it drives the running app in
+Firefox with real mouse events, uses every building tool (rooms, walls, doors,
+windows, furniture, dragging and undo, paint, eyedropper, stairs, roofs,
+garden, delete) and checks what each changed in the house, and that the house
+list gets pictures from the 3D view. Run it after changing anything in
+`scene/`; how to set it up is at the top of the file.
 
 `scripts/docs-screenshots.mjs` drives the app in a browser to take the
 pictures of the Houses window in these docs.
