@@ -11,6 +11,7 @@ import { useStore } from '../store/store';
 import { download, fileName, saveHouse } from '../ui/files';
 import { indexedDbBackend, memoryBackend, type HouseMeta, type VersionMeta } from './db';
 import { isBackup, Library, uniqueName } from './library';
+import { backupDue } from './reminder';
 
 export type Dialog = { view: 'houses' } | { view: 'trash' } | { view: 'versions'; houseId: string };
 
@@ -21,11 +22,18 @@ interface LibraryState {
   /** False when nothing will survive a reload. */
   durable: boolean;
   busy: boolean;
+  /** When "Back up all" last downloaded a file; 0 if never. */
+  lastBackup: number;
+  /** Days since the last backup, while a reminder to back up is showing. */
+  reminder: number | null;
 }
 
-export const useLibrary = create<LibraryState>(() => ({ houseId: null, houses: [], dialog: null, durable: true, busy: false }));
+export const useLibrary = create<LibraryState>(() => ({ houseId: null, houses: [], dialog: null, durable: true, busy: false, lastBackup: 0, reminder: null }));
 
 const CURRENT_KEY = 'hearthline.current';
+const BACKUP_KEY = 'hearthline.lastBackup';
+const SNOOZE_KEY = 'hearthline.backupSnoozed';
+const stored = (key: string) => Number(storage()?.getItem(key)) || 0;
 const SAVE_DELAY = 600;
 const VERSION_GAP = 10 * 60_000;
 const THUMBNAIL_GAP = 20_000;
@@ -58,7 +66,15 @@ async function run<T>(fn: () => Promise<T>): Promise<T | undefined> {
 }
 
 async function refresh() {
-  useLibrary.setState({ houses: await lib.list() });
+  const houses = await lib.list();
+  const lastBackup = stored(BACKUP_KEY);
+  useLibrary.setState({ houses, lastBackup, reminder: backupDue(houses, lastBackup, stored(SNOOZE_KEY), Date.now()) });
+}
+
+/** Put the backup reminder off for a few days. */
+export function snoozeReminder() {
+  storage()?.setItem(SNOOZE_KEY, String(Date.now()));
+  useLibrary.setState({ reminder: null });
 }
 
 // ── Autosave ──────────────────────────────────────────────────────────────
@@ -171,6 +187,8 @@ export async function boot() {
   if (!backend.durable) say('This browser is not letting Hearthline store anything, so houses are lost on reload. Use Save to keep a file.');
   // Ask the browser not to clear the houses when it runs short of space.
   navigator.storage?.persist?.().catch(() => undefined);
+  // Long sessions get the reminder too.
+  setInterval(() => void serial(refresh).catch(() => undefined), 3_600_000);
 }
 
 // ── The Houses window ─────────────────────────────────────────────────────
@@ -246,6 +264,8 @@ export const backupAll = () =>
     const day = new Date().toISOString().slice(0, 10);
     download(fileName(`Hearthline backup ${day}`, 'json'), url);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    storage()?.setItem(BACKUP_KEY, String(Date.now()));
+    await refresh();
   });
 
 export const renameHouse = (id: string, name: string) =>

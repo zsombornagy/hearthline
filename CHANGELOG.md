@@ -13,7 +13,8 @@ The version shows next to the name in the top bar. Each change bumps it.
   day and one a month. Go back to any of them, or open one as a separate house.
 - A trash: houses moved there stay until you delete them for good or empty it.
 - Download a single house, or back up every house in one file and open that
-  file in another browser to bring them all across.
+  file in another browser to bring them all across. A reminder to back up
+  appears when changes are a week old and not in a backup yet.
 - Houses are stored in IndexedDB, and the browser is asked not to clear them.
   The storage and file formats, and how to upgrade them, are described in
   docs/storage.md.

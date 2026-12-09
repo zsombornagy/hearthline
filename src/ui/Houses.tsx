@@ -17,6 +17,7 @@ import {
   restoreHouse,
   restoreVersion,
   showHouses,
+  snoozeReminder,
   trashHouse,
   useLibrary,
 } from '../library/session';
@@ -182,7 +183,7 @@ function Versions({ houseId }: { houseId: string }) {
 
 /** Every house in this browser, earlier versions of each, and the trash. */
 export function Houses() {
-  const { dialog, houses, houseId, durable, busy } = useLibrary();
+  const { dialog, houses, houseId, durable, busy, lastBackup, reminder } = useLibrary();
   const message = useStore((s) => s.message);
   const input = useRef<HTMLInputElement>(null);
   if (!dialog) return null;
@@ -215,6 +216,11 @@ export function Houses() {
         </header>
         {!durable && <p className="warn">This browser is not letting Hearthline store anything, so these houses are lost when the page closes. Use “Back up all” to keep them.</p>}
         {message && <p className="warn">{message}</p>}
+        {reminder !== null && dialog.view === 'houses' && (
+          <p className="warn">
+            {lastBackup ? `Your houses were last backed up ${reminder} days ago.` : 'Your houses have never been backed up.'} Browsers can clear what a site stores, so keep a backup file somewhere safe.
+          </p>
+        )}
 
         {dialog.view === 'houses' && (
           <>
@@ -223,7 +229,8 @@ export function Houses() {
               <button onClick={newSample}>Sample house</button>
               <button onClick={() => input.current?.click()} title="Open a house file or a backup of all houses">Open file…</button>
               <span className="spacer" />
-              <button onClick={backupAll} title="Download one file with every house, to keep somewhere safe or move to another computer">Back up all</button>
+              <small className="last-backup">{lastBackup ? `Last backup ${ago(lastBackup)}` : 'Never backed up'}</small>
+              <button className={reminder !== null ? 'primary' : ''} onClick={backupAll} title="Download one file with every house, to keep somewhere safe or move to another computer">Back up all</button>
               <input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
             </div>
             <div className="grid">
@@ -248,6 +255,20 @@ export function Houses() {
 
         {dialog.view === 'versions' && <Versions houseId={dialog.houseId} />}
       </section>
+    </div>
+  );
+}
+
+/** A nudge to back up, shown over the scene when it has been a while. */
+export function BackupReminder() {
+  const { reminder, lastBackup, dialog } = useLibrary();
+  const message = useStore((s) => s.message);
+  if (reminder === null || dialog || message) return null;
+  return (
+    <div className="toast" role="status">
+      {lastBackup ? `It has been ${reminder} days since your houses were backed up.` : 'Your houses have not been backed up yet.'}
+      <button className="primary" onClick={backupAll}>Back up all</button>
+      <button onClick={snoozeReminder}>Later</button>
     </div>
   );
 }

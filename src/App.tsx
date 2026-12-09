@@ -1,6 +1,6 @@
 import { Scene } from './scene/Scene';
 import { FloorBar } from './ui/FloorBar';
-import { Houses } from './ui/Houses';
+import { BackupReminder, Houses } from './ui/Houses';
 import { Inspector } from './ui/Inspector';
 import { KeyHelp } from './ui/KeyHelp';
 import { Panel, ToolRail } from './ui/Panels';
@@ -27,6 +27,7 @@ export function App() {
         <FloorBar />
         <KeyHelp />
         <Houses />
+        <BackupReminder />
       </main>
     </div>
   );

@@ -145,3 +145,4 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .houses .versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .version { display: flex; flex-direction: column; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .version .info { padding-right: 10px; }
+.houses .last-backup { color: var(--dim); font-size: 11px; }

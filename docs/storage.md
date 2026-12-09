@@ -32,6 +32,8 @@ localStorage keeps only small preferences:
 | --- | --- |
 | `hearthline.current` | id of the house to reopen |
 | `hearthline.quality` | `high` or `low` |
+| `hearthline.lastBackup` | when Back up all last downloaded a file |
+| `hearthline.backupSnoozed` | when the backup reminder was put off with Later |
 | `hearthline.keys.v1` | rebound keys |
 | `hearthline.project.v1` | the single house saved by versions before 0.3.0; read once, then left alone as a spare copy |
 | `hearthline.project.v1.imported` | id of the house it became, so it is brought in only once |
@@ -47,7 +49,9 @@ showing the same house warns that the two will overwrite each other.
 The page asks the browser to keep its storage (`navigator.storage.persist()`).
 Even so, Safari deletes a site's storage after seven days without a visit
 unless the site was added to the Dock or Home Screen, which is one more reason
-to back up.
+to back up. So once a house has changes that are more than a week old and not
+in a backup, a reminder offers **Back up all**; **Later** puts it off for three
+days (`src/library/reminder.ts`).
 
 ### Versions
 

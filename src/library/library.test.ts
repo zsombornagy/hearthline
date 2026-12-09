@@ -4,6 +4,7 @@ import { createProject } from '../model/project';
 import { sampleProject } from '../model/sample';
 import { memoryBackend } from './db';
 import { LEGACY_DONE, LEGACY_KEY, Library, uniqueName } from './library';
+import { backupDue } from './reminder';
 import { versionsToPrune } from './retention';
 
 const HOUR = 3_600_000;
@@ -170,5 +171,30 @@ describe('version retention', () => {
     // 10 newest, ~48 hours, ~88 days, ~10 months.
     expect(kept).toBeGreaterThan(140);
     expect(kept).toBeLessThan(170);
+  });
+});
+
+describe('backup reminder', () => {
+  const now = new Date(2026, 11, 9, 12).getTime();
+  const house = (created: number, updated: number, deleted?: number) => ({ id: 'h', name: 'A', created, updated, opened: 0, format: 1, deleted });
+
+  it('waits a week after the first house before the first reminder', () => {
+    expect(backupDue([house(now - 2 * DAY, now - HOUR)], 0, 0, now)).toBeNull();
+    expect(backupDue([house(now - 8 * DAY, now - HOUR)], 0, 0, now)).toBe(8);
+  });
+
+  it('ignores untouched and trashed houses', () => {
+    expect(backupDue([house(now - 30 * DAY, now - 30 * DAY)], 0, 0, now)).toBeNull();
+    expect(backupDue([house(now - 30 * DAY, now - DAY, now - HOUR)], 0, 0, now)).toBeNull();
+  });
+
+  it('says nothing when nothing changed since the last backup', () => {
+    expect(backupDue([house(now - 30 * DAY, now - 20 * DAY)], now - 10 * DAY, 0, now)).toBeNull();
+    expect(backupDue([house(now - 30 * DAY, now - DAY)], now - 10 * DAY, 0, now)).toBe(10);
+  });
+
+  it('stays quiet for a few days after Later', () => {
+    expect(backupDue([house(now - 30 * DAY, now - DAY)], 0, now - DAY, now)).toBeNull();
+    expect(backupDue([house(now - 30 * DAY, now - DAY)], 0, now - 4 * DAY, now)).toBe(30);
   });
 });
