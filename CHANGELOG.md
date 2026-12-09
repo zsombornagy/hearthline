@@ -18,6 +18,11 @@ The version shows next to the name in the top bar. Each change bumps it.
 - Houses are stored in IndexedDB, and the browser is asked not to clear them.
   The storage and file formats, and how to upgrade them, are described in
   docs/storage.md.
+- Documentation: a guide to every tool and to keeping your houses, and
+  write-ups of how the code is organised and how the house is modelled, with
+  screenshots and diagrams, in docs/.
+- The hint at the bottom and the furniture panel named the wrong keys for
+  turning and mirroring; they now show the keys as they are bound.
 
 ## 0.2.27
 

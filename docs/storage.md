@@ -5,8 +5,11 @@ Everything is kept in the browser, per site: houses made on
 computer. To move houses, use **Houses → Back up all** and open the file
 elsewhere with **Houses → Open file…**.
 
-The code is in `src/library/` (storage) and `src/model/migrate.ts` (format
-versions).
+The code is in `src/library/`: `db.ts` (the tables), `library.ts` (houses,
+versions, trash, backups), `retention.ts` (which versions to keep),
+`reminder.ts` (when to suggest a backup), `session.ts` (autosaving the open
+house) and `commands.ts` (what the Houses window does). Format versions are in
+`src/model/migrate.ts`. How it looks to people is in [the guide](guide.md#your-houses).
 
 ## The house library (IndexedDB)
 
@@ -123,7 +126,7 @@ as a separate house. `format` is the backup envelope's own version
 
 ## Ideas this layout leaves room for
 
-- **Sync between browsers.** Houses have stable ids and `updated` times, and
+- **Sync between browsers** (planned for later). Houses have stable ids and `updated` times, and
   every house is one JSON blob, so they map onto files in a cloud folder. With
   Google sign-in, Google Drive's hidden app folder (`drive.appdata` scope) can
   hold one file per house plus a small index, with no server of our own; it

@@ -78,6 +78,13 @@ the full list; every key can be rebound there, and your choices are remembered.
 | Save to a file | `Ctrl/Cmd+S` |
 | Delete / cancel | `Delete` or `Backspace` / `Esc` |
 
+## Documentation
+
+- [Using Hearthline](docs/guide.md): every tool, and keeping your houses safe
+- [How it is put together](docs/architecture.md): layers, data flow, tests
+- [How the house is modelled](docs/model.md): walls, rooms, stairs, roofs
+- [How houses are stored](docs/storage.md): the browser database and file formats
+
 ## How it is put together
 
 React, TypeScript, Vite, Three.js (react-three-fiber) and Zustand.
@@ -85,7 +92,7 @@ React, TypeScript, Vite, Three.js (react-three-fiber) and Zustand.
 | Folder | Contents |
 | --- | --- |
 | `src/model` | Framework-free logic: wall graph, room detection, openings, stairs, roofs, terrain, walking, save format and its upgrades |
-| `src/scene` | 3D geometry, lighting, cameras and pointer tools |
+| `src/scene` | 3D geometry, lighting and cameras; `pointer/` turns mouse input into edits |
 | `src/catalog` | Furniture definitions and procedural models |
 | `src/materials` | PBR materials, photographed and procedural |
 | `src/store` | Application state and history |

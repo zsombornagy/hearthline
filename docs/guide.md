@@ -1,0 +1,160 @@
+# Using Hearthline
+
+A walk through everything the app does, in the order you would use it. Press
+`?` in the app at any time for the full list of keys.
+
+![The sample house](exterior.jpg)
+
+## The screen
+
+- **Top bar:** your houses, saving, undo, the time of day, how walls are shown,
+  and the three views.
+- **Left rail:** the building tools. Each shows its key underneath.
+- **Left panel:** the choices for the tool you picked, such as furniture or
+  finishes.
+- **Right panel:** the settings of whatever you selected.
+- **Bottom right:** the floors. `+` adds a storey on top, `−` removes the top one.
+- **Bottom middle:** a hint for the current tool, naming its keys.
+
+## Views
+
+| View | Key | For |
+| --- | --- | --- |
+| Plan | `1` | Drawing from straight above, with room areas and stair arrows |
+| 3D | `2` | Building and furnishing, with the camera free to orbit |
+| Walk | `3` | Walking through at eye height, opening doors as you reach them |
+
+`T` switches between plan and 3D. In 3D, the walls can be **up**, **cut away**
+(the walls between you and the room drop to stubs), **down**, or you can see the
+**whole house** with its roof; `Home` and `End` step through these.
+
+| Cutaway | Walking |
+| --- | --- |
+| ![Cutaway view](cutaway.jpg) | ![Walk view](walk.jpg) |
+
+## Building
+
+**Room** (`R`): drag a rectangle; four walls go up and the floor appears.
+A room drawn inside another gets thin partition walls.
+
+**Wall** (`B`): click to start, click for each corner. Ending on an existing
+wall finishes the run; right-click or `Esc` stops anywhere. Walls snap to wall
+ends, the quarter-metre grid and straight 0°, 45° and 90° lines; hold `Alt` to
+place freely (or press `X` to turn snapping off).
+
+Wherever walls close into a loop, that loop is a room with a floor. Walls
+that cross split each other, so drawing a line through a room makes two rooms.
+
+**Doors** (`O`) and **Windows** (`N`): pick a style, point at a wall and click.
+They keep clear of corners and of each other. Select one to resize it, swap a
+door's hinge side, or recolour its frame and leaf.
+
+**Stairs** (`U`): pick a shape (straight, L, U or spiral), then click to place.
+The stair turns red where it does not fit: it needs room to step on at the
+bottom, room to step off at the top, and no walls in the way. Placing a stair
+on the top floor adds the storey above it. Stairs cut their own opening in the
+floor above and put railings round it, leaving them off along walls.
+
+**Roof** (`H`): "Roof this floor automatically" covers the whole floor, or drag
+a rectangle for one section; use one section per wing of an L-shaped house.
+Select a roof to change it to gable, hip, shed or flat, and to set its pitch,
+overhang and covering.
+
+## Finishing
+
+**Paint** (`P` for walls, `F` for floors): pick a finish and click. A wall has
+two faces and each is painted separately; Shift-click paints every wall of the
+room. Drag across rooms to floor several at once. Any wall face, floor, piece
+of furniture, door or railing can also be given a tint from its panel.
+
+**Eyedropper** (`I`): click a floor, wall or piece of furniture to pick up its
+finish or the piece itself.
+
+## Furnishing
+
+**Furnish** (`M`): about 240 pieces in 18 categories, with a search box. Click
+to place. Large pieces back onto the nearest wall, wall pieces such as
+paintings and TVs hang on the wall you point at, and small things such as
+lamps and vases stand on tables. `Z` and `C` turn the piece, `=` and `-` cycle
+its colours, and `9` and `0` raise or lower it.
+
+`Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste furniture; `Ctrl+D`
+duplicates it.
+
+![Upstairs](upstairs.jpg)
+
+## Garden
+
+**Garden** (`J`): raise, lower, smooth or flatten the ground, or surface it with
+soil, gravel or paving. `[` and `]` change the brush size. The ground under the
+house stays level. Trees, hedges, fences, pools, decks and terraces are in
+Furnish → Garden and Pools. In-ground pools cut through the lawn.
+
+## Light
+
+The sun slider in the top bar sets the time of day; `L` switches between day
+and night. At night the lamps you placed light the rooms.
+
+![Evening](evening.jpg)
+
+**HQ** turns on soft shading, glow and sharper edges. Turn it off on a slow
+computer.
+
+## Your houses
+
+Everything is saved in the browser as you build: there is no Save button to
+remember. **Houses** in the top bar lists every house you have made, with a
+picture of each.
+
+![Your houses](images/houses.jpg)
+
+- **New house**, **Sample house** and **Open file…** each start another house.
+  They never replace the one you had open, which stays in the list.
+- Click a house to open it. Each house has its own undo history.
+- The **•••** menu on a house renames it (or double-click its name), shows its
+  earlier versions, copies it, downloads it as a file, or moves it to the trash.
+
+![The menu on a house](images/houses-menu.jpg)
+
+### Earlier versions
+
+Hearthline keeps a copy of each house every ten minutes while you build, and
+each time a house is opened. Recent copies are kept closely, older ones thinned
+out: the last of each hour for two days, the last of each day for three
+months, and the last of each month for good.
+
+**Go back to this** puts the house back the way it was. What it was just before
+is kept as a version too, so going back can itself be undone. **Copy** opens the
+old version as a separate house instead.
+
+![Earlier versions](images/versions.jpg)
+
+### Trash
+
+Moving a house to the trash asks first. Houses stay in the trash until you
+choose **Delete for good** on one, or **Empty trash**; both ask again and
+cannot be undone. **Restore** brings a house back.
+
+![Trash](images/trash.jpg)
+
+### Files and backups
+
+- **Save** (`Ctrl+S`) downloads the open house as a `.house.json` file.
+- **Back up all** downloads one file with every house, including the trash.
+- **Open file…** opens a house file as a new house, or adds every house in a
+  backup file. Houses already here are skipped, and changed ones come in beside
+  the originals, so opening a backup never overwrites anything.
+
+Houses live in this browser only. To take them to another computer or browser,
+back up and open the file there.
+
+Browsers can clear what a website stores: Safari does after a week without a
+visit, unless the site is in the Dock. Once you have a week of changes that are
+not in a backup, a reminder offers to back up. **Later** puts it off for three
+days.
+
+![The backup reminder](images/reminder.jpg)
+
+## Saving pictures
+
+**Photo** saves the current view as a PNG.
