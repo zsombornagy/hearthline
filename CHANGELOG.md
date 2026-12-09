@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.1
+
+- The land beyond the plot carries on from its edge: a hill raised at the
+  edge continues outside and settles into gently rolling countryside, instead
+  of ending at a flat lawn.
+- The toy chest's open lid sits on its hinge instead of floating behind it.
+- The tumble dryer looks like a dryer: a solid dark door, a water tank
+  drawer, a big dial and air vents, so it no longer matches the washing
+  machine.
+
 ## 0.3.0
 
 - Keep many houses. **Houses** in the top bar lists them all with a picture of

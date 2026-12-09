@@ -137,8 +137,13 @@ const kidsTable: Builder = (color) => {
 const toyBox: Builder = (color) => {
   const k = new Kit();
   const m = matte(color, 0.5);
-  k.box([0.8, 0.42, 0.45], [0, 0, 0], m, 0.02);
-  k.box([0.82, 0.04, 0.47], [0, 0.6, -0.39], m, 0.015, [-1.2, 0, 0]);
+  k.box([0.8, 0.42, 0.45], [0, 0, 0.025], m, 0.02);
+  // The lid stands open, just past upright, on a hinge along the back top edge.
+  const lid = new Kit();
+  lid.box([0.82, 0.035, 0.46], [0, 0, 0.23], m, 0.015);
+  lid.group.position.set(0, 0.42, -0.2);
+  lid.group.rotation.x = -1.68;
+  k.add(lid.group);
   k.ball(0.09, [-0.2, 0.45, 0.02], toy(0)).ball(0.07, [0.22, 0.44, -0.05], fabric('#c9a27a'), [1, 1.2, 1]);
   k.box([0.14, 0.14, 0.14], [0.02, 0.38, 0.08], toy(2), 0.01, [0.3, 0.5, 0]);
   k.box([0.06, 0.25, 0.06], [0.3, 0.35, 0.1], toy(3), 0.01, [0, 0, 0.5]);

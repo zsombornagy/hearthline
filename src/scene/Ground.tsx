@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { surface, textureScale, textureSet, textureTint } from '../materials/materials';
+import { textureScale, textureSet, textureTint } from '../materials/materials';
 import { itemDef } from '../catalog/catalog';
 import { poolRects } from '../model/pools';
+import { landHeight, surroundLines } from '../model/surround';
 import { GROUND_COVERS, vertexPosition } from '../model/terrain';
 import type { Terrain } from '../model/types';
 import { useStore } from '../store/store';
-import { GeoBuilder } from './geo';
 import { wake } from './render';
 
 /** In-ground pools the lawn is cut away for: centre and angle, then half sizes. */
@@ -80,20 +80,68 @@ export function Ground({ terrain }: { terrain: Terrain }) {
       }
     }
     g.setAttribute('weights', new THREE.BufferAttribute(weights, 3));
-    g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, pos), 3));
     return g;
   }, [terrain]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  const surround = useMemo(() => {
-    const square = (r: number) => [{ x: -r, y: -r }, { x: r, y: -r }, { x: r, y: r }, { x: -r, y: r }];
-    const b = new GeoBuilder();
-    b.slab(0, square(320), [square(terrain.size / 2)], -0.01, true);
-    return b.build(1);
-  }, [terrain.size]);
+  const surround = useMemo(() => landGeometry(terrain), [terrain]);
+  useEffect(() => () => surround.dispose(), [surround]);
   return (
     <>
       <mesh name="terrain" geometry={geometry} material={material} receiveShadow />
-      <mesh geometry={surround} material={surface('grass')} receiveShadow />
+      <mesh geometry={surround} material={material} receiveShadow />
     </>
   );
+}
+
+/**
+ * The land around the plot, with a hole where the plot is. Its inner edge
+ * shares the plot's vertices and heights, so the two meet without a seam.
+ */
+function landGeometry(terrain: Terrain) {
+  const lines = surroundLines(terrain);
+  const n = lines.length;
+  const half = terrain.size / 2 + 1e-6;
+  const positions = new Float32Array(n * n * 3);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const p = { x: lines[i], y: lines[j] };
+      positions.set([p.x, landHeight(terrain, p), p.y], (j * n + i) * 3);
+    }
+  }
+  const index: number[] = [];
+  const inside = (a: number) => Math.abs(a) < half;
+  for (let j = 0; j < n - 1; j++) {
+    for (let i = 0; i < n - 1; i++) {
+      // Cells of the plot itself are left out.
+      if (inside((lines[i] + lines[i + 1]) / 2) && inside((lines[j] + lines[j + 1]) / 2)) continue;
+      const a = j * n + i;
+      index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  const position = new THREE.BufferAttribute(positions, 3);
+  g.setAttribute('position', position);
+  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, position), 3));
+  g.setAttribute('weights', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
+  g.setIndex(index);
+  return g;
+}
+
+/**
+ * Normals from the height field rather than the triangles, so the plot and
+ * the land around it shade alike where they meet.
+ */
+function landNormals(terrain: Terrain, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  const out = new Float32Array(pos.count * 3);
+  const e = 0.5;
+  const n = new THREE.Vector3();
+  for (let k = 0; k < pos.count; k++) {
+    const x = pos.getX(k);
+    const y = pos.getZ(k);
+    const dx = landHeight(terrain, { x: x + e, y }) - landHeight(terrain, { x: x - e, y });
+    const dy = landHeight(terrain, { x, y: y + e }) - landHeight(terrain, { x, y: y - e });
+    n.set(-dx, 2 * e, -dy).normalize().toArray(out, k * 3);
+  }
+  return out;
 }

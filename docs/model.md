@@ -139,6 +139,12 @@ flatten the heights with a soft falloff, or paint the cover. The ground under
 and just around the house is levelled flat when drawn (`ground.ts`), and
 things outdoors stand on the terrain.
 
+Beyond the plot, the land is not stored but worked out from it
+(`surround.ts`): it starts at the height of the plot's edge, so a hill at the
+edge carries on outside, then fades over about 25 m into rolling hills from a
+fixed noise pattern, out to 320 m. Its grid shares the plot's edge vertices
+and both take their normals from the same heights, so there is no seam.
+
 ## Walking
 
 `walk.ts` moves a walker 25 cm across with eyes 1.62 m up. Walls stop it

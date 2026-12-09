@@ -156,21 +156,45 @@ const towelLadder: Builder = (color) => {
   return k.group;
 };
 
-const washer = (dryer: boolean): Builder => (color) => {
+/** The cabinet, control strip and door ring a washing machine and a dryer share. */
+function laundryBody(color: string) {
   const k = new Kit();
-  const m = matte(color, 0.4);
-  k.box([0.6, 0.85, 0.6], [0, 0, 0], m, 0.02);
+  k.box([0.6, 0.85, 0.6], [0, 0, 0], matte(color, 0.4), 0.02);
   k.box([0.58, 0.1, 0.01], [0, 0.73, 0.3], matte('#e4e2dc', 0.4), 0.004);
-  k.box([0.14, 0.05, 0.12], [-0.18, 0.75, 0.25], matte('#e4e2dc', 0.4), 0.006);
-  k.cyl(0.035, 0.035, 0.03, [0.15, 0.78, 0.3], STEEL(), 20, [Math.PI / 2, 0, 0]);
-  k.box([0.08, 0.025, 0.004], [0.02, 0.78, 0.306], glow('#ffb84a', 0.8), 0);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.03, 10, 32).translate(0, 0.38, 0.3), STEEL());
   ring.castShadow = true;
   k.add(ring);
-  // The drum shows through the door; it sits just in front of the cabinet face.
-  k.cyl(0.17, 0.17, 0.004, [0, 0.38, 0.302], dryer ? matte('#3a3b3e', 0.3) : matte('#5a5d61', 0.35, 0.7), 32, [Math.PI / 2, 0, 0]);
-  if (!dryer) for (let i = 0; i < 3; i++) k.box([0.06, 0.02, 0.01], [Math.cos((i * Math.PI * 2) / 3) * 0.12, 0.37 + Math.sin((i * Math.PI * 2) / 3) * 0.12, 0.305], matte('#8d9296', 0.4, 0.6), 0.004, [0, 0, (i * Math.PI * 2) / 3]);
+  return k;
+}
+
+const washingMachine: Builder = (color) => {
+  const k = laundryBody(color);
+  // Detergent drawer on the left, a dial on the right.
+  k.box([0.14, 0.05, 0.12], [-0.18, 0.75, 0.25], matte('#e4e2dc', 0.4), 0.006);
+  k.cyl(0.035, 0.035, 0.03, [0.15, 0.78, 0.3], STEEL(), 20, [Math.PI / 2, 0, 0]);
+  k.box([0.08, 0.025, 0.004], [0.02, 0.78, 0.306], glow('#ffb84a', 0.8), 0);
+  // The steel drum with its paddles shows through the glass door.
+  k.cyl(0.17, 0.17, 0.004, [0, 0.38, 0.302], matte('#5a5d61', 0.35, 0.7), 32, [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3;
+    k.box([0.06, 0.02, 0.01], [Math.cos(a) * 0.12, 0.37 + Math.sin(a) * 0.12, 0.305], matte('#8d9296', 0.4, 0.6), 0.004, [0, 0, a]);
+  }
   k.cyl(0.17, 0.17, 0.01, [0, 0.38, 0.31], glass(), 32, [Math.PI / 2, 0, 0]);
+  return k.group;
+};
+
+const tumbleDryer: Builder = (color) => {
+  const k = laundryBody(color);
+  // A long water tank drawer on the left, a big programme dial in the middle, a display on the right.
+  k.box([0.22, 0.06, 0.012], [-0.16, 0.75, 0.3], matte('#e4e2dc', 0.4), 0.006);
+  k.box([0.1, 0.012, 0.012], [-0.16, 0.77, 0.31], matte('#b9bcc0', 0.4), 0.004);
+  k.cyl(0.05, 0.05, 0.035, [0.05, 0.78, 0.3], STEEL(), 28, [Math.PI / 2, 0, 0]);
+  k.box([0.09, 0.03, 0.004], [0.19, 0.765, 0.306], glow('#5fc8ff', 0.8), 0);
+  // A solid, smoked door: no water to watch.
+  k.cyl(0.175, 0.175, 0.02, [0, 0.38, 0.3], matte('#2b2d31', 0.25, 0.2), 40, [Math.PI / 2, 0, 0]);
+  k.cyl(0.12, 0.12, 0.004, [0, 0.38, 0.32], matte('#3d4046', 0.2, 0.3), 40, [Math.PI / 2, 0, 0]);
+  // Air vents along the bottom.
+  for (let i = 0; i < 7; i++) k.box([0.44, 0.008, 0.006], [0, 0.04 + i * 0.016, 0.302], matte('#9a9da1', 0.5), 0.002);
   return k.group;
 };
 
@@ -303,6 +327,6 @@ const pendantCluster: Builder = (color) => {
 export const utilityBuilders = {
   dishwasher, doubleRange, hood, pantry, americanFridge, microwave, coffeeMachine,
   rollTopBath, doubleVanity, showerEnclosure, pedestalBasin, towelLadder,
-  washingMachine: washer(false), tumbleDryer: washer(true), radiator, ironingBoard, laundryBasket,
+  washingMachine, tumbleDryer, radiator, ironingBoard, laundryBasket,
   standingDesk, monitor, filingCabinet, deskLamp, chandelier, ceilingFan, arcLamp, pendantCluster,
 };
