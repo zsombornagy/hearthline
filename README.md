@@ -29,7 +29,8 @@ garden, then walk through it.
 - **Garden:** terrain sculpting, ground surfaces, planting and outdoor furniture
 - **Views:** top-down plan with room areas, 3D with wall cutaway, and first-person walking with collision, stairs and opening doors
 - **Lighting:** time of day, sun shadows, working lamps, ambient occlusion and bloom
-- **Projects:** undo and redo, browser autosave, JSON save files and PNG snapshots; the version is shown next to the title and changes are listed in [CHANGELOG.md](CHANGELOG.md)
+- **Houses:** keep as many houses as you like, each autosaved in the browser with a picture; go back to earlier versions from minutes, days or months ago; a trash you have to empty yourself; download one house or back up all of them in one file ([how they are stored](docs/storage.md))
+- **Projects:** undo and redo, JSON house files and PNG snapshots; the version is shown next to the title and changes are listed in [CHANGELOG.md](CHANGELOG.md)
 
 Many textures are CC0 scans from [Poly Haven](https://polyhaven.com)
 ([credits](public/assets/CREDITS.md)). All furniture models and the remaining
@@ -83,11 +84,12 @@ React, TypeScript, Vite, Three.js (react-three-fiber) and Zustand.
 
 | Folder | Contents |
 | --- | --- |
-| `src/model` | Framework-free logic: wall graph, room detection, openings, stairs, roofs, terrain, walking, save format |
+| `src/model` | Framework-free logic: wall graph, room detection, openings, stairs, roofs, terrain, walking, save format and its upgrades |
 | `src/scene` | 3D geometry, lighting, cameras and pointer tools |
 | `src/catalog` | Furniture definitions and procedural models |
 | `src/materials` | PBR materials, photographed and procedural |
 | `src/store` | Application state and history |
+| `src/library` | The houses kept in the browser: versions, trash, backups ([format](docs/storage.md)) |
 | `src/ui` | Panels and toolbar |
 
 Walls form a planar graph: new walls split existing ones where they meet, and

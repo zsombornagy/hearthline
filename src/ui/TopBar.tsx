@@ -1,6 +1,4 @@
-import { useRef } from 'react';
-import { parseProject } from '../model/project';
-import { sampleProject } from '../model/sample';
+import { newHouse, showHouses } from '../library/session';
 import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
 import { download, fileName, saveHouse } from './files';
@@ -14,24 +12,10 @@ const clock = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String
 
 export function TopBar() {
   const s = useStore();
-  const input = useRef<HTMLInputElement>(null);
-
-  const open = async (file: File) => {
-    try {
-      if (file.size > 20_000_000) throw new Error('That file is too large to be a house file.');
-      s.load(parseProject(await file.text()));
-      s.set({ message: '' });
-    } catch (e) {
-      s.set({ message: (e as Error).message });
-    }
-  };
   const save = () => saveHouse(s.project, s.project.name);
   const photo = () => {
     const image = takePhoto();
     if (image) download(fileName(s.project.name, 'png'), image);
-  };
-  const replace = (what: string, run: () => void) => {
-    if (window.confirm(`${what} This replaces the current house (you can still undo).`)) run();
   };
 
   return (
@@ -43,12 +27,10 @@ export function TopBar() {
       </div>
       <input className="title" aria-label="House name" value={s.project.name} onChange={(e) => s.mutate((p) => ({ ...p, name: e.target.value }))} />
       <div className="group">
-        <button onClick={() => replace('Start an empty plot?', s.newProject)}>New</button>
-        <button onClick={() => replace('Load the sample house?', () => s.load(sampleProject()))}>Sample</button>
-        <button onClick={() => input.current?.click()}>Open</button>
-        <button onClick={save}>Save</button>
+        <button onClick={() => showHouses()} title="All your houses, earlier versions, the trash and backups">Houses</button>
+        <button onClick={newHouse} title="Start a new house. The one you have open stays in Houses.">New</button>
+        <button onClick={save} title="Download this house as a file (Ctrl+S). It is also saved in this browser as you build.">Save</button>
         <button onClick={photo} title="Save a picture of the view">Photo</button>
-        <input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ''; }} />
       </div>
       <div className="group">
         <button className="icon" onClick={s.undo} disabled={!s.past.length} title="Undo (Ctrl+Z)"><Icon name="undo" /></button>

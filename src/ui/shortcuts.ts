@@ -3,6 +3,7 @@ import { openingStyle } from '../model/openings';
 import { useGhost } from '../scene/ghost';
 import { changeStair, copySelection, cycleVariant, duplicateSelection, nudgeElevation, pasteClipboard, remove, resize, turn } from '../store/actions';
 import { useStore, type Tool, type WallMode } from '../store/store';
+import { closeHouses, useLibrary } from '../library/session';
 import { saveHouse } from './files';
 import { comboOf, lookup, useKeymap, type Action, ACTIONS } from './keymap';
 import { TOOLS } from './tools';
@@ -102,6 +103,11 @@ export function useShortcuts() {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
       const combo = comboOf(e);
       if (!combo) return;
+      if (useLibrary.getState().dialog) {
+        // The Houses window takes no shortcuts but Esc.
+        if (combo === 'Escape') closeHouses();
+        return;
+      }
       const keymap = useKeymap.getState();
       if (keymap.capturing) {
         // The cheat sheet is waiting for a new key for one action.

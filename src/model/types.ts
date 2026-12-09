@@ -127,7 +127,8 @@ export interface Terrain {
 }
 
 export interface Project {
-  version: 1;
+  /** Save format version, see src/model/migrate.ts and docs/storage.md. */
+  version: number;
   name: string;
   floors: Floor[];
   roofs: Roof[];

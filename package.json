@@ -1,7 +1,7 @@
 {
   "name": "interior-designer",
   "private": true,
-  "version": "0.2.27",
+  "version": "0.3.0",
   "description": "Browser-based house builder and interior designer with a realistic 3D view",
   "type": "module",
   "license": "MIT",

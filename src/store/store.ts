@@ -1,8 +1,7 @@
 import { create } from 'zustand';
-import { createFloor, createProject, floorName, parseProject } from '../model/project';
+import { createFloor, createProject, floorName } from '../model/project';
 import type { BrushMode } from '../model/terrain';
 import { MAX_FLOORS, type Floor, type Project } from '../model/types';
-import { sampleProject } from '../model/sample';
 import { keepFloors, outerWalls } from '../model/rooms';
 
 export type Tool =
@@ -59,8 +58,8 @@ interface State {
   mutateFloor: (fn: (f: Floor) => Floor) => void;
   undo: () => void;
   redo: () => void;
-  load: (p: Project) => void;
-  newProject: () => void;
+  /** Switch to another house: its own history starts empty. */
+  replace: (p: Project) => void;
   setTool: (t: Tool) => void;
   select: (s: Selection | null) => void;
   setFloor: (i: number) => void;
@@ -70,20 +69,9 @@ interface State {
   set: (patch: Partial<Pick<State, 'wallMode' | 'exterior' | 'quality' | 'brush' | 'message' | 'grid' | 'snapping' | 'help'>>) => void;
 }
 
-const SAVE_KEY = 'hearthline.project.v1';
 const QUALITY_KEY = 'hearthline.quality';
 const savedQuality = (): 'high' | 'low' => (globalThis.localStorage?.getItem(QUALITY_KEY) === 'low' ? 'low' : 'high');
 const HISTORY = 80;
-
-function initialProject(): Project {
-  try {
-    const saved = globalThis.localStorage?.getItem(SAVE_KEY);
-    if (saved) return parseProject(saved);
-  } catch {
-    // A missing or unreadable autosave falls back to the sample house.
-  }
-  return sampleProject();
-}
 
 export const onFloor = (index: number, fn: (f: Floor) => Floor) => (p: Project): Project => {
   const before = p.floors[index];
@@ -96,7 +84,8 @@ export const onFloor = (index: number, fn: (f: Floor) => Floor) => (p: Project):
 const clampFloor = (i: number, p: Project) => Math.max(0, Math.min(i, p.floors.length - 1));
 
 export const useStore = create<State>((set, get) => ({
-  project: initialProject(),
+  // Replaced by the house the library opens at start, see src/library/session.ts.
+  project: createProject(),
   past: [],
   future: [],
   floorIndex: 0,
@@ -135,11 +124,7 @@ export const useStore = create<State>((set, get) => ({
       if (!project) return s;
       return { project, future, past: [...s.past, s.project], selection: null, floorIndex: clampFloor(s.floorIndex, project) };
     }),
-  load: (project) => {
-    get().commit(() => project);
-    set({ floorIndex: 0, selection: null, tool: { type: 'select' } });
-  },
-  newProject: () => get().load(createProject()),
+  replace: (project) => set({ project, past: [], future: [], floorIndex: 0, selection: null, tool: { type: 'select' } }),
 
   setTool: (tool) =>
     set((s) => ({
@@ -183,16 +168,3 @@ export const useStore = create<State>((set, get) => ({
     set(patch);
   },
 }));
-
-let timer: ReturnType<typeof setTimeout> | undefined;
-useStore.subscribe((s, prev) => {
-  if (s.project === prev.project) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    try {
-      globalThis.localStorage?.setItem(SAVE_KEY, JSON.stringify(useStore.getState().project));
-    } catch {
-      useStore.setState({ message: 'Autosave failed: browser storage is unavailable or full.' });
-    }
-  }, 600);
-});

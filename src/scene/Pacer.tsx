@@ -13,7 +13,7 @@ export function Pacer() {
     registerCapture(() => {
       // Draw and read back in one task, so the buffer need not be preserved.
       advance(performance.now());
-      return gl.domElement.toDataURL('image/png');
+      return gl.domElement;
     });
     // Textures and sky maps arrive after the first frames.
     const manager = THREE.DefaultLoadingManager;

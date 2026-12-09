@@ -1,4 +1,5 @@
 import { uid } from './id';
+import { migrateProject, PROJECT_VERSION } from './migrate';
 import { createTerrain } from './terrain';
 import type { Floor, Project } from './types';
 
@@ -9,13 +10,13 @@ export function createFloor(index: number): Floor {
 }
 
 export function createProject(name = 'My house'): Project {
-  return { version: 1, name, floors: [createFloor(0)], roofs: [], terrain: createTerrain(), timeOfDay: 14 };
+  return { version: PROJECT_VERSION, name, floors: [createFloor(0)], roofs: [], terrain: createTerrain(), timeOfDay: 14 };
 }
 
 const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 const isPt = (p: any) => !!p && isNum(p.x) && isNum(p.y);
 
-/** Parse and validate a saved project. Throws with a readable message. */
+/** Parse, upgrade and validate a saved project. Throws with a readable message. */
 export function parseProject(json: string): Project {
   let data: any;
   try {
@@ -23,10 +24,16 @@ export function parseProject(json: string): Project {
   } catch {
     throw new Error('The file is not valid JSON.');
   }
+  return checkProject(data);
+}
+
+/** Upgrade and validate already parsed project data. Throws with a readable message. */
+export function checkProject(data: any): Project {
   const fail = (what: string): never => {
     throw new Error(`Not a valid house file: ${what}.`);
   };
-  if (data?.version !== 1) fail('unsupported version');
+  if (!data || typeof data !== 'object') fail('not a house');
+  data = migrateProject(data);
   if (!Array.isArray(data.floors) || !data.floors.length) fail('no floors');
   for (const f of data.floors) {
     for (const k of ['walls', 'openings', 'items', 'stairs', 'roomStyles']) if (!Array.isArray(f?.[k])) fail(`floor is missing ${k}`);

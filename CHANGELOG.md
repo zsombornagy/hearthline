@@ -2,6 +2,22 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.0
+
+- Keep many houses. **Houses** in the top bar lists them all with a picture of
+  each. New, Sample and opening a file start another house and never replace
+  the one you had open.
+- The house saved by earlier versions is moved into the list as it is.
+- Earlier versions: a copy of each house is kept every ten minutes while you
+  build and whenever it is opened, thinned out over time to one an hour, one a
+  day and one a month. Go back to any of them, or open one as a separate house.
+- A trash: houses moved there stay until you delete them for good or empty it.
+- Download a single house, or back up every house in one file and open that
+  file in another browser to bring them all across.
+- Houses are stored in IndexedDB, and the browser is asked not to clear them.
+  The storage and file formats, and how to upgrade them, are described in
+  docs/storage.md.
+
 ## 0.2.27
 
 - Fixed flickering pool steps: they were overlapping blocks with their faces in
