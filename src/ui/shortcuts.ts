@@ -5,7 +5,7 @@ import { changeStair, copySelection, cycleVariant, duplicateSelection, nudgeElev
 import { useStore, type Tool, type WallMode } from '../store/store';
 import { closeHouses, useLibrary } from '../library/session';
 import { saveHouse } from './files';
-import { comboOf, lookup, useKeymap, type Action, ACTIONS } from './keymap';
+import { ACTIONS, comboOf, isTyping, lookup, useKeymap, type Action } from './keymap';
 import { TOOLS } from './tools';
 
 const st = () => useStore.getState();
@@ -90,7 +90,6 @@ function stepWalls(direction: number) {
   s.set(next === 3 ? { exterior: true, wallMode: 'up' } : { exterior: false, wallMode: WALLS[next] });
 }
 
-/** Every action that has a handler, for the cheat sheet to flag any that do not. */
 /** Run a named action, as its key would. */
 export const runAction = (id: string) => HANDLERS[id]?.();
 
@@ -100,7 +99,7 @@ export const unhandled = ACTIONS.filter((a) => !handled(a)).map((a) => a.id);
 export function useShortcuts() {
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
+      if (isTyping(e)) return;
       const combo = comboOf(e);
       if (!combo) return;
       if (useLibrary.getState().dialog) {

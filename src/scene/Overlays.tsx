@@ -6,7 +6,7 @@ import { instantiate, itemDef } from '../catalog/catalog';
 import { add, dist, lerp2, mul } from '../model/geometry';
 import { supportHeight } from '../model/ground';
 import { openingStyle } from '../model/openings';
-import { findRooms } from '../model/rooms';
+import { findRooms, roomById } from '../model/rooms';
 import { stairLayout, toWorld } from '../model/stairs';
 import { terrainHeight } from '../model/terrain';
 import { floorElevation, STOREY, WALL_HEIGHT, type Stair, type Terrain, type Vec2 } from '../model/types';
@@ -74,7 +74,7 @@ function SelectionOutline({ terrain }: { terrain: Terrain }) {
     const r = project.roofs.find((x) => x.id === id);
     return r ? <Outline size={[r.width, 0.2, r.depth]} position={[r.x, floorElevation(r.floorIndex) + WALL_HEIGHT, r.y]} rot={r.rot} /> : null;
   }
-  const room = findRooms(floor.walls).find((r) => `${r.inner.x},${r.inner.y}` === id);
+  const room = roomById(findRooms(floor.walls), id);
   if (!room) return null;
   return <Line points={[...room.polygon, room.polygon[0]].map((p) => [p.x, y + 0.03, p.y] as [number, number, number])} color={ACCENT} lineWidth={3} />;
 }

@@ -176,13 +176,21 @@ export function fitOpening(floor: Floor, wall: Wall, wanted: number, width: numb
   return Math.abs(best - wanted) > width ? null : best;
 }
 
+/** Which face of the wall a point is in front of: 1 for side A, -1 for side B. */
+export const wallSideAt = (wall: Wall, p: Vec2): 1 | -1 => (dot(sub(p, projectOnSegment(p, wall.a, wall.b).point), wallNormal(wall)) >= 0 ? 1 : -1);
+
+/** The wall picked: the wall itself, or the wall an opening sits in. */
+export function hostWall(floor: Floor, id: string): Wall | undefined {
+  const opening = floor.openings.find((o) => o.id === id);
+  return floor.walls.find((w) => w.id === (opening?.wallId ?? id));
+}
+
 export function nearestWall(walls: Wall[], p: Vec2, maxDistance: number) {
   let best: { wall: Wall; offset: number; distance: number; side: 1 | -1; point: Vec2 } | null = null;
   for (const wall of walls) {
     const pr = projectOnSegment(p, wall.a, wall.b);
     if (pr.distance <= maxDistance && (!best || pr.distance < best.distance)) {
-      const side = dot(sub(p, pr.point), wallNormal(wall)) >= 0 ? 1 : -1;
-      best = { wall, offset: pr.t * wallLength(wall), distance: pr.distance, side, point: pr.point };
+      best = { wall, offset: pr.t * wallLength(wall), distance: pr.distance, side: wallSideAt(wall, p), point: pr.point };
     }
   }
   return best;

@@ -98,6 +98,10 @@ function interiorPoint(poly: Vec2[], holes: Vec2[][]): Vec2 {
   return c;
 }
 
+/** Rooms have no stored id; selections name them by their inner point. */
+export const roomId = (room: Room) => `${room.inner.x},${room.inner.y}`;
+export const roomById = (rooms: Room[], id: string) => rooms.find((r) => roomId(r) === id);
+
 export const roomAt = (rooms: Room[], p: Vec2) =>
   rooms.filter((r) => pointInPolygon(p, r.polygon)).sort((a, b) => a.area - b.area)[0];
 

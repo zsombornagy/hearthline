@@ -1,8 +1,9 @@
 import { itemDef } from '../catalog/catalog';
 import { materialsIn } from '../materials/materials';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
-import { findRooms, paintRoom, roomFloorMaterial, roomFloorTint } from '../model/rooms';
-import type { Floor, Item, Opening, Roof, RoofType, Stair, Wall } from '../model/types';
+import { updateById as patch } from '../model/lists';
+import { findRooms, paintRoom, roomById, roomFloorMaterial, roomFloorTint } from '../model/rooms';
+import type { Floor, Item, Opening, Project, Roof, RoofType, Stair, Wall } from '../model/types';
 import { fitOpening, wallLength } from '../model/walls';
 import { stairRails } from '../model/stairs';
 import { changeStair, duplicateSelection, remove, rotateSelection } from '../store/actions';
@@ -26,8 +27,6 @@ function Range({ label, value, min, max, step, unit, onChange }: { label: string
   );
 }
 
-const patch = <T extends { id: string }>(list: T[], id: string, change: Partial<T>) => list.map((x) => (x.id === id ? { ...x, ...change } : x));
-
 function ItemPanel({ item }: { item: Item }) {
   const { commitFloor, mutateFloor } = useStore.getState();
   const def = itemDef(item.catalogId);
@@ -42,7 +41,7 @@ function ItemPanel({ item }: { item: Item }) {
       <ColorField label="Custom colour" value={item.color} onChange={(color, live) => (live ? mutateFloor : commitFloor)((f) => ({ ...f, items: patch(f.items, item.id, { color }) }))} />
       <Range label="Height above floor" value={item.elevation} min={0} max={2.7} step={0.01} unit=" m" onChange={(elevation) => mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { elevation }) }))} />
       <div className="row">
-        <button onClick={() => rotateSelection(Math.PI / 4)}>Rotate (R)</button>
+        <button onClick={() => rotateSelection(Math.PI / 4)}>Rotate 45°</button>
         <button onClick={duplicateSelection}>Duplicate</button>
       </div>
     </>
@@ -94,7 +93,7 @@ function WallPanel({ wall }: { wall: Wall }) {
 
 function RoofPanel({ roof }: { roof: Roof }) {
   const { commit, mutate } = useStore.getState();
-  const change = (c: Partial<Roof>) => (p: ReturnType<typeof useStore.getState>['project']) => ({ ...p, roofs: patch(p.roofs, roof.id, c) });
+  const change = (c: Partial<Roof>) => (p: Project) => ({ ...p, roofs: patch(p.roofs, roof.id, c) });
   return (
     <>
       <h2>Roof</h2>
@@ -154,7 +153,7 @@ export function Inspector() {
   if (kind === 'roof') { const x = project.roofs.find((i) => i.id === id); body = x && <RoofPanel roof={x} />; }
   if (kind === 'stair') { const x = floor.stairs.find((i) => i.id === id); body = x && <StairPanel stair={x} floor={floor} />; }
   if (kind === 'room') {
-    const room = findRooms(floor.walls).find((r) => `${r.inner.x},${r.inner.y}` === id);
+    const room = roomById(findRooms(floor.walls), id);
     body = room && (
       <>
         <h2>Room</h2>

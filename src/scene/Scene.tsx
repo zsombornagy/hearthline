@@ -5,7 +5,7 @@ import { levelledTerrain } from '../model/ground';
 import { useStore } from '../store/store';
 import { Atmosphere, Effects } from './Atmosphere';
 import { Cameras } from './Cameras';
-import { Controller } from './Controller';
+import { Controller } from './pointer/Controller';
 import { DevHandle } from './DevHandle';
 import { Ground } from './Ground';
 import { House } from './House';

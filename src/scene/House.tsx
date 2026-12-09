@@ -6,10 +6,10 @@ import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
 import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
-import { findRooms, roomFloorMaterial, roomFloorTint, wallRoomSides, type Room } from '../model/rooms';
+import { findRooms, roomFloorMaterial, roomFloorTint, roomId, wallRoomSides, type Room } from '../model/rooms';
 import { poolOutline, poolRects } from '../model/pools';
 import { terrainHeight } from '../model/terrain';
-import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Stair, type Terrain, type Vec2, type Wall } from '../model/types';
+import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Roof, type Stair, type Terrain, type Vec2, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
 import { guardRuns, stairOpenings, stairOutline, stairRails } from '../model/stairs';
@@ -124,7 +124,7 @@ function RoomView({ floor, index, room, holes, ceilingHoles, pools }: { floor: F
   );
   return (
     <>
-      <mesh geometry={ground} material={surface(material, roomFloorTint(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: `${room.inner.x},${room.inner.y}`, floor: index } }} />
+      <mesh geometry={ground} material={surface(material, roomFloorTint(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: roomId(room), floor: index } }} />
       <mesh geometry={ceiling} material={matte('#f2efe8', 0.95)} castShadow raycast={() => null} />
     </>
   );
@@ -214,7 +214,7 @@ function Roofs() {
   );
 }
 
-function RoofView({ roof }: { roof: ReturnType<typeof useStore.getState>['project']['roofs'][number] }) {
+function RoofView({ roof }: { roof: Roof }) {
   const object = useDisposed(() => buildRoof(roof), [roof.width, roof.depth, roof.pitch, roof.overhang, roof.type, roof.material, roof.gableMaterial], (g) => g.children.flatMap((c) => (c instanceof THREE.Mesh ? [c.geometry] : [])));
   return (
     <group position={[roof.x, floorElevation(roof.floorIndex) + WALL_HEIGHT, roof.y]} rotation={[0, -roof.rot, 0]} userData={{ pick: { kind: 'roof', id: roof.id, floor: roof.floorIndex } }}>
