@@ -4,11 +4,12 @@
  * the previous version, so every older house and file still opens.
  * See docs/storage.md.
  */
-export const PROJECT_VERSION = 1;
+export const PROJECT_VERSION = 2;
 
 /** `STEPS[n]` turns a version n house into a version n + 1 house. */
 const STEPS: Record<number, (data: any) => any> = {
-  // 1: (d) => ({ ...d, version: 2, ...whatever changed }),
+  // Version 2 lets the house sit above or below the ground.
+  1: (d) => ({ ...d, version: 2, houseLevel: 0, levelGround: true }),
 };
 
 /** Upgrade raw saved data to the current format. Throws with a readable message. */

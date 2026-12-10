@@ -40,12 +40,16 @@ export function outside(t: Terrain, p: Vec2) {
   return Math.hypot(Math.max(0, Math.abs(p.x) - half), Math.max(0, Math.abs(p.y) - half));
 }
 
-/** Ground height anywhere: the plot's own inside, continued and then rolling outside. */
-export function landHeight(t: Terrain, p: Vec2) {
+/**
+ * Ground height anywhere: the plot's own inside, continued and then rolling
+ * outside around `base`, the height of the plot's zero (below the house when
+ * it is lifted, above it when it is dug in).
+ */
+export function landHeight(t: Terrain, p: Vec2, base = 0) {
   const d = outside(t, p);
   const edge = terrainHeight(t, p);
   if (d === 0) return edge;
-  return edge * Math.exp(-d / EDGE_FADE) + hills(p) * HILL_HEIGHT * ease(Math.min(1, d / HILLS_IN));
+  return base + (edge - base) * Math.exp(-d / EDGE_FADE) + hills(p) * HILL_HEIGHT * ease(Math.min(1, d / HILLS_IN));
 }
 
 /** Grid lines across the land: the plot's own vertices, then wider steps out to SURROUND. */

@@ -10,7 +10,7 @@ export function createFloor(index: number): Floor {
 }
 
 export function createProject(name = 'My house'): Project {
-  return { version: PROJECT_VERSION, name, floors: [createFloor(0)], roofs: [], terrain: createTerrain(), timeOfDay: 14 };
+  return { version: PROJECT_VERSION, name, floors: [createFloor(0)], roofs: [], terrain: createTerrain(), timeOfDay: 14, houseLevel: 0, levelGround: true };
 }
 
 const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
@@ -48,6 +48,8 @@ export function checkProject(data: any): Project {
   if (!t || !isNum(t.size) || !Number.isInteger(t.res) || t.res < 2 || t.res > 513) fail('broken terrain');
   if (t.heights?.length !== t.res * t.res || t.paint?.length !== t.res * t.res || !t.heights.every(isNum)) fail('broken terrain data');
   if (!isNum(data.timeOfDay)) data.timeOfDay = 14;
+  if (!isNum(data.houseLevel)) fail('broken house level');
+  if (typeof data.levelGround !== 'boolean') fail('broken ground levelling');
   if (typeof data.name !== 'string') data.name = 'My house';
   return data as Project;
 }

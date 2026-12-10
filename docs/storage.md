@@ -81,7 +81,13 @@ removes its versions too.
 
 A house is one JSON object, described by `Project` in `src/model/types.ts`:
 floors with their walls, openings, furniture, stairs and room finishes; roofs;
-the terrain grid; time of day. It carries a format number in `version`.
+the terrain grid; time of day; the house level. It carries a format number
+in `version`.
+
+| Version | From | Change |
+| --- | --- | --- |
+| 1 | 0.3.0 | The first numbered format |
+| 2 | 0.3.2 | `houseLevel` (metres above the plot's zero) and `levelGround`; version 1 houses get 0 and `true`, which is how they always looked |
 
 When the shape changes in a way older code could not read, or older files
 would be read wrongly:

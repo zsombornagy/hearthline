@@ -135,7 +135,17 @@ export interface Project {
   terrain: Terrain;
   /** Hour of day, 0–24. */
   timeOfDay: number;
+  /**
+   * How far the house sits above the plot's zero height, in metres. Below
+   * zero digs it in; above lifts it. See src/model/ground.ts.
+   */
+  houseLevel: number;
+  /** Whether the ground under and around the house is levelled to meet it. */
+  levelGround: boolean;
 }
+
+/** The range the house level can be set in, the same as the terrain's. */
+export const HOUSE_LEVELS = { min: -3, max: 6 } as const;
 
 export const WALL_HEIGHT = 2.8;
 export const SLAB = 0.2;

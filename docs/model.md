@@ -135,9 +135,14 @@ bounding box of that floor's walls.
 
 The plot is a 60 m square with heights and a ground cover (grass, soil, gravel
 or paving) at every 50 cm (`terrain.ts`). Brushes raise, lower, smooth or
-flatten the heights with a soft falloff, or paint the cover. The ground under
-and just around the house is levelled flat when drawn (`ground.ts`), and
-things outdoors stand on the terrain.
+flatten the heights with a soft falloff, or paint the cover. Things outdoors stand on the terrain.
+
+The house sits at `houseLevel` above the plot's zero. Rather than move the
+house, `levelledTerrain` in `ground.ts` measures the terrain from the house's
+ground level, so floors, stairs, walking and furniture keep their usual
+heights and only the ground moves. With `levelGround`, the ground under the
+house and 0.8 m around it is level with the house, then eases back to its own
+height over the next 2.2 m.
 
 Beyond the plot, the land is not stored but worked out from it
 (`surround.ts`): it starts at the height of the plot's edge, so a hill at the

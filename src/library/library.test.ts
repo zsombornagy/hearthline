@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { migrateProject, PROJECT_VERSION } from '../model/migrate';
-import { createProject } from '../model/project';
+import { createProject, parseProject } from '../model/project';
 import { sampleProject } from '../model/sample';
 import { memoryBackend } from './db';
 import { LEGACY_DONE, LEGACY_KEY, Library, uniqueName } from './library';
@@ -154,6 +154,16 @@ describe('save format', () => {
   it('refuses houses from a newer version', () => {
     expect(() => migrateProject({ version: PROJECT_VERSION + 1 })).toThrow(/newer version/);
     expect(() => migrateProject({})).toThrow();
+  });
+
+  it('upgrades a version 1 house: it sits on the plot with the ground levelled, as before', () => {
+    const old = { ...createProject('Old'), version: 1 } as any;
+    delete old.houseLevel;
+    delete old.levelGround;
+    const p = parseProject(JSON.stringify(old));
+    expect(p.version).toBe(PROJECT_VERSION);
+    expect(p.houseLevel).toBe(0);
+    expect(p.levelGround).toBe(true);
   });
 });
 

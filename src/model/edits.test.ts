@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { addRectangleRoom, drawWall, INNER_WALL, OUTER_WALL, paintWallFace } from './edits';
 import { v } from './geometry';
-import { levelledTerrain, supportHeight } from './ground';
+import { groundLevelUnder, levelledTerrain, supportHeight } from './ground';
 import { updateById, withoutId } from './lists';
 import { facing, placeItem, type Footprint } from './placement';
 import { createFloor, createProject, parseProject } from './project';
 import { findRooms, roomAt, roomById, roomId } from './rooms';
 import { addStorey, floorAbove, removeTopStorey, setFloor } from './storeys';
-import { createTerrain } from './terrain';
+import { applyBrush, createTerrain } from './terrain';
 import { BASE, floorElevation, MAX_FLOORS, type Floor, type Project } from './types';
 import { hostWall, wallSideAt } from './walls';
 import { makeRoof } from './roof';
@@ -184,6 +184,34 @@ describe('ground', () => {
     const at = (x: number, y: number) => t.heights[(y + 10) * 21 + (x + 10)];
     expect(at(2, 1)).toBe(0);
     expect(at(-9, -9)).toBe(1);
+  });
+
+  it('slopes the ground back to its own height past the pad', () => {
+    const t = levelledTerrain(createTerrain(20, 21), box(), -1);
+    // A house dug 1 m in: the garden far away is 1 m above it, the pad level with it.
+    const at = (x: number, y: number) => t.heights[(y + 10) * 21 + (x + 10)];
+    expect(at(2, 1)).toBe(0);
+    expect(at(-9, -9)).toBe(1);
+    const between = at(-2, 1);
+    expect(between).toBeGreaterThan(0);
+    expect(between).toBeLessThan(1);
+  });
+
+  it('measures heights from the house level, levelled or not', () => {
+    const lifted = levelledTerrain(createTerrain(20, 21), box(), 0.5, false);
+    expect(lifted.heights.every((h) => h === -0.5)).toBe(true);
+    const buried = levelledTerrain(hilly(), box(), 0, false);
+    expect(buried.heights.every((h) => h === 1)).toBe(true);
+  });
+
+  it('finds the level at which the house sits on the ground', () => {
+    expect(groundLevelUnder(hilly(), box())).toBe(1);
+    expect(groundLevelUnder(hilly(), createFloor(0))).toBe(0);
+  });
+
+  it('flattens the garden towards the house level', () => {
+    const t = applyBrush(createTerrain(20, 21), v(5, 5), 2, 'flatten', 0, 0, 2);
+    expect(t.heights[15 * 21 + 15]).toBe(1);
   });
 
   it('leaves the ground alone with no walls', () => {

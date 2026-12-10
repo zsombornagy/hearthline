@@ -86,8 +86,15 @@ duplicates it.
 ## Garden
 
 **Garden** (`J`): raise, lower, smooth or flatten the ground, or surface it with
-soil, gravel or paving. `[` and `]` change the brush size. The ground under the
-house stays level. Trees, hedges, fences, pools, decks and terraces are in
+soil, gravel or paving. `[` and `]` change the brush size. Flatten pulls the
+ground towards the house's level.
+
+Under **House** in the same panel, **Level** moves the whole house up or down
+against the garden, from 3 m dug in to 6 m up. **Sit on the ground** sets it to
+the height of the ground under it. With **Level the ground around the house**
+on, the ground meets the house and slopes back to the garden around it, so a
+dug-in house sits in a hollow and a raised one on a mound. Turn it off to
+leave the ground as it is: the house can then be half buried or float. Trees, hedges, fences, pools, decks and terraces are in
 Furnish → Garden and Pools. In-ground pools cut through the lawn.
 
 ## Light

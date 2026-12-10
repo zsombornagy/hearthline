@@ -79,6 +79,8 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field span { display: flex; justify-content: space-between; color: var(--dim); }
 .field b { color: var(--text); font-weight: 500; }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { accent-color: var(--accent); margin: 0; }
 .row { display: flex; gap: 6px; }
 .row button { flex: 1; }
 

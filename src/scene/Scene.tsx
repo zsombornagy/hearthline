@@ -15,12 +15,18 @@ import { Pacer } from './Pacer';
 function World() {
   const terrain = useStore((s) => s.project.terrain);
   const walls = useStore((s) => s.project.floors[0].walls);
-  const level = useMemo(() => levelledTerrain(terrain, useStore.getState().project.floors[0]), [terrain, walls]);
+  const houseLevel = useStore((s) => s.project.houseLevel);
+  const levelGround = useStore((s) => s.project.levelGround);
+  // Everything in the scene measures heights from the house's ground level.
+  const level = useMemo(
+    () => levelledTerrain(terrain, useStore.getState().project.floors[0], houseLevel, levelGround),
+    [terrain, walls, houseLevel, levelGround],
+  );
   return (
     <>
       <Cameras terrain={level} />
       <Atmosphere />
-      <Ground terrain={level} />
+      <Ground terrain={level} base={-houseLevel} />
       <House terrain={level} />
       <Overlays terrain={level} />
       <Controller />

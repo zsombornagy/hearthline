@@ -2,6 +2,17 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.2
+
+- Set the house's level in Garden → House: dig it into the ground or lift it
+  up to 6 m. "Sit on the ground" puts it at the height of the ground under it.
+- The ground around the house now slopes back to the garden instead of
+  dropping off at a step. Turn off "Level the ground around the house" to
+  leave the ground untouched, so the house can be buried in it or float.
+- Flatten pulls the ground towards the house's level.
+- House format version 2, adding the house level. Older houses open as they
+  were.
+
 ## 0.3.1
 
 - The land beyond the plot carries on from its edge: a hill raised at the

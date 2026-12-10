@@ -53,7 +53,8 @@ function groundMaterial() {
   return m;
 }
 
-export function Ground({ terrain }: { terrain: Terrain }) {
+/** `base` is where the plot's zero height is, seen from the house; see levelledTerrain. */
+export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
   const material = useMemo(groundMaterial, []);
   const items = useStore((s) => s.project.floors[0].items);
   useEffect(() => {
@@ -80,11 +81,11 @@ export function Ground({ terrain }: { terrain: Terrain }) {
       }
     }
     g.setAttribute('weights', new THREE.BufferAttribute(weights, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, pos), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, pos), 3));
     return g;
-  }, [terrain]);
+  }, [terrain, base]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  const surround = useMemo(() => landGeometry(terrain), [terrain]);
+  const surround = useMemo(() => landGeometry(terrain, base), [terrain, base]);
   useEffect(() => () => surround.dispose(), [surround]);
   return (
     <>
@@ -98,7 +99,7 @@ export function Ground({ terrain }: { terrain: Terrain }) {
  * The land around the plot, with a hole where the plot is. Its inner edge
  * shares the plot's vertices and heights, so the two meet without a seam.
  */
-function landGeometry(terrain: Terrain) {
+function landGeometry(terrain: Terrain, base: number) {
   const lines = surroundLines(terrain);
   const n = lines.length;
   const half = terrain.size / 2 + 1e-6;
@@ -106,7 +107,7 @@ function landGeometry(terrain: Terrain) {
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p = { x: lines[i], y: lines[j] };
-      positions.set([p.x, landHeight(terrain, p), p.y], (j * n + i) * 3);
+      positions.set([p.x, landHeight(terrain, p, base), p.y], (j * n + i) * 3);
     }
   }
   const index: number[] = [];
@@ -122,7 +123,7 @@ function landGeometry(terrain: Terrain) {
   const g = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(positions, 3);
   g.setAttribute('position', position);
-  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, position), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, position), 3));
   g.setAttribute('weights', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
   g.setIndex(index);
   return g;
@@ -132,15 +133,15 @@ function landGeometry(terrain: Terrain) {
  * Normals from the height field rather than the triangles, so the plot and
  * the land around it shade alike where they meet.
  */
-function landNormals(terrain: Terrain, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+function landNormals(terrain: Terrain, base: number, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
   const out = new Float32Array(pos.count * 3);
   const e = 0.5;
   const n = new THREE.Vector3();
   for (let k = 0; k < pos.count; k++) {
     const x = pos.getX(k);
     const y = pos.getZ(k);
-    const dx = landHeight(terrain, { x: x + e, y }) - landHeight(terrain, { x: x - e, y });
-    const dy = landHeight(terrain, { x, y: y + e }) - landHeight(terrain, { x, y: y - e });
+    const dx = landHeight(terrain, { x: x + e, y }, base) - landHeight(terrain, { x: x - e, y }, base);
+    const dy = landHeight(terrain, { x, y: y + e }, base) - landHeight(terrain, { x, y: y - e }, base);
     n.set(-dx, 2 * e, -dy).normalize().toArray(out, k * 3);
   }
   return out;

@@ -74,7 +74,7 @@ export function Controller() {
       const at = picker.planPoint();
       if (!at) return;
       const b = st().brush;
-      st().mutate((p) => ({ ...p, terrain: applyBrush(p.terrain, at, b.radius, b.mode, b.strength, b.cover) }));
+      st().mutate((p) => ({ ...p, terrain: applyBrush(p.terrain, at, b.radius, b.mode, b.strength, b.cover, p.houseLevel) }));
     };
 
     const down = (e: PointerEvent) => {

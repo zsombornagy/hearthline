@@ -26,7 +26,8 @@ export function terrainHeight(t: Terrain, p: Vec2) {
 
 export type BrushMode = 'raise' | 'lower' | 'smooth' | 'flatten' | 'paint';
 
-export function applyBrush(t: Terrain, at: Vec2, radius: number, mode: BrushMode, strength: number, cover = 0): Terrain {
+/** Change the terrain around `at`. Flatten pulls the ground towards `level`, normally the house's. */
+export function applyBrush(t: Terrain, at: Vec2, radius: number, mode: BrushMode, strength: number, cover = 0, level = 0): Terrain {
   const heights = t.heights.slice();
   const paint = t.paint.slice();
   const cell = t.size / (t.res - 1);
@@ -43,7 +44,7 @@ export function applyBrush(t: Terrain, at: Vec2, radius: number, mode: BrushMode
       if (mode === 'paint') paint[k] = cover;
       else if (mode === 'raise' || mode === 'lower') {
         heights[k] = clamp(heights[k] + (mode === 'raise' ? 1 : -1) * strength * falloff, -3, 6);
-      } else if (mode === 'flatten') heights[k] *= 1 - falloff * 0.5;
+      } else if (mode === 'flatten') heights[k] = level + (heights[k] - level) * (1 - falloff * 0.5);
       else {
         const n = [k - 1, k + 1, k - t.res, k + t.res].map((q) => t.heights[q] ?? t.heights[k]);
         heights[k] += (n.reduce((s, x) => s + x, 0) / 4 - heights[k]) * falloff;

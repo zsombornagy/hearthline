@@ -3,7 +3,9 @@ import { CATALOG, CATEGORIES } from '../catalog/catalog';
 import { materialsIn, swatch, type MaterialDef } from '../materials/materials';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { roofForFloor } from '../model/roof';
+import { groundLevelUnder } from '../model/ground';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
+import { HOUSE_LEVELS } from '../model/types';
 import { useStore, type Tool } from '../store/store';
 import { Icon } from './icons';
 import { keyFor, useKeymap } from './keymap';
@@ -153,7 +155,34 @@ function Garden() {
       <label className="field">Brush size<input type="range" min={0.5} max={8} step={0.25} value={brush.radius} onChange={(e) => set({ brush: { ...brush, radius: Number(e.target.value) } })} /></label>
       {brush.mode !== 'paint' && <label className="field">Strength<input type="range" min={0.02} max={0.25} step={0.01} value={brush.strength} onChange={(e) => set({ brush: { ...brush, strength: Number(e.target.value) } })} /></label>}
       <button onClick={() => commit((p) => ({ ...p, terrain: createTerrain(p.terrain.size, p.terrain.res) }))}>Reset the garden</button>
+      <HouseLevel />
       <p>Trees, fences and outdoor furniture are in Furnish → Garden.</p>
+    </>
+  );
+}
+
+/** Dig the house into the ground or lift it up. */
+function HouseLevel() {
+  const level = useStore((s) => s.project.houseLevel);
+  const levelGround = useStore((s) => s.project.levelGround);
+  const { checkpoint, mutate, commit } = useStore.getState();
+  return (
+    <>
+      <h3>House</h3>
+      <label className="field">
+        <span>Level<b>{level > 0 ? '+' : ''}{level.toFixed(2)} m</b></span>
+        <input
+          type="range" min={HOUSE_LEVELS.min} max={HOUSE_LEVELS.max} step={0.05} value={level}
+          onPointerDown={checkpoint} onKeyDown={checkpoint}
+          onChange={(e) => mutate((p) => ({ ...p, houseLevel: Number(e.target.value) }))}
+        />
+      </label>
+      <button onClick={() => commit((p) => ({ ...p, houseLevel: groundLevelUnder(p.terrain, p.floors[0]) }))}>Sit on the ground</button>
+      <label className="check">
+        <input type="checkbox" checked={levelGround} onChange={(e) => commit((p) => ({ ...p, levelGround: e.target.checked }))} />
+        Level the ground around the house
+      </label>
+      <p>{levelGround ? 'The ground meets the house and slopes back to the garden.' : 'The ground stays as it is: the house can be buried in it or float above it.'}</p>
     </>
   );
 }
