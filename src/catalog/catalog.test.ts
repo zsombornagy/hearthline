@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { mergeModel } from './merge';
 import { CATALOG } from './catalog';
 import { coreBuilders } from './models/core';
 import { craftBuilders } from './models/crafts';
@@ -30,5 +32,22 @@ describe('catalogue', () => {
     const sets = [coreBuilders, craftBuilders, gamingBuilders, homeBuilders, kidsBuilders, musicBuilders, plantBuilders, poolBuilders, terraceBuilders, utilityBuilders, wallBuilders];
     const ids = sets.flatMap((s) => Object.keys(s));
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+});
+
+describe('merging model parts', () => {
+  it('keeps parts that take shadows differently apart', () => {
+    const root = new THREE.Group();
+    const m = new THREE.MeshStandardMaterial();
+    const part = (receive: boolean) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(), m);
+      mesh.receiveShadow = receive;
+      root.add(mesh);
+    };
+    part(true);
+    part(true);
+    part(false);
+    mergeModel(root);
+    expect(root.children.map((c) => (c as THREE.Mesh).receiveShadow).sort()).toEqual([false, true]);
   });
 });

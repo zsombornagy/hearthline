@@ -34,7 +34,7 @@ export interface Brush {
   cover: number;
 }
 
-interface State {
+export interface State {
   project: Project;
   past: Project[];
   future: Project[];

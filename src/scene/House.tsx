@@ -29,7 +29,7 @@ const STUB = 0.16;
 /** Walls currently shown as stubs, so that things hung on them can hide too. */
 const loweredWalls = new Set<string>();
 
-function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index: number; wall: Wall; rooms: Room[]; display: WallDisplay }) {
+function WallView({ floor, index, wall, rooms, display }: { floor: Floor; index: number; wall: Wall; rooms: readonly Room[]; display: WallDisplay }) {
   const openings = floor.openings.filter((o) => o.wallId === wall.id);
   const signature = JSON.stringify(openings);
   const below = index === 0 ? 0 : SLAB;
@@ -130,7 +130,7 @@ function RoomView({ floor, index, room, holes, ceilingHoles, pools }: { floor: F
   );
 }
 
-function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; index: number; rooms: Room[]; walls: Wall[]; terrain: Terrain; open: boolean }) {
+function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; index: number; rooms: readonly Room[]; walls: Wall[]; terrain: Terrain; open: boolean }) {
   const def = itemDef(item.catalogId);
   const object = useMemo(() => def && instantiate(def, item.variant, item.color), [def, item.variant, item.color]);
   const group = useRef<THREE.Group>(null);

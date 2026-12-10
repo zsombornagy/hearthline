@@ -2,6 +2,19 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.3
+
+- Rooms are worked out once per change of walls and shared, instead of again
+  by every part that needs them, including on every step while walking.
+- Picking under the pointer tests only what is visible, and not the land
+  beyond the plot.
+- Selecting something or changing tool no longer redraws the shadows.
+- Walls work out their corners once rather than once per piece between
+  windows.
+- Furniture parts that take shadows differently are no longer merged into one.
+- House files are checked field by field when opened, so a damaged file is
+  refused with a message saying what is wrong.
+
 ## 0.3.2
 
 - Set the house's level in Garden → House: dig it into the ground or lift it

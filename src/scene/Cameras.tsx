@@ -1,6 +1,6 @@
 import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import * as THREE from 'three';
 import { itemDef } from '../catalog/catalog';
 import { findRooms } from '../model/rooms';
@@ -17,11 +17,9 @@ const orbitEye = new THREE.Vector3(13, 13, 17);
 const forwardInput = () => axisOf('camForward', 'camBack');
 const sideInput = () => axisOf('camRight', 'camLeft');
 const fastInput = () => held.has('ShiftLeft') || held.has('ShiftRight');
-// Waking on any movement key is handled by the shortcut layer's key tracking.
-window.addEventListener('keydown', () => wake());
 
 function BuildCamera({ plan }: { plan: boolean }) {
-  const controls = useRef<any>(null);
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const camera = useThree((s) => s.camera);
   const floor = useStore((s) => s.floorIndex);
 
@@ -91,7 +89,7 @@ function startingPoint(): { walker: Walker; yaw: number } {
   const { project, floorIndex, exterior } = useStore.getState();
   const walls = project.floors[0].walls;
   if (floorIndex > 0 && !exterior) {
-    const room = findRooms(project.floors[floorIndex].walls).sort((a, b) => b.area - a.area)[0];
+    const room = [...findRooms(project.floors[floorIndex].walls)].sort((a, b) => b.area - a.area)[0];
     if (room) return { walker: { ...room.inner, floor: floorIndex }, yaw: 0 };
   }
   if (!walls.length) return { walker: { x: 0, y: 6, floor: 0 }, yaw: 0 };
@@ -164,6 +162,12 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
 
 export function Cameras({ terrain }: { terrain: Terrain }) {
   const view = useStore((s) => s.view);
+  // A frame on any key press, so the cameras' frame loops see movement keys being held.
+  useEffect(() => {
+    const draw = () => wake();
+    window.addEventListener('keydown', draw);
+    return () => window.removeEventListener('keydown', draw);
+  }, []);
   if (view === 'walk') return <WalkCamera terrain={terrain} />;
   return <BuildCamera key={view} plan={view === 'plan'} />;
 }

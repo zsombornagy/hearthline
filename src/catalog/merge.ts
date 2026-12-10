@@ -9,7 +9,8 @@ export function mergeModel<T extends THREE.Object3D>(root: T): T {
   const visit = (o: THREE.Object3D, host: THREE.Object3D) => {
     if (o !== root && o.name) host = o;
     if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && !Array.isArray(o.material) && !o.children.length) {
-      const key = `${host.uuid}:${o.material.uuid}:${o.castShadow}`;
+      // Only meshes that look and behave alike can become one.
+      const key = `${host.uuid}:${o.material.uuid}:${o.castShadow}:${o.receiveShadow}:${o.visible}:${o.renderOrder}`;
       if (!buckets.has(key)) buckets.set(key, { host, meshes: [] });
       buckets.get(key)!.meshes.push(o);
     }
@@ -30,6 +31,8 @@ export function mergeModel<T extends THREE.Object3D>(root: T): T {
     const merged = new THREE.Mesh(geometry, meshes[0].material);
     merged.castShadow = meshes[0].castShadow;
     merged.receiveShadow = meshes[0].receiveShadow;
+    merged.visible = meshes[0].visible;
+    merged.renderOrder = meshes[0].renderOrder;
     for (const m of meshes) {
       m.removeFromParent();
       m.geometry.dispose();

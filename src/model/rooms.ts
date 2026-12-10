@@ -14,8 +14,25 @@ export interface Room {
 
 const key = (p: Vec2) => `${Math.round(p.x * 100)},${Math.round(p.y * 100)}`;
 
+/**
+ * Rooms found so far, by walls array. The project is never changed in place,
+ * so a walls array always has the same rooms, and the cache entry goes when
+ * the array is no longer used. The result is shared: it is frozen, and must
+ * be copied before sorting.
+ */
+const cache = new WeakMap<readonly Wall[], readonly Room[]>();
+
 /** Find the bounded faces of the planar graph formed by the walls. */
-export function findRooms(walls: Wall[]): Room[] {
+export function findRooms(walls: readonly Wall[]): readonly Room[] {
+  let rooms = cache.get(walls);
+  if (!rooms) {
+    rooms = Object.freeze(computeRooms(walls));
+    cache.set(walls, rooms);
+  }
+  return rooms;
+}
+
+function computeRooms(walls: readonly Wall[]): Room[] {
   const points = new Map<string, Vec2>();
   const adj = new Map<string, Set<string>>();
   const link = (p: string, q: string) => {
@@ -100,9 +117,9 @@ function interiorPoint(poly: Vec2[], holes: Vec2[][]): Vec2 {
 
 /** Rooms have no stored id; selections name them by their inner point. */
 export const roomId = (room: Room) => `${room.inner.x},${room.inner.y}`;
-export const roomById = (rooms: Room[], id: string) => rooms.find((r) => roomId(r) === id);
+export const roomById = (rooms: readonly Room[], id: string) => rooms.find((r) => roomId(r) === id);
 
-export const roomAt = (rooms: Room[], p: Vec2) =>
+export const roomAt = (rooms: readonly Room[], p: Vec2) =>
   rooms.filter((r) => pointInPolygon(p, r.polygon)).sort((a, b) => a.area - b.area)[0];
 
 export const DEFAULT_FLOOR = 'oak';
@@ -143,7 +160,7 @@ export function keepFloors(before: Floor, after: Floor): Floor {
 }
 
 /** For each wall side (A, B): is there a room next to it? */
-export function wallRoomSides(wall: Wall, rooms: Room[]): [boolean, boolean] {
+export function wallRoomSides(wall: Wall, rooms: readonly Room[]): [boolean, boolean] {
   const mid = mul(add(wall.a, wall.b), 0.5);
   const n = perp(norm(sub(wall.b, wall.a)));
   const probe = wall.thickness / 2 + 0.05;

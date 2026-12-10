@@ -6,7 +6,7 @@ import { add, cross, dot, lerp2, mul, norm, perp, sub, v } from '../model/geomet
 import { roofShape } from '../model/roof';
 import { SPIRAL_POLE, STAIR_RISE, stairLayout, type RailPoint } from '../model/stairs';
 import { STOREY, WALL_HEIGHT, type GuardStyle, type Opening, type Roof, type Stair, type Vec2, type Wall } from '../model/types';
-import { wallCorners, wallDir, wallLength, wallNormal, wallPieces, type WallPiece } from '../model/walls';
+import { wallCorners, wallDir, wallLength, wallNormal, wallPieces, type WallCorners, type WallPiece } from '../model/walls';
 import { openingStyle, type OpeningStyle } from '../model/openings';
 import { mergeModel } from '../catalog/merge';
 import { GeoBuilder, p3, type P } from './geo';
@@ -21,11 +21,10 @@ function mesh(g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[]) {
 }
 
 /** Add one solid piece of a wall. Groups: 0 side A, 1 side B, 2 caps. */
-function wallPrism(geo: GeoBuilder, walls: Wall[], wall: Wall, piece: WallPiece) {
+function wallPrism(geo: GeoBuilder, wall: Wall, c: WallCorners, piece: WallPiece) {
   const L = wallLength(wall);
   const d = wallDir(wall);
   const n = wallNormal(wall);
-  const c = wallCorners(walls, wall);
   const h = wall.thickness / 2;
   const atStart = piece.from < 1e-4;
   const atEnd = piece.to > L - 1e-4;
@@ -65,8 +64,10 @@ export function buildWall(walls: Wall[], wall: Wall, openings: Opening[], height
   const geo = new GeoBuilder();
   const L = wallLength(wall);
   const own = openings.filter((o) => o.wallId === wall.id);
-  for (const piece of wallPieces(L, own, height)) wallPrism(geo, walls, wall, piece);
-  if (below > 0) wallPrism(geo, walls, wall, { from: 0, to: L, bottom: -below, top: 0 });
+  // The corners depend only on the wall and its neighbours, not on the piece.
+  const corners = wallCorners(walls, wall);
+  for (const piece of wallPieces(L, own, height)) wallPrism(geo, wall, corners, piece);
+  if (below > 0) wallPrism(geo, wall, corners, { from: 0, to: L, bottom: -below, top: 0 });
   return mesh(geo.build(3), [surface(wall.matA, wall.tintA), surface(wall.matB, wall.tintB), height < WALL_HEIGHT ? CUT : CAP]);
 }
 

@@ -1,6 +1,6 @@
 import { uid } from './id';
 import { migrateProject, PROJECT_VERSION } from './migrate';
-import { createTerrain } from './terrain';
+import { createTerrain, GROUND_COVERS } from './terrain';
 import type { Floor, Project } from './types';
 
 export const floorName = (i: number) => (i === 0 ? 'Ground floor' : `Floor ${i}`);
@@ -13,8 +13,40 @@ export function createProject(name = 'My house'): Project {
   return { version: PROJECT_VERSION, name, floors: [createFloor(0)], roofs: [], terrain: createTerrain(), timeOfDay: 14, houseLevel: 0, levelGround: true };
 }
 
+// Checking saved houses. Fields a house has always had are required; a
+// field added later is optional or filled in. Something malformed is refused
+// rather than repaired, so a broken file never replaces a good house.
+type Check = (x: unknown) => boolean;
+type Data = Record<string, unknown>;
 const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
-const isPt = (p: any) => !!p && isNum(p.x) && isNum(p.y);
+const isStr = (s: unknown): s is string => typeof s === 'string';
+const isBool = (b: unknown): b is boolean => typeof b === 'boolean';
+const isObj = (o: unknown): o is Data => !!o && typeof o === 'object' && !Array.isArray(o);
+const isPt = (p: unknown) => isObj(p) && isNum(p.x) && isNum(p.y);
+const oneOf = (...values: unknown[]): Check => (x) => values.includes(x);
+const between = (lo: number, hi: number): Check => (x) => isNum(x) && x > lo && x < hi;
+/** Absent is fine too. */
+const optional = (check: Check): Check => (x) => x === undefined || check(x);
+
+/** Field checks for each kind of record in a house. */
+const SHAPES = {
+  wall: { id: isStr, a: isPt, b: isPt, thickness: between(0, 5), matA: isStr, matB: isStr, tintA: optional(isStr), tintB: optional(isStr) },
+  opening: {
+    id: isStr, wallId: isStr, kind: oneOf('door', 'window'), style: isStr, offset: isNum, width: between(0, 20), height: between(0, 10), sill: isNum,
+    flip: optional(isBool), frameColor: optional(isStr), leafColor: optional(isStr),
+  },
+  item: { id: isStr, catalogId: isStr, x: isNum, y: isNum, rot: isNum, elevation: isNum, variant: isNum, color: optional(isStr) },
+  stair: {
+    id: isStr, x: isNum, y: isNum, rot: isNum, width: between(0, 5), material: isStr, shape: optional(oneOf('straight', 'l', 'u', 'spiral')),
+    mirror: optional(isBool), treads: optional(oneOf('closed', 'open')), guard: optional(oneOf('posts', 'glass', 'solid', 'spindles', 'cable')),
+    rails: optional(isObj), railColor: optional(isStr),
+  },
+  roomStyle: { at: isPt, floor: isStr, tint: optional(isStr) },
+  roof: {
+    id: isStr, floorIndex: (x: unknown) => Number.isInteger(x), x: isNum, y: isNum, width: between(0, 200), depth: between(0, 200), rot: isNum,
+    type: oneOf('gable', 'hip', 'flat', 'shed'), pitch: isNum, overhang: isNum, material: isStr, gableMaterial: isStr,
+  },
+} satisfies Record<string, Record<string, Check>>;
 
 /** Parse, upgrade and validate a saved project. Throws with a readable message. */
 export function parseProject(json: string): Project {
@@ -28,28 +60,44 @@ export function parseProject(json: string): Project {
 }
 
 /** Upgrade and validate already parsed project data. Throws with a readable message. */
-export function checkProject(data: any): Project {
+export function checkProject(raw: unknown): Project {
   const fail = (what: string): never => {
     throw new Error(`Not a valid house file: ${what}.`);
   };
-  if (!data || typeof data !== 'object') fail('not a house');
-  data = migrateProject(data);
+  /** Every entry of `list` is a record of this shape. */
+  const records = (list: unknown, shape: keyof typeof SHAPES, where = 'floor'): void => {
+    if (!Array.isArray(list)) fail(`${where} is missing ${shape}s`);
+    const fields = Object.entries(SHAPES[shape]) as [string, Check][];
+    for (const r of list as unknown[]) {
+      if (!isObj(r)) fail(`broken ${shape}`);
+      for (const [key, ok] of fields) if (!ok((r as Data)[key])) fail(`broken ${shape} (${key})`);
+    }
+  };
+
+  if (!isObj(raw)) fail('not a house');
+  const data = migrateProject(raw as Data);
   if (!Array.isArray(data.floors) || !data.floors.length) fail('no floors');
-  for (const f of data.floors) {
-    for (const k of ['walls', 'openings', 'items', 'stairs', 'roomStyles']) if (!Array.isArray(f?.[k])) fail(`floor is missing ${k}`);
-    if (!f.walls.every((w: any) => isPt(w.a) && isPt(w.b) && isNum(w.thickness) && w.thickness > 0)) fail('broken wall');
-    if (!f.openings.every((o: any) => isNum(o.offset) && isNum(o.width) && isNum(o.height) && isNum(o.sill))) fail('broken opening');
-    if (!f.items.every((i: any) => isPt(i) && isNum(i.rot) && typeof i.catalogId === 'string')) fail('broken item');
-    if (!f.stairs.every((s: any) => isPt(s) && isNum(s.rot) && isNum(s.width) && s.width > 0 && s.width < 5 && [undefined, 'straight', 'l', 'u', 'spiral'].includes(s.shape))) fail('broken stair');
-    if (!f.roomStyles.every((s: any) => isPt(s.at) && typeof s.floor === 'string')) fail('broken room style');
+  for (const f of data.floors as unknown[]) {
+    if (!isObj(f)) fail('broken floor');
+    const floor = f as Data;
+    records(floor.walls, 'wall');
+    records(floor.openings, 'opening');
+    records(floor.items, 'item');
+    records(floor.stairs, 'stair');
+    records(floor.roomStyles, 'roomStyle');
+    if (!isStr(floor.id)) fail('broken floor (id)');
+    if (!isStr(floor.name)) floor.name = floorName((data.floors as unknown[]).indexOf(f));
   }
-  if (!Array.isArray(data.roofs) || !data.roofs.every((r: any) => isPt(r) && isNum(r.width) && isNum(r.depth) && isNum(r.pitch))) fail('broken roof');
+  records(data.roofs, 'roof', 'house');
   const t = data.terrain;
-  if (!t || !isNum(t.size) || !Number.isInteger(t.res) || t.res < 2 || t.res > 513) fail('broken terrain');
-  if (t.heights?.length !== t.res * t.res || t.paint?.length !== t.res * t.res || !t.heights.every(isNum)) fail('broken terrain data');
+  if (!isObj(t) || !isNum(t.size) || t.size <= 0 || !Number.isInteger(t.res) || (t.res as number) < 2 || (t.res as number) > 513) fail('broken terrain');
+  const terrain = t as Data & { res: number };
+  const cells = terrain.res * terrain.res;
+  if (!Array.isArray(terrain.heights) || terrain.heights.length !== cells || !terrain.heights.every(isNum)) fail('broken terrain heights');
+  if (!Array.isArray(terrain.paint) || terrain.paint.length !== cells || !terrain.paint.every((c) => Number.isInteger(c) && c >= 0 && c < GROUND_COVERS.length)) fail('broken terrain surface');
   if (!isNum(data.timeOfDay)) data.timeOfDay = 14;
   if (!isNum(data.houseLevel)) fail('broken house level');
-  if (typeof data.levelGround !== 'boolean') fail('broken ground levelling');
-  if (typeof data.name !== 'string') data.name = 'My house';
-  return data as Project;
+  if (!isBool(data.levelGround)) fail('broken ground levelling');
+  if (!isStr(data.name)) data.name = 'My house';
+  return data as unknown as Project;
 }

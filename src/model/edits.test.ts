@@ -11,6 +11,7 @@ import { applyBrush, createTerrain } from './terrain';
 import { BASE, floorElevation, MAX_FLOORS, type Floor, type Project } from './types';
 import { hostWall, wallSideAt } from './walls';
 import { makeRoof } from './roof';
+import { sampleProject } from './sample';
 
 const box = (w = 4, d = 3) => addRectangleRoom(createFloor(0), v(0, 0), v(w, d));
 
@@ -241,6 +242,11 @@ describe('house files', () => {
     expect(parseProject(JSON.stringify(p))).toEqual(p);
   });
 
+  it('reads the sample house and every catalogue piece in it', () => {
+    const saved = JSON.stringify(sampleProject());
+    expect(JSON.stringify(parseProject(saved))).toBe(saved);
+  });
+
   it('fills in a missing name and time of day', () => {
     const p = parseProject(json((p) => {
       delete p.name;
@@ -256,7 +262,12 @@ describe('house files', () => {
     ['a broken wall', () => json((p) => (p.floors[0].walls[0].thickness = 0)), /broken wall/],
     ['a floor without items', () => json((p) => delete p.floors[0].items), /missing items/],
     ['a broken roof', () => json((p) => (p.roofs = [{ x: 0 }])), /broken roof/],
-    ['short terrain data', () => json((p) => p.terrain.heights.pop()), /broken terrain data/],
+    ['short terrain data', () => json((p) => p.terrain.heights.pop()), /broken terrain heights/],
+    ['an unknown ground surface', () => json((p) => (p.terrain.paint[0] = 9)), /broken terrain surface/],
+    ['a door of an unknown kind', () => json((p) => (p.floors[0].openings = [{ id: 'o', wallId: 'w', kind: 'hatch', style: 'interior', offset: 1, width: 1, height: 2, sill: 0 }])), /broken opening \(kind\)/],
+    ['furniture without an id', () => json((p) => (p.floors[0].items = [{ catalogId: 'sofa', x: 0, y: 0, rot: 0, elevation: 0, variant: 0 }])), /broken item \(id\)/],
+    ['a roof of an unknown type', () => json((p) => (p.roofs = [{ ...makeRoof(0, { x: 0, y: 0 }, 4, 4), id: 'r', type: 'dome' }])), /broken roof \(type\)/],
+    ['a wall as a list', () => json((p) => (p.floors[0].walls = [[]])), /broken wall/],
     ['a newer version', () => json((p) => (p.version = 99)), /newer version/],
     ['an unknown stair shape', () => json((p) => (p.floors[0].stairs = [{ x: 0, y: 0, rot: 0, width: 1, shape: 'zigzag' }])), /broken stair/],
   ])('refuses %s', (_, make, message) => {

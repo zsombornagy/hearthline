@@ -81,7 +81,24 @@ setting and rebound keys, are kept in localStorage, not in the project.
 `Canvas` runs with `frameloop="demand"`: nothing is drawn while nothing changes,
 so an idle tab uses no power. Anything that changes the picture calls
 `wake(ms, shadows)`; `Pacer.tsx` keeps drawing until that time has passed, and
-only refreshes the shadow maps when something that casts shadows moved.
+only refreshes the shadow maps when something that casts shadows moved. A
+store change counts as moving shadows only when it touches the house, the
+floor shown, the view, the wall display or the quality; selecting something
+or changing tool just redraws.
+
+Why a short stretch of frames rather than exactly one frame per change: some
+results arrive a little later with no event to wait for (a texture decoding,
+a mesh mounted after the commit, the shadow pass catching up). Things that
+animate, such as camera moves and walls lowering in cutaway, call `wake` every
+frame while they move, so they draw for as long as they last and then stop.
+
+Rooms are worked out from the walls (`findRooms`) and kept per walls array
+in a `WeakMap`, so the house, the overlays, picking and walking share one
+result and nothing is stored in the project. The project is never changed in
+place, which is what makes the cache safe; the shared result is frozen.
+
+Picking tests only visible objects and skips anything tagged
+`userData.noPick`, such as the land beyond the plot.
 Furniture models merge their meshes by material (`catalog/merge.ts`), so a
 chair is a few draw calls rather than dozens.
 

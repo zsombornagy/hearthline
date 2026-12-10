@@ -47,7 +47,7 @@ export function groundLevelUnder(terrain: Terrain, ground: Floor): number {
 }
 
 /** World height that something standing at p on a floor rests on. */
-export function supportHeight(project: Project, floorIndex: number, p: Vec2, rooms: Room[], terrain: Terrain) {
+export function supportHeight(project: Project, floorIndex: number, p: Vec2, rooms: readonly Room[], terrain: Terrain) {
   if (floorIndex === 0 && !roomAt(rooms, p)) return terrainHeight(terrain, p);
   return project.floors[floorIndex] ? floorElevation(floorIndex) : BASE;
 }

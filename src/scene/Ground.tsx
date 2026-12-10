@@ -90,7 +90,7 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
   return (
     <>
       <mesh name="terrain" geometry={geometry} material={material} receiveShadow />
-      <mesh geometry={surround} material={material} receiveShadow />
+      <mesh geometry={surround} material={material} receiveShadow userData={{ noPick: true }} />
     </>
   );
 }

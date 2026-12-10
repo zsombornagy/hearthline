@@ -18,6 +18,18 @@ export const activeFloor = (): Floor => {
 
 export type Picker = ReturnType<typeof createPicker>;
 
+/**
+ * Hits on visible objects, nearest first. Hidden subtrees (other floors,
+ * cut-away walls) and anything tagged `noPick`, such as the land beyond the
+ * plot, are not tested at all.
+ */
+function intersectVisible(ray: THREE.Raycaster, root: THREE.Object3D, out: THREE.Intersection[] = []) {
+  if (!root.visible || root.userData.noPick) return out;
+  if (root.layers.test(ray.layers)) root.raycast(ray, out);
+  for (const child of root.children) intersectVisible(ray, child, out);
+  return out;
+}
+
 export function createPicker(el: HTMLElement, camera: THREE.Camera, scene: THREE.Scene) {
   const ray = new THREE.Raycaster();
   const up = new THREE.Vector3(0, 1, 0);
@@ -47,15 +59,11 @@ export function createPicker(el: HTMLElement, camera: THREE.Camera, scene: THREE
 
     /** The nearest visible tagged object; the innermost tag wins, so a door is picked before its wall. */
     pick(skipRoofs = false): Pick | null {
-      for (const hit of ray.intersectObjects(scene.children, true)) {
+      for (const hit of intersectVisible(ray, scene).sort((a, b) => a.distance - b.distance)) {
         let found: Omit<Pick, 'point'> | undefined;
-        let visible = true;
-        for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
-          visible &&= o.visible;
-          found ??= o.userData.pick;
-        }
-        if (visible && found && !(skipRoofs && found.kind === 'roof')) return { ...found, point: hit.point };
-        if (visible && hit.object.name === 'terrain') return null;
+        for (let o: THREE.Object3D | null = hit.object; o && !found; o = o.parent) found = o.userData.pick;
+        if (found && !(skipRoofs && found.kind === 'roof')) return { ...found, point: hit.point };
+        if (hit.object.name === 'terrain') return null;
       }
       return null;
     },

@@ -97,9 +97,13 @@ would be read wrongly:
    new one, and sets `version`.
 3. Add a test that an old house still opens.
 
-Every house passes through `migrateProject` when it is opened from the
-library, a file, a backup or a version, so old houses are upgraded as they are
-read and saved back in the new format. A house with a higher `version` than
+Every house passes through `checkProject` (`src/model/project.ts`) when it
+is opened from the library, a file, a backup or a version. It first upgrades
+it with `migrateProject`, so old houses are upgraded as they are read and
+saved back in the new format, then checks every record (walls, openings,
+furniture, stairs, room finishes, roofs, terrain) field by field against the
+shapes in `SHAPES`. A malformed house is refused with a message naming what is
+wrong, never repaired into something else. A house with a higher `version` than
 the code knows is refused with a request to reload, and is never overwritten.
 
 Optional fields that default sensibly when missing (as `Stair.shape` does)
