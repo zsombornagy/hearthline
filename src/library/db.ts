@@ -28,7 +28,7 @@ export interface HouseData {
   json: string;
 }
 
-export type VersionReason = 'auto' | 'opened' | 'before-restore' | 'imported';
+export type VersionReason = 'auto' | 'opened' | 'before-restore';
 
 /** One row of `versions`: an earlier state of a house, without the house itself. */
 export interface VersionMeta {

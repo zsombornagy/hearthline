@@ -49,7 +49,6 @@ const REASONS: Record<VersionReason, string> = {
   auto: '',
   opened: 'when opened',
   'before-restore': 'before going back',
-  imported: 'imported',
 };
 
 function Thumb({ src, name }: { src?: string; name: string }) {
