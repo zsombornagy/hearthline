@@ -1,7 +1,7 @@
 /** Balconies, decks, terraces and things to put on them. */
 import * as THREE from 'three';
 import { SLAB } from '../../model/types';
-import { fabric, glow, Kit, matte, metal, wood } from '../kit';
+import { fabric, glow, Kit, matte, metal, painted, wood } from '../kit';
 import type { Builder } from '../kit';
 
 type Rail = 'glass' | 'bars' | 'timber';
@@ -179,7 +179,7 @@ const bistroSet: Builder = (color) => {
 
 const railPlanter: Builder = (color) => {
   const k = new Kit();
-  k.box([0.8, 0.18, 0.22], [0, 0, 0], matte(color, 0.6), 0.02);
+  k.box([0.8, 0.18, 0.22], [0, 0, 0], painted(color, 0.6), 0.02);
   for (let i = 0; i < 7; i++) k.ball(0.07 + (i % 3) * 0.015, [-0.33 + i * 0.11, 0.2, (i % 2) * 0.05 - 0.02], matte(['#d9566b', '#e8c04a', '#f4f1ea', '#8f6fc2'][i % 4], 0.8));
   for (let i = 0; i < 9; i++) k.ball(0.06, [-0.36 + i * 0.09, 0.17, -0.05 + (i % 3) * 0.05], matte('#4f7a32', 0.85));
   return k.group;

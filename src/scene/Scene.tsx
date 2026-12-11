@@ -11,6 +11,7 @@ import { Ground } from './Ground';
 import { House } from './House';
 import { Overlays } from './Overlays';
 import { Pacer } from './Pacer';
+import { ScreenShow } from './ScreenShow';
 import { Stats } from './Stats';
 
 function World() {
@@ -33,6 +34,7 @@ function World() {
       <Overlays terrain={level} />
       <Controller />
       <Effects />
+      <ScreenShow />
       {stats && <Stats />}
       {import.meta.env.DEV && <DevHandle />}
     </>

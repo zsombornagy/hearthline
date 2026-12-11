@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { mergeModel } from './merge';
+import { SCREEN_ITEMS } from './screens';
 import { CATALOG } from './catalog';
 import { coreBuilders } from './models/core';
 import { craftBuilders } from './models/crafts';
@@ -49,5 +50,11 @@ describe('merging model parts', () => {
     part(false);
     mergeModel(root);
     expect(root.children.map((c) => (c as THREE.Mesh).receiveShadow).sort()).toEqual([false, true]);
+  });
+});
+
+describe('screens', () => {
+  it('names only real catalogue pieces as having screens', () => {
+    for (const id of SCREEN_ITEMS) expect(CATALOG.some((d) => d.id === id), id).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 /** Furniture and toys for children's rooms, from babies to teenagers, and play equipment outside. */
 import * as THREE from 'three';
-import { fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
+import { fabric, glow, Kit, matte, metal, painted, type V3, wood } from '../kit';
 import type { Builder } from '../kit';
 
 const WHITE = '#f4f3ef';
@@ -68,7 +68,7 @@ const rockingChair: Builder = (color) => {
 
 const toddlerBed: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.5);
+  const m = painted(color, 0.5);
   k.box([0.8, 0.2, 1.5], [0, 0.06, 0], m, 0.02);
   k.box([0.84, 0.55, 0.06], [0, 0.06, -0.75], m, 0.03).box([0.84, 0.4, 0.06], [0, 0.06, 0.75], m, 0.03);
   k.box([0.05, 0.18, 0.7], [0.4, 0.26, -0.3], m, 0.02);
@@ -136,7 +136,7 @@ const kidsTable: Builder = (color) => {
 
 const toyBox: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.5);
+  const m = painted(color, 0.5);
   k.box([0.8, 0.42, 0.45], [0, 0, 0.025], m, 0.02);
   // The lid stands open, just past upright, on a hinge along the back top edge.
   const lid = new Kit();
@@ -164,7 +164,7 @@ const toyShelf: Builder = (color) => {
 
 const playKitchen: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.45);
+  const m = painted(color, 0.45);
   k.box([0.8, 0.5, 0.35], [0, 0, 0], m, 0.015);
   k.box([0.8, 0.45, 0.06], [0, 0.5, -0.145], m, 0.015);
   k.box([0.82, 0.03, 0.37], [0, 0.5, 0], matte(WHITE, 0.3), 0.006);
@@ -178,7 +178,7 @@ const playKitchen: Builder = (color) => {
 
 const dollhouse: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.6);
+  const m = painted(color, 0.6);
   k.box([0.7, 0.02, 0.35], [0, 0, 0], wood('#d4bd98'), 0.004);
   k.box([0.7, 0.5, 0.02], [0, 0, -0.165], m, 0.004);
   for (const x of [-0.34, 0, 0.34]) k.box([0.02, 0.5, 0.35], [x, 0, 0], m, 0.004);

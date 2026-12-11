@@ -1,5 +1,6 @@
 /** Things that hang on a wall. The back faces -z; the origin is the bottom centre. */
-import { ceramic, fabric, glow, Kit, matte, metal, mirrorGlass, wood } from '../kit';
+import { ceramic, fabric, glow, Kit, matte, metal, mirrorGlass, painted, wood } from '../kit';
+import { addScreen, screenMaterial } from '../screens';
 import type { Builder } from '../kit';
 
 const BLACK = '#202225';
@@ -10,7 +11,7 @@ const tv = (w: number, h: number): Builder => () => {
   const k = new Kit();
   k.box([w * 0.3, h * 0.3, 0.02], [0, h * 0.35, -0.02], metal(BLACK, 0.4));
   k.box([w, h, 0.035], [0, 0, 0.005], matte('#111214', 0.35), 0.006);
-  k.box([w - 0.02, h - 0.02, 0.002], [0, 0.01, 0.023], matte('#0a0d12', 0.08, 0.6), 0);
+  addScreen(k, w - 0.02, h - 0.02, [0, 0.01, 0.024], screenMaterial('tv'));
   // A soundbar hangs under the screen.
   k.box([w * 0.6, 0.07, 0.08], [0, -0.16, 0], matte('#1b1c1f', 0.7), 0.02);
   return k.group;
@@ -142,7 +143,7 @@ const towelRail: Builder = (color) => {
 
 const mirrorCabinet: Builder = (color) => {
   const k = new Kit();
-  k.box([0.6, 0.7, 0.13], [0, 0, -0.01], matte(color, 0.4), 0.006);
+  k.box([0.6, 0.7, 0.13], [0, 0, -0.01], painted(color, 0.4), 0.006);
   for (const x of [-0.149, 0.149]) k.box([0.296, 0.68, 0.006], [x, 0.01, 0.058], mirrorGlass(), 0);
   k.box([0.5, 0.03, 0.02], [0, -0.035, 0.05], glow('#fff4e0', 1.2), 0.004);
   return k.group;

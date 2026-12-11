@@ -33,6 +33,11 @@ Walk mode starts outside the main entrance, facing it, and the next time
 carries on from wherever you left off in that house. In walk mode the mouse
 only looks around: clicks never take you out of it, only `Esc` does.
 
+Walk up to a TV, monitor, laptop, retro computer, arcade machine or racing
+seat and its screen comes on with a little show: a cartoon or a bouncing logo
+on TVs, code typing itself on monitors, pong on the retro computers, space
+invaders in the arcade, and a road rushing past on the racing seat.
+
 `T` switches between plan and 3D. In 3D, the walls can be **up**, **cut away**
 (the walls between you and the room drop to stubs), **down**, or you can see the
 **whole house** with its roof; `Home` and `End` step through these.

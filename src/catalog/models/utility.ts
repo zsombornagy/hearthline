@@ -1,6 +1,7 @@
 /** More kitchen, bathroom, laundry, office and lighting pieces. */
 import * as THREE from 'three';
-import { ceramic, fabric, glass, glow, Kit, matte, metal, wood } from '../kit';
+import { ceramic, fabric, glass, glow, Kit, matte, metal, painted, wood } from '../kit';
+import { addScreen, screenMaterial } from '../screens';
 import type { Builder } from '../kit';
 
 const STEEL = () => metal('#c8cbce', 0.25);
@@ -15,7 +16,7 @@ const front = (k: Kit, w: number, h: number, x: number, y: number, z: number, m:
 
 const dishwasher: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.5);
+  const m = painted(color, 0.5);
   k.box([0.6, 0.1, 0.56], [0, 0, -0.02], matte('#2a2b2e', 0.8), 0).box([0.6, 0.76, 0.58], [0, 0.1, -0.02], m, 0.004);
   front(k, 0.6, 0.76, 0, 0.1, 0.28, m);
   k.box([0.62, 0.04, 0.64], [0, 0.86, 0], matte('#d9d4c8', 0.3), 0.004);
@@ -52,7 +53,7 @@ const hood: Builder = (color) => {
 
 const pantry: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.5);
+  const m = painted(color, 0.5);
   k.box([0.6, 2.2, 0.6], [0, 0, 0], m, 0.006);
   front(k, 0.6, 1.4, 0, 0.1, 0.3, m, false);
   front(k, 0.6, 0.68, 0, 1.51, 0.3, m, false);
@@ -200,7 +201,7 @@ const tumbleDryer: Builder = (color) => {
 
 const radiator: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.35);
+  const m = painted(color, 0.35);
   const n = 14;
   for (let i = 0; i < n; i++) k.box([0.045, 0.6, 0.08], [-0.33 + i * 0.05, 0, 0], m, 0.015);
   for (const y of [0.05, 0.55]) k.cyl(0.015, 0.015, 0.7, [-0.35, y, 0], m, 12, [0, 0, -Math.PI / 2]);
@@ -241,13 +242,14 @@ const monitor: Builder = (color) => {
   const k = new Kit();
   const m = matte(color, 0.4);
   k.box([0.22, 0.015, 0.18], [0, 0, 0], m, 0.006).box([0.04, 0.26, 0.03], [0, 0.015, -0.04], m, 0.006);
-  k.box([0.62, 0.37, 0.03], [0, 0.17, -0.01], m, 0.008).box([0.6, 0.34, 0.002], [0, 0.185, 0.006], glow('#4f6f9a', 0.5), 0);
+  k.box([0.62, 0.37, 0.03], [0, 0.17, -0.01], m, 0.008);
+  addScreen(k, 0.6, 0.34, [0, 0.185, 0.006], screenMaterial('desktop', '#4f6f9a', 0.5));
   return k.group;
 };
 
 const filingCabinet: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.4, 0.3);
+  const m = painted(color, 0.4, 0.3);
   k.box([0.45, 1.0, 0.6], [0, 0, 0], m, 0.008);
   for (let i = 0; i < 3; i++) {
     k.box([0.42, 0.31, 0.015], [0, 0.02 + i * 0.325, 0.3], m, 0.004);

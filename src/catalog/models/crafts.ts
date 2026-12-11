@@ -1,5 +1,5 @@
 /** Workshops and studios: pottery, woodwork, sewing, painting and making. */
-import { ceramic, fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
+import { ceramic, fabric, glow, Kit, matte, metal, painted, type V3, wood } from '../kit';
 import type { Builder } from '../kit';
 
 const BLACK = '#202225';
@@ -89,7 +89,7 @@ const workbench: Builder = (color) => {
 
 const pegboard: Builder = (color) => {
   const k = new Kit();
-  k.box([1.2, 0.8, 0.02], [0, 0, -0.04], matte(color, 0.85), 0.004);
+  k.box([1.2, 0.8, 0.02], [0, 0, -0.04], painted(color, 0.85), 0.004);
   for (let x = 0; x < 20; x++) for (let y = 0; y < 13; y++) if ((x + y) % 2 === 0) k.cyl(0.004, 0.004, 0.002, [-0.57 + x * 0.06, 0.04 + y * 0.06, -0.029], matte('#2a2520', 1), 6, ROT_X);
   const hang = (x: number, y: number, len: number, head: [number, number, number], c: string, m = matte(BLACK, 0.5)) => {
     k.rod([x, y, -0.03], [x, y, 0.0], 0.004, STEEL());
@@ -171,7 +171,7 @@ const loom: Builder = (color) => {
 
 const toolChest: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.35, 0.3);
+  const m = painted(color, 0.35, 0.3);
   k.box([0.7, 1.0, 0.46], [0, 0.08, 0], m, 0.01);
   for (const x of [-0.3, 0.3]) for (const z of [-0.18, 0.18]) k.cyl(0.04, 0.04, 0.03, [x, 0.04, z], matte(BLACK, 0.6), 16, [0, 0, Math.PI / 2]);
   for (let i = 0; i < 7; i++) {

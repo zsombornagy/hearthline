@@ -1,7 +1,7 @@
 /** Small building blocks for furniture models. All sizes in metres. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { materialDef, textureSet } from '../materials/materials';
+import { textureSet } from '../materials/materials';
 
 const cache = new Map<string, THREE.Material>();
 function cached<T extends THREE.Material>(key: string, make: () => T): T {
@@ -10,9 +10,30 @@ function cached<T extends THREE.Material>(key: string, make: () => T): T {
   return m;
 }
 
+/** Plain, untextured colour: plastic, enamel, ceramic glaze, printed pictures. */
 export const matte = (color: string, roughness = 0.75, metalness = 0) =>
   cached(`m${color}${roughness}${metalness}`, () => new THREE.MeshStandardMaterial({ color, roughness, metalness }));
-export const metal = (color = '#b8bcc0', roughness = 0.28) => matte(color, roughness, 1);
+
+/** Metal with a fine brushed grain, which shows in its highlights. */
+export const metal = (color = '#b8bcc0', roughness = 0.28) =>
+  cached(`b${color}${roughness}`, () => {
+    const t = textureSet('brushed');
+    return new THREE.MeshStandardMaterial({ color, roughness: Math.min(1, roughness * 1.2), metalness: 1, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.12, 0.12) });
+  });
+
+/** Painted wood or metal: the colour with a faint orange peel and uneven sheen. */
+export const painted = (color: string, roughness = 0.5, metalness = 0) =>
+  cached(`p${color}${roughness}${metalness}`, () => {
+    const t = textureSet('paintFinish');
+    return new THREE.MeshStandardMaterial({ color, map: t.map, roughness, metalness, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.25, 0.25) });
+  });
+
+/** A rug's pile: deeper and softer than upholstery. */
+export const pile = (color: string) =>
+  cached(`r${color}`, () => {
+    const t = textureSet('pile');
+    return new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(1.12), map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1 });
+  });
 export const ceramic = (color = '#f4f3ef') =>
   cached(`c${color}`, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }));
 export const glass = () =>
@@ -35,15 +56,15 @@ export const wood = (color: string, roughness = 0.55) =>
   cached(`w${color}${roughness}`, () => {
     // The grain texture is a pale neutral that the colour tints.
     const t = textureSet('grain');
-    return new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(1.35), map: t.map, roughness });
+    // The grain's faint relief catches the light like open pores.
+    return new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(1.35), map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.35, 0.35), roughness });
   });
 
-export const stoneTop = (id = 'marble') =>
+/** A polished stone worktop, marble by default. */
+export const stoneTop = (id = 'marbleSlab') =>
   cached(`s${id}`, () => {
     const t = textureSet(id);
-    const map = t.map.clone();
-    map.repeat.setScalar(1 / materialDef(id).scale);
-    return new THREE.MeshStandardMaterial({ map, roughness: 0.2 });
+    return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.18 });
   });
 
 export type V3 = [number, number, number];

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { type Builder, ceramic, fabric, glass, glow, Kit, matte, metal, mirrorGlass, stoneTop, wood } from '../kit';
+import { ceramic, fabric, glass, glow, Kit, matte, metal, mirrorGlass, painted, pile, stoneTop, type Builder, wood } from '../kit';
+import { addScreen, screenMaterial } from '../screens';
 
 const OAK = '#a87f55';
 const DARK = '#4a3526';
@@ -80,7 +81,7 @@ const storage = (w: number, h: number, d: number, cols: number, rows: number, le
 
 const counter = (w: number, extra?: 'sink' | 'hob'): Builder => (color) => {
   const k = new Kit();
-  const m = matte(color, 0.45);
+  const m = painted(color, 0.45);
   k.box([w, 0.1, 0.52], [0, 0, -0.03], matte(BLACK, 0.8));
   if (extra === 'hob') {
     k.box([w, 0.76, 0.58], [0, 0.1, -0.01], metal('#aeb2b6', 0.35));
@@ -106,14 +107,14 @@ const counter = (w: number, extra?: 'sink' | 'hob'): Builder => (color) => {
 const island: Builder = (color) => {
   const k = new Kit();
   k.box([1.65, 0.1, 0.66], [0, 0, 0], matte(BLACK));
-  cabinet(k, 1.7, 0.76, 0.72, 0.1, 3, 2, matte(color, 0.45));
+  cabinet(k, 1.7, 0.76, 0.72, 0.1, 3, 2, painted(color, 0.45));
   k.box([1.84, 0.05, 0.94], [0, 0.86, -0.06], stoneTop(), 0.008);
   return k.group;
 };
 
 const wallCabinet: Builder = (color) => {
   const k = new Kit();
-  cabinet(k, 0.9, 0.7, 0.35, 0, 2, 1, matte(color, 0.45));
+  cabinet(k, 0.9, 0.7, 0.35, 0, 2, 1, painted(color, 0.45));
   return k.group;
 };
 
@@ -187,15 +188,15 @@ const tvUnit: Builder = (color) => {
   k.box([0.34, 0.012, 0.2], [0, 0.5, -0.05], metal(BLACK, 0.35));
   k.box([0.06, 0.14, 0.025], [0, 0.51, -0.1], metal(BLACK, 0.35));
   k.box([1.35, 0.78, 0.035], [0, 0.6, -0.08], matte('#111214', 0.35), 0.008);
-  k.box([1.32, 0.75, 0.004], [0, 0.615, -0.061], matte('#0a0d12', 0.08, 0.6), 0);
+  addScreen(k, 1.32, 0.75, [0, 0.615, -0.0605], screenMaterial('tv'));
   return k.group;
 };
 
 const rug = (w: number, d: number): Builder => (color) => {
   const k = new Kit();
-  k.box([w, 0.012, d], [0, 0, 0], fabric(color), 0.005);
-  k.box([w - 0.24, 0.002, d - 0.24], [0, 0.012, 0], fabric('#e4ddcf'), 0);
-  k.box([w - 0.32, 0.002, d - 0.32], [0, 0.0135, 0], fabric(color), 0);
+  k.box([w, 0.012, d], [0, 0, 0], pile(color), 0.005);
+  k.box([w - 0.24, 0.002, d - 0.24], [0, 0.012, 0], pile('#e4ddcf'), 0);
+  k.box([w - 0.32, 0.002, d - 0.32], [0, 0.0135, 0], pile(color), 0);
   return k.group;
 };
 
@@ -266,7 +267,7 @@ const laptop: Builder = (color) => {
   const m = metal(color, 0.35);
   k.box([0.34, 0.016, 0.24], [0, 0, 0.02], m, 0.005).box([0.3, 0.002, 0.12], [0, 0.016, 0], matte(BLACK), 0);
   k.box([0.34, 0.23, 0.008], [0, 0.012, -0.125], m, 0.003, [-0.2, 0, 0]);
-  k.box([0.32, 0.205, 0.002], [0, 0.026, -0.119], glow('#5c86b8', 0.5), 0, [-0.2, 0, 0]);
+  addScreen(k, 0.32, 0.205, [0, 0.026, -0.119], screenMaterial('desktop', '#5c86b8', 0.5), [-0.2, 0, 0]);
   return k.group;
 };
 

@@ -80,6 +80,10 @@ export const MATERIALS: MaterialDef[] = [
   def('paving', 'Paving', ['ground', 'floor'], 2, 0.9, '#a7a49d', () => T.tiles('#aaa7a0', '#6f6c66', 4, 4, 0.16, 0.02)),
   def('grain', 'Wood grain', [], 1.2, 0.6, '#cdbfa8', () => T.grain()),
   def('fabric', 'Fabric', [], 0.35, 1, '#cccccc', () => T.weave()),
+  def('marbleSlab', 'Marble worktop', [], 1.2, 0.2, '#ebe8e2', () => T.marbleSlab('#eeebe5', '#7f7e82')),
+  def('paintFinish', 'Paint', [], 0.6, 0.5, '#f4f4f4', () => T.paintFinish()),
+  def('brushed', 'Brushed metal', [], 0.35, 0.3, '#eeeeee', () => T.brushed()),
+  def('pile', 'Rug pile', [], 0.3, 1, '#dddddd', () => T.pile()),
 ];
 
 const byId = new Map(MATERIALS.map((m) => [m.id, m]));
@@ -118,6 +122,9 @@ function configure(t: THREE.Texture, scale: number, srgb: boolean) {
   return t;
 }
 
+/** Furniture surfaces whose detail is too fine for the small texture. */
+const FINE = new Set(['marbleSlab', 'brushed']);
+
 export function textureSet(id: string): TextureSet {
   let set = textureCache.get(id);
   if (set) return set;
@@ -128,7 +135,8 @@ export function textureSet(id: string): TextureSet {
     const load = (url: string | undefined, srgb: boolean) => (url ? configure(loader.load(`assets/${url}`), file.scale ?? d.scale, srgb) : null);
     set = { map: load(file.color, true)!, normalMap: load(file.normal, false), roughnessMap: load(file.rough, false) };
   } else {
-    const maps = T.renderMaps(d.pattern(), d.categories.length ? 512 : 256);
+    // Room finishes and the finest furniture surfaces get the larger texture.
+    const maps = T.renderMaps(d.pattern(), d.categories.length || FINE.has(d.id) ? 512 : 256);
     const tex = (c: HTMLCanvasElement, srgb: boolean) => configure(new THREE.CanvasTexture(c), d.scale, srgb);
     set = { map: tex(maps.color, true), normalMap: tex(maps.normal, false), roughnessMap: tex(maps.rough, false) };
   }

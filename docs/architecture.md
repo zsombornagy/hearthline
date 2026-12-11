@@ -230,6 +230,33 @@ in `catalog/catalog.ts` with its name, category, size in metres
 `[width, height, depth]`, colours and how it mounts (floor, wall, ceiling, on a
 surface, or rug).
 
+Build it from the material helpers in `catalog/kit.ts`, chosen by what the
+part is made of; each is tinted by the colour passed in, so the colour options
+work the same with any of them:
+
+| Helper | For | Surface |
+| --- | --- | --- |
+| `wood` | Solid or veneered wood | Grain, with faint pores in the relief |
+| `fabric` | Upholstery, cushions, curtains | A fine weave |
+| `pile` | Rugs and carpets | Dense, deep tufts |
+| `painted` | Painted cabinets, kids' furniture, painted metal | A faint orange peel and uneven sheen |
+| `metal` | Steel, brass, chrome | Fine brushed scratches in the highlights |
+| `stoneTop` | Worktops | A seamless marble slab, or another finish by id |
+| `matte` | Plastic, enamel, glaze, printed pictures | None: plain colour |
+| `ceramic`, `glass`, `glow` | Sanitaryware, glazing, lamps | Glossy, clear, lit |
+
+The surfaces are patterns drawn in code (`materials/textures.ts`), so they
+add no downloads.
+
+A screen goes on with `addScreen(kit, w, h, at, screenMaterial(channel, idle))`
+from `catalog/screens.ts`, and the piece's id goes in `SCREEN_ITEMS`. Away
+from walk mode a screen shows its idle glow (or dark glass); walking within
+10 m of it plays its channel: `tv`, `desktop`, `retro`, `arcade` or `racing`.
+Each channel is one small canvas drawn about twelve times a second by
+`scene/ScreenShow.tsx` and shared by every screen showing it, and only a frame
+per picture is drawn, so a TV playing does not keep the scene drawing flat
+out.
+
 **A finish.** Add it to `MATERIALS` in `materials/materials.ts` with a pattern
 from `textures.ts`. For a photographed texture, add the Poly Haven asset to
 `scripts/fetch-assets.mjs` and run `npm run assets`.

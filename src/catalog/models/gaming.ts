@@ -1,13 +1,14 @@
 /** Gaming setups, retro computers and games-room tables. */
 import * as THREE from 'three';
 import { fabric, glow, Kit, matte, metal, wood, type V3 } from '../kit';
+import { addScreen, screenMaterial, type Channel } from '../screens';
 import type { Builder } from '../kit';
 
 const BLACK = '#18191c';
 const ROT_X: V3 = [Math.PI / 2, 0, 0];
-const screen = (k: Kit, w: number, h: number, at: V3, tone = '#3d6fb8', tilt = 0) => {
-  k.box([w, h, 0.03], at, matte(BLACK, 0.3), 0.006, [tilt, 0, 0]);
-  k.box([w - 0.02, h - 0.02, 0.002], [at[0], at[1] + 0.01, at[2] + 0.016], glow(tone, 0.7), 0, [tilt, 0, 0]);
+const screen = (k: Kit, w: number, h: number, at: V3, tone = '#3d6fb8', channel: Channel = 'desktop') => {
+  k.box([w, h, 0.03], at, matte(BLACK, 0.3), 0.006);
+  addScreen(k, w - 0.02, h - 0.02, [at[0], at[1] + 0.01, at[2] + 0.016], screenMaterial(channel, tone, 0.7));
 };
 
 const gamingDesk: Builder = (color) => {
@@ -65,7 +66,7 @@ const racingSim: Builder = (color) => {
   k.add(wheel);
   k.box([0.25, 0.08, 0.18], [0, 0.06, -0.55], matte(BLACK, 0.4), 0.01, [0.3, 0, 0]);
   k.box([0.06, 0.9, 0.06], [0, 0.06, -0.68], matte(BLACK, 0.4));
-  screen(k, 1.0, 0.58, [0, 0.95, -0.66], '#d97a3a');
+  screen(k, 1.0, 0.58, [0, 0.95, -0.66], '#d97a3a', 'racing');
   return k.group;
 };
 
@@ -84,7 +85,7 @@ const arcade: Builder = (color) => {
   k.cyl(0.012, 0.012, 0.07, [-0.12, 1.0, 0.2], metal('#c8cbce', 0.3), 10).ball(0.025, [-0.12, 1.08, 0.2], matte('#e85a4f', 0.3));
   for (let i = 0; i < 4; i++) k.cyl(0.02, 0.02, 0.015, [0.02 + (i % 2) * 0.07, 1.0, 0.15 + Math.floor(i / 2) * 0.07], matte(['#4fa3d9', '#f2b134', '#5bb86a', '#e85a4f'][i], 0.3), 16);
   k.box([0.58, 0.5, 0.03], [0, 1.05, -0.04], matte(BLACK, 0.3), 0.004, [-0.2, 0, 0]);
-  k.box([0.5, 0.42, 0.002], [0, 1.09, -0.02], glow('#5a3ab8', 0.9), 0, [-0.2, 0, 0]);
+  addScreen(k, 0.5, 0.42, [0, 1.09, -0.02], screenMaterial('arcade', '#5a3ab8', 0.9), [-0.2, 0, 0]);
   k.box([0.6, 0.22, 0.04], [0, 1.62, 0.08], glow('#f2b134', 1.2), 0.004);
   k.box([0.62, 0.04, 0.7], [0, 1.85, -0.0], m, 0.004);
   return k.group;
@@ -110,7 +111,7 @@ const retroPC: Builder = (color) => {
   // A CRT monitor on top.
   k.box([0.38, 0.32, 0.34], [0, 0.14, -0.02], b, 0.02);
   k.box([0.3, 0.25, 0.2], [0, 0.18, -0.25], b, 0.04);
-  k.box([0.3, 0.23, 0.01], [0, 0.18, 0.15], glow('#3ab86a', 0.5), 0.02);
+  addScreen(k, 0.3, 0.23, [0, 0.18, 0.155], screenMaterial('retro', '#3ab86a', 0.5));
   // Keyboard in front.
   k.box([0.45, 0.03, 0.17], [0, 0, 0.32], b, 0.006);
   for (let r = 0; r < 4; r++) k.box([0.4, 0.012, 0.025], [0, 0.03, 0.26 + r * 0.032], matte('#bfb6a0', 0.6), 0.002);
@@ -139,7 +140,7 @@ const crtSetup: Builder = (color) => {
   k.box([0.28, 0.07, 0.2], [-0.2, 0.08, 0.05], matte('#4a4a52', 0.5), 0.01);
   k.box([0.62, 0.5, 0.45], [0, 0.45, -0.02], matte('#2a2b2e', 0.5), 0.03);
   k.box([0.46, 0.4, 0.3], [0, 0.5, -0.28], matte('#2a2b2e', 0.5), 0.06);
-  k.box([0.5, 0.38, 0.01], [0, 0.5, 0.205], glow('#b8603a', 0.55), 0.03);
+  addScreen(k, 0.5, 0.38, [0, 0.5, 0.21], screenMaterial('retro', '#b8603a', 0.55));
   for (const x of [-0.06, 0.06]) k.box([0.06, 0.015, 0.1], [0.3 + x * 1.5, 0.45, 0.12], matte('#8d9296', 0.5), 0.008);
   return k.group;
 };

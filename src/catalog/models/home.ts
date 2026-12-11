@@ -1,6 +1,6 @@
 /** More living, dining and bedroom furniture. */
 import * as THREE from 'three';
-import { fabric, glass, Kit, matte, metal, wood } from '../kit';
+import { fabric, glass, Kit, matte, metal, painted, wood } from '../kit';
 import type { Builder } from '../kit';
 
 const OAK = '#a87f55';
@@ -142,7 +142,7 @@ const bench: Builder = (color) => {
 
 const hutch: Builder = (color) => {
   const k = new Kit();
-  const m = matte(color, 0.55);
+  const m = painted(color, 0.55);
   // A kitchen dresser: cupboards below, open plate rack above.
   k.box([1.4, 0.88, 0.5], [0, 0.02, 0], m, 0.01).box([1.46, 0.04, 0.54], [0, 0.9, 0.0], wood(OAK), 0.008);
   for (const x of [-0.35, 0.35]) k.box([0.66, 0.5, 0.02], [x, 0.08, 0.25], m, 0.006).cyl(0.016, 0.016, 0.03, [x + (x < 0 ? 0.28 : -0.28), 0.4, 0.27], BRASS(), 10, [Math.PI / 2, 0, 0]);

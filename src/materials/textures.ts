@@ -105,6 +105,28 @@ export const marble = (color: string, vein: string): Pattern => {
   };
 };
 
+/**
+ * A marble slab for worktops: no tile joints, soft grey clouds along a main
+ * drift of veins, and finer threads crossing it.
+ */
+export const marbleSlab = (color: string, vein: string): Pattern => {
+  const base = hex(color);
+  const dark = hex(vein);
+  // Veins are bands of a sine running across the slab, pushed about by smooth
+  // noise, so they wander without folding back into loops. Whole numbers of
+  // waves along each axis keep the slab seamless.
+  const band = (u: number, v: number, a: number, b: number, warp: number, seed: number, sharp: number) =>
+    Math.pow(1 - Math.abs(Math.sin(Math.PI * (u * a + v * b + fbm(u, v, 2, seed) * warp))), sharp);
+  return (u, v) => {
+    const cloud = band(u, v, 1, 2, 0.7, 111, 5) * (0.4 + fbm(u, v, 4, 141) * 0.6);
+    const vein = band(u, v, 1, 2, 0.7, 111, 70) * (0.3 + fbm(u, v, 2, 151) * 0.7);
+    const thread = band(u, v, 3, -1, 0.5, 121, 160) * fbm(u, v, 3, 161);
+    const mist = fbm(u, v, 6, 131);
+    const c = mix(shade(base, 0.95 + mist * 0.06), dark, Math.min(1, cloud * 0.22 + vein * 0.75 + thread * 0.5));
+    return { c, h: 0.5 - vein * 0.04, r: 0.2 + vein * 0.1 };
+  };
+};
+
 export const speckle = (color: string, amount: number, freq: number, bump = 0.4, rough = 0.95): Pattern => {
   const base = hex(color);
   return (u, v) => {
@@ -225,6 +247,33 @@ export const weave = (): Pattern => (u, v) => {
   const n = noise(u, v, 128, 128, 71);
   const k = 225 + t * 14 + n * 22;
   return { c: [k, k, k], h: 0.5 + t * 0.4 + n * 0.1, r: 0.95 };
+};
+
+/**
+ * Painted wood or metal: an almost white base for the colour to tint, a faint
+ * orange-peel bump and slightly uneven sheen, so a painted cabinet reads as
+ * painted rather than as flat colour.
+ */
+export const paintFinish = (): Pattern => (u, v) => {
+  const peel = noise(u, v, 96, 96, 81);
+  const patch = fbm(u, v, 6, 83);
+  const k = 244 + patch * 11;
+  return { c: [k, k, k], h: 0.5 + peel * 0.12, r: 0.86 + patch * 0.14 };
+};
+
+/** Brushed metal: fine scratches running one way, in the bump and the sheen. */
+export const brushed = (): Pattern => (u, v) => {
+  const lines = noise(u, v, 2, 220, 91) * 0.6 + noise(u, v, 4, 560, 93) * 0.4;
+  const k = 236 + lines * 19;
+  return { c: [k, k, k], h: 0.5 + lines * 0.15, r: 0.72 + lines * 0.28 };
+};
+
+/** Rug pile: dense tufts, deeper and softer than upholstery weave. */
+export const pile = (): Pattern => (u, v) => {
+  const tufts = noise(u, v, 160, 160, 101);
+  const clumps = fbm(u, v, 24, 103);
+  const k = 214 + tufts * 26 + clumps * 15;
+  return { c: [k, k, k], h: tufts * 0.7 + clumps * 0.3, r: 1 };
 };
 
 export interface Maps {

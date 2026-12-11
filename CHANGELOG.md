@@ -2,6 +2,18 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.6
+
+- Furniture surfaces look like what they are made of: painted cabinets and
+  kids' furniture have a faint painted finish, metal is brushed, rugs have a
+  deep pile and wood shows its pores. Every colour option is unchanged.
+- Kitchen worktops are seamless marble slabs with wandering veins, instead of
+  marble floor tiles with grout lines.
+- Screens come alive in walk mode: TVs play a cartoon or a bouncing logo,
+  monitors and laptops type code, retro computers play pong, the arcade
+  machine runs space invaders and the racing seat shows a road. Elsewhere
+  they look as before.
+
 ## 0.3.5
 
 - Plan view shows each door's swing; doors to the outside are orange and the
