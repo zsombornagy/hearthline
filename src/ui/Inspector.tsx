@@ -5,6 +5,7 @@ import { updateById as patch } from '../model/lists';
 import { findRooms, paintRoom, roomById, roomFloorMaterial, roomFloorTint } from '../model/rooms';
 import type { Floor, Item, Opening, Project, Roof, RoofType, Stair, Wall } from '../model/types';
 import { fitOpening, wallLength } from '../model/walls';
+import { sizeOf } from '../model/placement';
 import { stairRails } from '../model/stairs';
 import { changeStair, duplicateSelection, remove, rotateSelection } from '../store/actions';
 import { useStore } from '../store/store';
@@ -31,14 +32,25 @@ function ItemPanel({ item }: { item: Item }) {
   const { commitFloor, mutateFloor } = useStore.getState();
   const def = itemDef(item.catalogId);
   if (!def) return null;
+  const size = sizeOf(item, def);
+  // Resizable pieces go from 40% to 250% of their catalogue size, in 5 cm steps.
+  const resize = (axis: 0 | 1) => (n: number) =>
+    mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { size: axis === 0 ? [n, size[2]] : [size[0], n] }) }));
+  const span = (n: number) => ({ min: Math.round(n * 8) / 20, max: Math.round(n * 50) / 20 });
   return (
     <>
       <h2>{def.name}</h2>
-      <p>{def.size[0].toFixed(2)} × {def.size[2].toFixed(2)} × {def.size[1].toFixed(2)} m</p>
+      <p>{size[0].toFixed(2)} × {size[2].toFixed(2)} × {size[1].toFixed(2)} m</p>
       <div className="variants">
         {def.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={item.variant === i && !item.color ? 'on' : ''} onClick={() => commitFloor((f) => ({ ...f, items: patch(f.items, item.id, { variant: i, color: undefined }) }))} />)}
       </div>
       <ColorField label="Custom colour" value={item.color} onChange={(color, live) => (live ? mutateFloor : commitFloor)((f) => ({ ...f, items: patch(f.items, item.id, { color }) }))} />
+      {def.resizable && (
+        <>
+          <Range label="Width" value={size[0]} {...span(def.size[0])} step={0.05} unit=" m" onChange={resize(0)} />
+          <Range label="Depth" value={size[2]} {...span(def.size[2])} step={0.05} unit=" m" onChange={resize(1)} />
+        </>
+      )}
       <Range label={lowestElevation(def) < 0 ? 'Height (below the ground when negative)' : 'Height above floor'} value={item.elevation} min={lowestElevation(def)} max={2.7} step={0.01} unit=" m" onChange={(elevation) => mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { elevation }) }))} />
       <div className="row">
         <button onClick={() => rotateSelection(Math.PI / 4)}>Rotate 45°</button>

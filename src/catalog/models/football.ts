@@ -212,5 +212,5 @@ export const footballBuilders = {
   pitch,
   pitchRug,
   cornerFlag,
-  tableFootball,
+  foosball: tableFootball,
 };

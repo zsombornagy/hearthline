@@ -25,6 +25,7 @@ const isObj = (o: unknown): o is Data => !!o && typeof o === 'object' && !Array.
 const isPt = (p: unknown) => isObj(p) && isNum(p.x) && isNum(p.y);
 const oneOf = (...values: unknown[]): Check => (x) => values.includes(x);
 const between = (lo: number, hi: number): Check => (x) => isNum(x) && x > lo && x < hi;
+const isSize = (x: unknown) => Array.isArray(x) && x.length === 2 && x.every((n) => isNum(n) && n > 0 && n < 200);
 /** Absent is fine too. */
 const optional = (check: Check): Check => (x) => x === undefined || check(x);
 
@@ -35,7 +36,7 @@ const SHAPES = {
     id: isStr, wallId: isStr, kind: oneOf('door', 'window'), style: isStr, offset: isNum, width: between(0, 20), height: between(0, 10), sill: isNum,
     flip: optional(isBool), frameColor: optional(isStr), leafColor: optional(isStr),
   },
-  item: { id: isStr, catalogId: isStr, x: isNum, y: isNum, rot: isNum, elevation: isNum, variant: isNum, color: optional(isStr) },
+  item: { id: isStr, catalogId: isStr, x: isNum, y: isNum, rot: isNum, elevation: isNum, variant: isNum, color: optional(isStr), size: optional(isSize) },
   stair: {
     id: isStr, x: isNum, y: isNum, rot: isNum, width: between(0, 5), material: isStr, shape: optional(oneOf('straight', 'l', 'u', 'spiral')),
     mirror: optional(isBool), treads: optional(oneOf('closed', 'open')), guard: optional(oneOf('posts', 'glass', 'solid', 'spindles', 'cable')),

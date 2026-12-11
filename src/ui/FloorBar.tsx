@@ -1,5 +1,6 @@
 import { MAX_FLOORS } from '../model/types';
 import { useStore, type Tool } from '../store/store';
+import { useWalkHint } from '../scene/walkControls';
 import { keyFor, useKeymap } from './keymap';
 
 /** What to do with each tool, naming the keys as they are currently bound. */
@@ -25,6 +26,7 @@ export function FloorBar() {
   const floors = useStore((s) => s.project.floors);
   const index = useStore((s) => s.floorIndex);
   const view = useStore((s) => s.view);
+  const walkHint = useWalkHint((s) => s.hint);
   const tool = useStore((s) => s.tool.type);
   const message = useStore((s) => s.message);
   useKeymap((s) => s.overrides);
@@ -38,7 +40,7 @@ export function FloorBar() {
           <button onClick={() => window.confirm('Remove the top floor and everything on it?') && removeTopFloor()} disabled={floors.length < 2} title="Remove the top floor">−</button>
         </div>
       )}
-      <div className="hint">{view === 'walk' ? 'Click to look around · WASD to walk · Shift to run · Esc releases the mouse, Esc again to leave' : hint(tool)}</div>
+      <div className="hint">{view === 'walk' ? (walkHint ? `${walkHint} · ` : '') + 'Click to look around · WASD to walk · Shift to run · Esc releases the mouse, Esc again to leave' : hint(tool)}</div>
       {message && (
         <div className="toast" role="alert">
           {message}

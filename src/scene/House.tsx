@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { instantiate, itemDef } from '../catalog/catalog';
 import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
+import { PITCH_FLOOR, pitchFloor } from '../materials/pitch';
 import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
 import { findRooms, roomFloorMaterial, roomFloorTint, roomId, wallRoomSides, type Room } from '../model/rooms';
@@ -124,7 +125,7 @@ function RoomView({ floor, index, room, holes, ceilingHoles, pools }: { floor: F
   );
   return (
     <>
-      <mesh geometry={ground} material={surface(material, roomFloorTint(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: roomId(room), floor: index } }} />
+      <mesh geometry={ground} material={material === PITCH_FLOOR ? pitchFloor(room.polygon) : surface(material, roomFloorTint(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: roomId(room), floor: index } }} />
       <mesh geometry={ceiling} material={matte('#f2efe8', 0.95)} castShadow raycast={() => null} />
     </>
   );
@@ -150,7 +151,7 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
   const ground = outside ? terrainHeight(terrain, item) - floorElevation(0) : 0;
   return (
     <group ref={group} position={[item.x, ground + item.elevation + (def!.mount === 'rug' ? 0.004 : 0), item.y]} rotation={[0, -item.rot, 0]} userData={{ pick: { kind: 'item', id: item.id, floor: index } }}>
-      <primitive object={object} />
+      <primitive object={object} scale={item.size ? [item.size[0] / def!.size[0], 1, item.size[1] / def!.size[2]] : [1, 1, 1]} />
     </group>
   );
 }

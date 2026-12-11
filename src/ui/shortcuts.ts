@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { openingStyle } from '../model/openings';
 import { useGhost } from '../scene/ghost';
 import { changeStair, copySelection, cycleVariant, duplicateSelection, nudgeElevation, pasteClipboard, remove, resize, turn } from '../store/actions';
+import { walkControls } from '../scene/walkControls';
 import { useStore, type Tool, type WallMode } from '../store/store';
 import { closeHouses } from '../library/commands';
 import { useLibrary } from '../library/session';
@@ -41,6 +42,7 @@ const HANDLERS: Record<string, () => void> = {
   viewPlan: () => st().setView('plan'),
   viewOrbit: () => st().setView('orbit'),
   viewWalk: () => st().setView('walk'),
+  sit: () => st().view === 'walk' && walkControls.toggleSeat(),
   viewToggle: () => st().setView(st().view === 'plan' ? 'orbit' : 'plan'),
   floorUp: () => st().setFloor(st().floorIndex + 1),
   floorDown: () => st().setFloor(st().floorIndex - 1),

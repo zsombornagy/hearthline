@@ -8,7 +8,7 @@
  */
 import { create } from 'zustand';
 
-export type Group = 'Camera' | 'Tools' | 'View' | 'Editing' | 'Placing';
+export type Group = 'Camera' | 'Walk' | 'Tools' | 'View' | 'Editing' | 'Placing';
 
 export interface Action {
   id: string;
@@ -32,6 +32,8 @@ export const ACTIONS: Action[] = [
   a('camRight', 'Move right', 'Camera', ['KeyD', 'ArrowRight'], { hold: true }),
   a('camDown', 'Lower the camera', 'Camera', ['KeyQ'], { hold: true }),
   a('camUp', 'Raise the camera', 'Camera', ['KeyE'], { hold: true }),
+
+  a('sit', 'Sit or lie down on what is in front of you, or get up', 'Walk', ['Space'], { walk: true }),
 
   a('toolSelect', 'Select and move', 'Tools', ['KeyV']),
   a('toolRoom', 'Rectangular room', 'Tools', ['KeyR']),

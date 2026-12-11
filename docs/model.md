@@ -162,6 +162,10 @@ the pointer position into a placement:
 | ceiling | Hanging from the ceiling |
 | rug | Flat on the floor, under everything else |
 
+Pieces marked `resizable` (rugs, the play mat, the football pitches) can carry
+their own `size: [width, depth]`; `sizeOf(item, def)` in `placement.ts` gives
+the size to use everywhere, and the scene stretches the model to it.
+
 Pools are furniture too; `pools.ts` turns them into rectangles that cut the
 lawn and the ground-floor slab.
 
@@ -240,3 +244,28 @@ than letting it pass through and pushing it back:
   the floor below.
 - **Outdoors**, the walker follows the terrain, and steps up onto decks,
   terraces and balconies up to 55 cm above it, walking on their tops.
+
+### Sitting, lying and swinging
+
+Catalogue entries can have a `seat` (`seats.ts`): the seat or mattress height,
+the places across the piece (a three-seat sofa has three), how far forward of
+the middle, and whether you lie down or swing. `seatInFront` takes the pieces
+whose edge is within 90 cm of the walker and picks the place that is nearest,
+favouring the one you are looking at. Sitting puts the eyes 72 cm above the
+seat, a little back from its middle, facing the way the piece faces; lying puts
+them 14 cm above the mattress at the pillow end, looking up. On a swing the
+eyes ride the rope, swinging further over the first few seconds. The walker
+itself stays where it stood, so getting up puts you back there.
+
+### Footballs
+
+`ball.ts` rolls a ball: rolling resistance and drag slow it to a stop, it
+bounces off walls (passing through doors, as the walker does), off solid
+furniture by its footprint, and off the edge of the plot outdoors. Walking into
+a ball kicks it the way you are going, harder when running. A ball that enters
+a goal (`footballGoal`, `miniGoal`) through its mouth scores, and the net
+holds it; from the side or behind, the net turns it back.
+
+`scene/ballPlay.ts` runs this each walk-mode frame in small steps, moves and
+spins the ball's mesh directly, and when it stops writes its new place into the
+house with `mutate`, so it stays there without an undo step of its own.

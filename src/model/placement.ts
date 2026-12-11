@@ -61,7 +61,7 @@ export function placeItem(
     for (const item of floor.items) {
       if (item.id === options.ignoreId) continue;
       const other = lookup(item.catalogId);
-      if (other?.surface && pointInRect(p, item, other.size[0], other.size[2], item.rot)) {
+      if (other?.surface && pointInRect(p, item, sizeOf(item, other)[0], sizeOf(item, other)[2], item.rot)) {
         elevation = Math.max(elevation, item.elevation + other.surface);
       }
     }
@@ -69,4 +69,11 @@ export function placeItem(
   return { x: p.x, y: p.y, rot, elevation };
 }
 
-export const itemCorners = (item: Item, def: Footprint) => rectCorners(item, def.size[0], def.size[2], item.rot);
+/** An item's width, height and depth: the catalogue's, or its own for resized pieces. */
+export const sizeOf = (item: { size?: [number, number] }, def: Footprint): [number, number, number] =>
+  item.size ? [item.size[0], def.size[1], item.size[1]] : def.size;
+
+export const itemCorners = (item: Item, def: Footprint) => {
+  const [w, , d] = sizeOf(item, def);
+  return rectCorners(item, w, d, item.rot);
+};

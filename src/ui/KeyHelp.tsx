@@ -1,7 +1,7 @@
 import { useStore } from '../store/store';
 import { ACTIONS, bindingsOf, labelOf, useKeymap, type Group } from './keymap';
 
-const GROUPS: Group[] = ['Camera', 'Tools', 'View', 'Placing', 'Editing'];
+const GROUPS: Group[] = ['Camera', 'Walk', 'Tools', 'View', 'Placing', 'Editing'];
 const FIXED: [string, string][] = [
   ['Right-drag · middle-drag · scroll', 'Orbit · pan · zoom'],
   ['Shift while moving', 'Faster camera'],

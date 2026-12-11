@@ -2,6 +2,22 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.4.0
+
+- Sit down in walk mode: press Space by a chair, sofa, stool, bench or
+  beanbag to sit on it, or by a bed, daybed or sun lounger to lie down and
+  look at the ceiling. Space again, or a step, gets you up.
+- Swing on the swing set: Space sits you on a swing and you swing back and
+  forth.
+- Kick footballs in walk mode by walking into them; running kicks harder.
+  They roll, bounce off walls and furniture, go through doorways, and a ball
+  in a goal's mouth scores: GOAL!
+- Rugs, the play mat and the football pitches can be resized with Width and
+  Depth sliders.
+- New Football pitch floor finish: one pitch drawn to fit the room.
+- There was a second Table football under Games; there is now one, the new
+  detailed one, in Football. Houses using either keep it.
+
 ## 0.3.9
 
 - New Football category: a garden goal with a real net, a mini goal for

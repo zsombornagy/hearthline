@@ -209,25 +209,6 @@ const poolTable: Builder = (color) => {
   return k.group;
 };
 
-const foosball: Builder = (color) => {
-  const k = new Kit();
-  const m = wood(color, 0.5);
-  k.legs(1.3, 0.7, 0.62, 0.04, m, 0.06);
-  k.box([1.4, 0.25, 0.75], [0, 0.62, 0], m, 0.01);
-  k.box([1.3, 0.01, 0.65], [0, 0.7, 0], fabric('#2a8a4a'), 0);
-  for (let i = 0; i < 8; i++) {
-    const x = -0.56 + i * 0.16;
-    k.rod([x, 0.82, -0.55], [x, 0.82, 0.55], 0.008, metal('#c8cbce', 0.3));
-    const n = [1, 2, 5, 3][i < 4 ? i : 7 - i];
-    for (let j = 0; j < n; j++) {
-      const z = (j - (n - 1) / 2) * (0.5 / Math.max(n, 2));
-      k.box([0.03, 0.1, 0.04], [x, 0.74, z], matte(i % 2 ? '#c0492f' : '#1b5fb8', 0.4), 0.008);
-    }
-    k.cyl(0.02, 0.02, 0.08, [x, 0.82 - 0.04, i % 2 ? 0.6 : -0.6], matte(BLACK), 12, ROT_X);
-  }
-  return k.group;
-};
-
 const tableTennis: Builder = (color) => {
   const k = new Kit();
   k.legs(2.4, 1.3, 0.73, 0.03, metal('#26272a', 0.4), 0.2);
@@ -257,5 +238,5 @@ const dartboard: Builder = (color) => {
 };
 
 export const gamingBuilders = {
-  gamingDesk, gamingChair, gamingPC, racingSim, arcade, pinball, retroPC, homeComputer, crtSetup, gameConsole: console, neonSign, gameShelf, poolTable, foosball, tableTennis, dartboard,
+  gamingDesk, gamingChair, gamingPC, racingSim, arcade, pinball, retroPC, homeComputer, crtSetup, gameConsole: console, neonSign, gameShelf, poolTable, tableTennis, dartboard,
 };

@@ -38,6 +38,18 @@ seat and its screen comes on with a little show: a cartoon or a bouncing logo
 on TVs, code typing itself on monitors, pong on the retro computers, space
 invaders in the arcade, and a road rushing past on the racing seat.
 
+In walk mode you can also sit down. Walk up to a chair, sofa, stool, bench,
+beanbag or even the toilet and press `Space` to sit on it, facing the way it
+faces; on a bed, daybed or sun lounger, `Space` lies you down looking up at
+the ceiling. On a swing set, `Space` sits you on a swing and you swing back
+and forth, higher and higher. The line at the bottom says what `Space` will
+do. `Space` again, or a step, gets you up.
+
+Walk into a football to kick it; running (`Shift`) kicks harder. It rolls,
+slows down, bounces off walls and furniture and goes through open doorways.
+Kick it into a goal's mouth and the net catches it: **GOAL!** The ball stays
+where it stopped.
+
 `T` switches between plan and 3D. In 3D, the walls can be **up**, **cut away**
 (the walls between you and the room drop to stubs), **down**, or you can see the
 **whole house** with its roof; `Home` and `End` step through these.
@@ -82,17 +94,23 @@ two faces and each is painted separately; Shift-click paints every wall of the
 room. Drag across rooms to floor several at once. Any wall face, floor, piece
 of furniture, door or railing can also be given a tint from its panel.
 
+The **Football pitch** floor finish draws one pitch filling the room, its
+long side along the room's longer side, with stripes and full markings.
+
 **Eyedropper** (`I`): click a floor, wall or piece of furniture to pick up its
 finish or the piece itself.
 
 ## Furnishing
 
-**Furnish** (`M`): 251 pieces in 19 categories, with a search box. Click
+**Furnish** (`M`): 250 pieces in 19 categories, with a search box. Click
 to place. Large pieces back onto the nearest wall, wall pieces such as
 paintings and TVs hang on the wall you point at (the wall TVs are in Living,
 beside the TV unit), and small things such as
 lamps and vases stand on tables. `Z` and `C` turn the piece, `=` and `-` cycle
 its colours, and `9` and `0` raise or lower it.
+
+Rugs, play mats and the football pitches can be resized: select one and drag
+its **Width** and **Depth** sliders, from 40% to 250% of the usual size.
 
 `Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste furniture; `Ctrl+D`
 duplicates it.
@@ -121,7 +139,8 @@ ground flat grass again; it can be undone.
 
 Furnish → Football has a full-size garden goal with a net, a mini goal that
 also suits a bedroom, balls, corner flags, a 14 × 9 m pitch with mown stripes
-and markings, a pitch rug for indoors and a table football.
+and markings (resizable), a pitch rug for indoors (resizable too) and a table
+football. In walk mode the balls can be kicked into the goals.
 
 Beyond the plot, the countryside carries on from the plot's edge: a hill you
 raise at the edge continues outside and settles into gentle rolling hills.

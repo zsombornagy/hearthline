@@ -52,6 +52,8 @@ export const MATERIALS: MaterialDef[] = [
   def('concreteDark', 'Polished dark concrete', ['floor', 'wall'], 2.5, 0.45, '#6c6b68', () => T.speckle('#6e6d6a', 0.14, 24, 0.1, 0.5)),
   def('carpetBlue', 'Blue carpet', ['floor'], 0.8, 1, '#4d5f78', () => T.speckle('#4f617a', 0.28, 128, 1)),
   def('carpetGrey', 'Grey carpet', ['floor'], 0.8, 1, '#7c7c7a', () => T.speckle('#7e7e7c', 0.28, 128, 1)),
+  // Drawn as one pitch per room by materials/pitch.ts; this pattern is its swatch.
+  def('pitchPaint', 'Football pitch', ['floor'], 2.8, 0.75, '#45924c', () => T.stripes('#3f8a46', '#4a9a52', 2, 0.5)),
   def('sisal', 'Sisal', ['floor'], 0.5, 1, '#c8b48e', () => T.pebbles('#b39d74', '#d8c6a0', 96)),
   paint('plasterOlive', 'Olive', '#8a8a5a'),
   paint('plasterBlush', 'Blush', '#e3c2b8'),

@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { Footprint, Mount } from '../model/placement';
+import type { SeatSpec } from '../model/seats';
 import { mergeModel } from './merge';
 import { builders } from './builders';
 
@@ -16,11 +17,18 @@ export interface ItemDef extends Footprint {
   pool?: number;
   /** Can be walked on: the height of its top above where it stands. */
   walkable?: number;
+  /** Can be sat or lain on in walk mode. */
+  seat?: Seat;
+  /** Width and depth can be changed, as for rugs. */
+  resizable?: boolean;
   build: (color: string) => THREE.Group;
 }
 
 /** How far a piece may be sunk below where it stands: decks can go into the ground until their top is just above it. */
 export const lowestElevation = (def: ItemDef) => (def.mount === 'floor' && def.walkable ? -Math.max(0, def.walkable - 0.03) : 0);
+
+/** Where you sit or lie in walk mode; see model/seats.ts. */
+export type Seat = SeatSpec;
 
 const WOODS = ['#a87f55', '#4a3526', '#d4bd98', '#26262a'];
 const FABRICS = ['#8d9aa0', '#b98d6a', '#5f6e58', '#3d4b63', '#d8d0c2', '#8c4a3c'];
@@ -30,7 +38,7 @@ const CERAMICS = ['#e9e4da', '#b86a4c', '#3f5a66', '#2c2d30'];
 const WHITES = ['#f4f3ef', '#d9d4c8', '#4a4d52'];
 const GREENS = ['#46702c', '#6b8a35', '#8a5a2a'];
 
-type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid' | 'pool' | 'walkable'>>;
+type Extra = Partial<Pick<ItemDef, 'mount' | 'height' | 'surface' | 'light' | 'solid' | 'pool' | 'walkable' | 'seat' | 'resizable'>>;
 const item = (id: keyof typeof builders, name: string, category: string, size: [number, number, number], variants: string[], extra: Extra = {}): ItemDef => {
   const mount: Mount = extra.mount ?? 'floor';
   return { id, name, category, size, variants, mount, solid: mount === 'floor', build: builders[id], ...extra };
@@ -38,9 +46,9 @@ const item = (id: keyof typeof builders, name: string, category: string, size: [
 const lamp = (y: number, intensity: number, distance = 7) => ({ y, color: '#ffd7a3', intensity, distance });
 
 export const CATALOG: ItemDef[] = [
-  item('sofa', 'Three-seat sofa', 'Living', [2.3, 0.86, 0.92], FABRICS),
-  item('loveseat', 'Two-seat sofa', 'Living', [1.7, 0.86, 0.92], FABRICS),
-  item('armchair', 'Armchair', 'Living', [0.98, 0.86, 0.92], FABRICS),
+  item('sofa', 'Three-seat sofa', 'Living', [2.3, 0.86, 0.92], FABRICS, { seat: { y: 0.45, spots: [-0.68, 0, 0.68], z: 0.08 } }),
+  item('loveseat', 'Two-seat sofa', 'Living', [1.7, 0.86, 0.92], FABRICS, { seat: { y: 0.45, spots: [-0.4, 0.4], z: 0.08 } }),
+  item('armchair', 'Armchair', 'Living', [0.98, 0.86, 0.92], FABRICS, { seat: { y: 0.45, z: 0.08 } }),
   item('coffeeTable', 'Coffee table', 'Living', [1.15, 0.42, 0.62], WOODS, { surface: 0.42 }),
   item('sideTable', 'Side table', 'Living', [0.54, 0.55, 0.54], WOODS, { surface: 0.55 }),
   item('tvUnit', 'TV and unit', 'Living', [1.8, 1.38, 0.43], WOODS),
@@ -48,10 +56,10 @@ export const CATALOG: ItemDef[] = [
   item('tvWallLarge', 'Large wall TV', 'Living', [1.9, 1.26, 0.07], ['#111214'], { mount: 'wall', height: 1.0 }),
   item('bookshelf', 'Bookshelf', 'Living', [1, 2, 0.32], WOODS),
   item('fireplace', 'Fireplace', 'Living', [1.55, 2.75, 0.55], ['#d9d3c7', '#8b8780', '#3b3c3f'], { light: { y: 0.4, z: 0.35, color: '#ff9340', intensity: 5, distance: 5 } }),
-  item('rug', 'Area rug', 'Living', [2.6, 0.015, 1.8], FABRICS, { mount: 'rug' }),
+  item('rug', 'Area rug', 'Living', [2.6, 0.015, 1.8], FABRICS, { mount: 'rug', resizable: true }),
   item('diningTable', 'Dining table', 'Dining', [1.8, 0.76, 0.95], WOODS, { surface: 0.76 }),
   item('roundTable', 'Round table', 'Dining', [1.2, 0.75, 1.2], WOODS, { surface: 0.75 }),
-  item('diningChair', 'Dining chair', 'Dining', [0.46, 0.9, 0.48], WOODS),
+  item('diningChair', 'Dining chair', 'Dining', [0.46, 0.9, 0.48], WOODS, { seat: { y: 0.46, z: 0.02 } }),
   item('sideboard', 'Sideboard', 'Dining', [1.6, 0.8, 0.44], WOODS, { surface: 0.8 }),
   item('counter', 'Counter', 'Kitchen', [0.6, 0.9, 0.63], CABINETS, { surface: 0.9 }),
   item('counterWide', 'Wide counter', 'Kitchen', [1.2, 0.9, 0.63], CABINETS, { surface: 0.9 }),
@@ -60,18 +68,18 @@ export const CATALOG: ItemDef[] = [
   item('fridge', 'Fridge', 'Kitchen', [0.72, 1.92, 0.72], ['#aeb3b7', '#303236', '#e8e6df']),
   item('island', 'Kitchen island', 'Kitchen', [1.84, 0.91, 0.94], CABINETS, { surface: 0.91 }),
   item('wallCabinet', 'Wall cabinet', 'Kitchen', [0.9, 0.7, 0.37], CABINETS, { mount: 'wall', height: 1.45 }),
-  item('stool', 'Bar stool', 'Kitchen', [0.38, 0.69, 0.38], FABRICS),
-  item('bedDouble', 'Double bed', 'Bedroom', [1.74, 1.08, 2.2], FABRICS),
-  item('bedSingle', 'Single bed', 'Bedroom', [1.09, 1.08, 2.2], FABRICS),
+  item('stool', 'Bar stool', 'Kitchen', [0.38, 0.69, 0.38], FABRICS, { seat: { y: 0.69 } }),
+  item('bedDouble', 'Double bed', 'Bedroom', [1.74, 1.08, 2.2], FABRICS, { seat: { y: 0.55, spots: [-0.42, 0.42], lie: true } }),
+  item('bedSingle', 'Single bed', 'Bedroom', [1.09, 1.08, 2.2], FABRICS, { seat: { y: 0.55, lie: true } }),
   item('nightstand', 'Nightstand', 'Bedroom', [0.49, 0.52, 0.42], WOODS, { surface: 0.52 }),
   item('wardrobe', 'Wardrobe', 'Bedroom', [1.5, 2.2, 0.61], WOODS),
   item('dresser', 'Dresser', 'Bedroom', [1.1, 0.85, 0.5], WOODS, { surface: 0.85 }),
   item('crib', 'Cot', 'Kids', [0.72, 1.0, 1.3], ['#f4f3ef', '#d4bd98', '#a87f55', '#8fa3a8']),
   item('mobile', 'Cot mobile', 'Kids', [0.55, 0.6, 0.55], ['#f2b134', '#4fa3d9', '#f08aa8'], { mount: 'ceiling' }),
   item('changingTable', 'Changing table', 'Kids', [1.0, 0.95, 0.5], ['#f4f3ef', '#d4bd98', '#a87f55'], { surface: 0.85 }),
-  item('rockingChair', 'Nursing rocker', 'Kids', [0.7, 1.05, 0.95], WOODS),
-  item('toddlerBed', 'Toddler car bed', 'Kids', [0.92, 0.61, 1.56], ['#e85a4f', '#4fa3d9', '#5bb86a', '#f2b134']),
-  item('bunkBed', 'Bunk beds', 'Kids', [1.08, 1.75, 2.12], WOODS),
+  item('rockingChair', 'Nursing rocker', 'Kids', [0.7, 1.05, 0.95], WOODS, { seat: { y: 0.45, z: 0.05 } }),
+  item('toddlerBed', 'Toddler car bed', 'Kids', [0.92, 0.61, 1.56], ['#e85a4f', '#4fa3d9', '#5bb86a', '#f2b134'], { seat: { y: 0.35, lie: true } }),
+  item('bunkBed', 'Bunk beds', 'Kids', [1.08, 1.75, 2.12], WOODS, { seat: { y: 0.4, lie: true } }),
   item('loftBed', 'Loft bed with desk', 'Kids', [1.08, 1.95, 2.12], ['#f4f3ef', '#27292c', '#4fa3d9']),
   item('studyDesk', 'Study desk', 'Kids', [1.2, 1.36, 0.6], ['#f4f3ef', '#d4bd98', '#a87f55'], { surface: 0.75 }),
   item('kidsTable', 'Play table and chairs', 'Kids', [1.4, 0.6, 1.4], ['#4fa3d9', '#5bb86a', '#f08aa8'], { surface: 0.51 }),
@@ -83,12 +91,12 @@ export const CATALOG: ItemDef[] = [
   item('teddy', 'Teddy bear', 'Kids', [0.22, 0.36, 0.2], ['#c9a27a', '#e8d9c8', '#8c6a4a', '#f08aa8'], { mount: 'surface' }),
   item('blocks', 'Building blocks', 'Kids', [0.5, 0.24, 0.4], ['#e85a4f']),
   item('trainSet', 'Train set', 'Kids', [1.4, 0.12, 0.9], ['#e85a4f', '#4fa3d9', '#5bb86a'], { mount: 'rug' }),
-  item('playMat', 'Play mat', 'Kids', [1.6, 0.02, 1.2], ['#f4f3ef', '#d8cfc0'], { mount: 'rug' }),
+  item('playMat', 'Play mat', 'Kids', [1.6, 0.02, 1.2], ['#f4f3ef', '#d8cfc0'], { mount: 'rug', resizable: true }),
   item('playTent', 'Play tent', 'Kids', [1.25, 1.6, 1.25], ['#f4f1ea', '#cfe0ea', '#f2d6c0', '#d6e8d0']),
   item('ballPit', 'Ball pit', 'Kids', [1.2, 0.4, 1.2], ['#d8cfc0', '#8fa3a8', '#f2d6c0']),
   item('indoorSlide', 'Indoor slide', 'Kids', [0.6, 0.9, 1.6], ['#f2b134', '#4fa3d9', '#e85a4f']),
   item('kidsEasel', 'Art easel', 'Kids', [0.56, 1.1, 0.5], ['#4fa3d9', '#e85a4f', '#5bb86a']),
-  item('beanbag', 'Beanbag', 'Kids', [0.84, 0.66, 0.84], ['#e85a4f', '#4fa3d9', '#3d4b63', '#f2b134', '#8d9aa0']),
+  item('beanbag', 'Beanbag', 'Kids', [0.84, 0.66, 0.84], ['#e85a4f', '#4fa3d9', '#3d4b63', '#f2b134', '#8d9aa0'], { seat: { y: 0.38 } }),
   item('globe', 'Globe', 'Kids', [0.34, 0.43, 0.34], ['#4f8ab8', '#2f4a63'], { mount: 'surface' }),
   item('nightLight', 'Cloud night light', 'Kids', [0.42, 0.22, 0.06], ['#ffe2a8', '#c8d8ff', '#ffc8d8'], { mount: 'wall', height: 1.7, light: { y: 0.1, color: '#ffe2a8', intensity: 1.2, distance: 3 } }),
   item('drumKit', 'Drum kit', 'Music', [1.8, 1.45, 1.5], ['#8c2f2f', '#1b1c1f', '#3d5a73', '#d8d2c4', '#a87f55']),
@@ -126,9 +134,9 @@ export const CATALOG: ItemDef[] = [
   item('printer3d', '3D printer', 'Crafts', [0.45, 0.5, 0.42], ['#e85a4f', '#8d9296', '#f2b134'], { mount: 'surface' }),
   item('utilitySink', 'Utility sink', 'Crafts', [0.62, 1.2, 0.52], WHITES),
   item('gamingDesk', 'Gaming desk', 'Games', [1.6, 1.15, 0.75], ['#e84ab8', '#4ad9e8', '#5bd96a', '#f2b134'], { surface: 0.76 }),
-  item('gamingChair', 'Gaming chair', 'Games', [0.7, 1.3, 0.7], ['#c0392b', '#1b5fb8', '#5bd96a', '#f4f3ef']),
+  item('gamingChair', 'Gaming chair', 'Games', [0.7, 1.3, 0.7], ['#c0392b', '#1b5fb8', '#5bd96a', '#f4f3ef'], { seat: { y: 0.5, z: 0.04 } }),
   item('gamingPC', 'Gaming PC', 'Games', [0.22, 0.5, 0.46], ['#e84ab8', '#4ad9e8', '#5bd96a', '#f2b134']),
-  item('racingSim', 'Racing simulator', 'Games', [1.0, 1.55, 1.45], ['#c0392b', '#18191c', '#1b5fb8']),
+  item('racingSim', 'Racing simulator', 'Games', [1.0, 1.55, 1.45], ['#c0392b', '#18191c', '#1b5fb8'], { seat: { y: 0.34, z: 0.25 } }),
   item('arcade', 'Arcade cabinet', 'Games', [0.7, 1.85, 0.75], ['#c0392b', '#1b5fb8', '#18191c', '#f2b134']),
   item('pinball', 'Pinball machine', 'Games', [0.72, 1.7, 1.45], ['#5a2d8a', '#c0392b', '#18191c']),
   item('retroPC', 'Retro PC with CRT', 'Games', [0.45, 0.46, 0.5], ['#d9d0bb', '#c8c4b8'], { mount: 'surface' }),
@@ -138,7 +146,6 @@ export const CATALOG: ItemDef[] = [
   item('gameShelf', 'Games shelf', 'Games', [1.2, 1.4, 0.32], WOODS),
   item('neonSign', 'Neon sign', 'Games', [0.9, 0.4, 0.04], ['#e84ab8', '#4ad9e8', '#f2b134', '#5bd96a'], { mount: 'wall', height: 1.6, light: { y: 0.2, color: '#e84ab8', intensity: 1.5, distance: 3 } }),
   item('poolTable', 'Pool table', 'Games', [2.5, 0.86, 1.4], ['#2a6a4a', '#1b4f8a', '#8a2a2a'], { surface: 0.8 }),
-  item('foosball', 'Table football', 'Games', [1.4, 0.9, 1.3], WOODS),
   item('tableTennis', 'Table tennis', 'Games', [2.74, 0.9, 1.7], ['#1b4f8a', '#2a6a4a']),
   item('dartboard', 'Dartboard', 'Games', [0.48, 0.48, 0.04], ['#c0392b', '#2a8a4a'], { mount: 'wall', height: 1.5 }),
   item('pool', 'Swimming pool', 'Pools', [8.6, 0.05, 4.6], ['#7cc6d6', '#4fb3a6', '#e9e4da', '#3a4a5a'], { pool: 1.5 }),
@@ -151,7 +158,7 @@ export const CATALOG: ItemDef[] = [
   item('divingBoard', 'Diving board', 'Pools', [0.5, 0.45, 2.2], ['#4fa3d9', '#f4f1ea']),
   item('swimRing', 'Swim ring', 'Pools', [1.06, 0.1, 1.06], ['#e85a4f', '#f2b134', '#e84ab8'], { solid: false }),
   item('poolShower', 'Outdoor shower', 'Pools', [0.5, 2.3, 0.5], ['#c8cbce', '#27292c']),
-  item('daybed', 'Poolside daybed', 'Pools', [1.4, 2.25, 2.0], ['#f4f1ea', '#8d9aa0', '#5f6e58']),
+  item('daybed', 'Poolside daybed', 'Pools', [1.4, 2.25, 2.0], ['#f4f1ea', '#8d9aa0', '#5f6e58'], { seat: { y: 0.45, lie: true } }),
   item('balcony', 'Balcony, glass', 'Terrace', [3, 1.05, 1.5], ['#c8cbce', '#27292c', '#f4f3ef'], { mount: 'wall', height: 0, walkable: 0, solid: false }),
   item('balconyBars', 'Balcony, railings', 'Terrace', [2.4, 1.05, 1.2], ['#27292c', '#f4f3ef', '#3f5a4f'], { mount: 'wall', height: 0, walkable: 0, solid: false }),
   item('balconyTimber', 'Balcony, timber', 'Terrace', [4.5, 1.05, 1.8], ['#8c6a4a', '#d4bd98', '#4a3526'], { mount: 'wall', height: 0, walkable: 0, solid: false }),
@@ -160,25 +167,25 @@ export const CATALOG: ItemDef[] = [
   item('raisedDeck', 'Raised deck with steps', 'Terrace', [3.6, 1.65, 3.5], ['#a87f55', '#8c6a4a', '#7d7a74'], { walkable: 0.6, solid: false }),
   item('terrace', 'Stone terrace', 'Terrace', [5, 0.1, 4], ['#c9c1b2', '#9a948a', '#d8c4a4'], { walkable: 0.1, solid: false }),
   item('pergola', 'Pergola', 'Terrace', [3.9, 2.7, 2.65], WOODS, { solid: false }),
-  item('outdoorSofa', 'Outdoor corner sofa', 'Terrace', [2.4, 0.8, 2.15], ['#e6ddc8', '#8d9aa0', '#46635a']),
+  item('outdoorSofa', 'Outdoor corner sofa', 'Terrace', [2.4, 0.8, 2.15], ['#e6ddc8', '#8d9aa0', '#46635a'], { seat: { y: 0.42, spots: [-0.7, 0, 0.7], z: 0.4 } }),
   item('bistroSet', 'Bistro table and chairs', 'Terrace', [0.6, 0.8, 1.5], ['#27292c', '#3f5a4f', '#f4f3ef']),
   item('firePit', 'Fire pit', 'Terrace', [1, 0.6, 1], ['#6b6c70', '#8c5a3c'], { light: { y: 0.4, color: '#ff8a3a', intensity: 2, distance: 4 } }),
   item('bbq', 'Barbecue', 'Terrace', [1.2, 1.15, 0.55], ['#27292c', '#8c2f2f']),
   item('railPlanter', 'Railing planter', 'Terrace', [0.8, 0.3, 0.22], ['#6b6c70', '#b86a4c', '#f4f3ef'], { mount: 'surface' }),
-  item('cornerSofa', 'Corner sofa', 'Living', [3.4, 0.86, 1.95], FABRICS),
+  item('cornerSofa', 'Corner sofa', 'Living', [3.4, 0.86, 1.95], FABRICS, { seat: { y: 0.45, spots: [-1.1, -0.2, 0.7], z: -0.4 } }),
   item('chaise', 'Chaise longue', 'Living', [0.7, 0.85, 1.6], FABRICS),
-  item('wingback', 'Wingback chair', 'Living', [0.8, 1.15, 0.82], FABRICS),
-  item('eggChair', 'Hanging egg chair', 'Living', [1.0, 2.1, 1.25], ['#e6ddc8', '#46635a', '#a8503e']),
-  item('ottoman', 'Ottoman', 'Living', [0.8, 0.42, 0.6], FABRICS, { surface: 0.42 }),
-  item('pouf', 'Pouf', 'Living', [0.54, 0.41, 0.54], ['#c9a06a', '#d8d0c2', '#5f6e58', '#8c4a3c']),
+  item('wingback', 'Wingback chair', 'Living', [0.8, 1.15, 0.82], FABRICS, { seat: { y: 0.45, z: 0.06 } }),
+  item('eggChair', 'Hanging egg chair', 'Living', [1.0, 2.1, 1.25], ['#e6ddc8', '#46635a', '#a8503e'], { seat: { y: 0.6, z: 0.1 } }),
+  item('ottoman', 'Ottoman', 'Living', [0.8, 0.42, 0.6], FABRICS, { surface: 0.42, seat: { y: 0.42 } }),
+  item('pouf', 'Pouf', 'Living', [0.54, 0.41, 0.54], ['#c9a06a', '#d8d0c2', '#5f6e58', '#8c4a3c'], { seat: { y: 0.41 } }),
   item('consoleTable', 'Console table', 'Living', [1.2, 0.8, 0.35], WOODS, { surface: 0.795 }),
   item('displayCabinet', 'Glass display cabinet', 'Dining', [1.0, 1.82, 0.44], WOODS),
   item('hutch', 'Kitchen dresser', 'Dining', [1.46, 2.1, 0.54], ['#e9e6de', '#44564c', '#2f3d4f', '#b9a58a'], { surface: 0.94 }),
   item('pedestalTable', 'Pedestal dining table', 'Dining', [1.4, 0.76, 1.4], WOODS, { surface: 0.76 }),
-  item('bench', 'Bench', 'Dining', [1.4, 0.47, 0.36], WOODS, { surface: 0.47 }),
+  item('bench', 'Bench', 'Dining', [1.4, 0.47, 0.36], WOODS, { surface: 0.47, seat: { y: 0.47, spots: [-0.4, 0.4] } }),
   item('barCart', 'Drinks trolley', 'Dining', [0.85, 0.94, 0.46], ['#c9a25e', '#27292c', '#c8cbce']),
-  item('kingBed', 'King-size bed', 'Bedroom', [2.04, 1.2, 2.2], FABRICS),
-  item('canopyBed', 'Four-poster bed', 'Bedroom', [2.11, 2.26, 2.23], FABRICS),
+  item('kingBed', 'King-size bed', 'Bedroom', [2.04, 1.2, 2.2], FABRICS, { seat: { y: 0.6, spots: [-0.5, 0.5], lie: true } }),
+  item('canopyBed', 'Four-poster bed', 'Bedroom', [2.11, 2.26, 2.23], FABRICS, { seat: { y: 0.6, spots: [-0.5, 0.5], lie: true } }),
   item('dressingTable', 'Dressing table and stool', 'Bedroom', [1.1, 1.6, 1.05], WOODS),
   item('tallChest', 'Tall chest of drawers', 'Bedroom', [0.8, 1.3, 0.5], WOODS, { surface: 1.3 }),
   item('blanketBox', 'Blanket box', 'Bedroom', [1.22, 0.52, 0.47], WOODS, { surface: 0.52 }),
@@ -209,12 +216,12 @@ export const CATALOG: ItemDef[] = [
   item('ceilingFan', 'Ceiling fan', 'Lighting', [1.3, 0.44, 1.3], WOODS, { mount: 'ceiling', light: lamp(-0.05, 6) }),
   item('arcLamp', 'Arc floor lamp', 'Lighting', [1.8, 2.3, 0.45], METALS, { light: { y: 1.62, x: 0.9, color: '#ffd7a3', intensity: 6, distance: 6 } }),
   item('pendantCluster', 'Pendant cluster', 'Lighting', [0.5, 1.0, 0.5], ['#e8c98a', '#c8d8e0', '#d8a0a0'], { mount: 'ceiling', light: lamp(0.4, 8) }),
-  item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES),
+  item('toilet', 'Toilet', 'Bathroom', [0.42, 0.82, 0.68], WHITES, { seat: { y: 0.42, z: 0.12 } }),
   item('bathtub', 'Freestanding bath', 'Bathroom', [1.9, 0.83, 0.82], WHITES),
   item('shower', 'Walk-in shower', 'Bathroom', [0.95, 2.15, 0.95], WHITES),
   item('vanity', 'Vanity basin', 'Bathroom', [0.94, 1.1, 0.5], WOODS),
   item('desk', 'Desk', 'Office', [1.4, 0.75, 0.7], WOODS, { surface: 0.75 }),
-  item('officeChair', 'Office chair', 'Office', [0.62, 1.2, 0.6], FABRICS),
+  item('officeChair', 'Office chair', 'Office', [0.62, 1.2, 0.6], FABRICS, { seat: { y: 0.48, z: 0.02 } }),
   item('laptop', 'Laptop', 'Office', [0.34, 0.25, 0.27], ['#b9bdc1', '#3a3d42'], { mount: 'surface' }),
   item('floorLamp', 'Floor lamp', 'Lighting', [0.44, 1.65, 0.44], METALS, { light: lamp(1.45, 6) }),
   item('tableLamp', 'Table lamp', 'Lighting', [0.3, 0.44, 0.3], CERAMICS, { mount: 'surface', light: lamp(0.35, 2.5, 5) }),
@@ -273,26 +280,28 @@ export const CATALOG: ItemDef[] = [
   item('bush', 'Shrub', 'Garden', [1, 0.85, 1], GREENS),
   item('hedge', 'Hedge', 'Garden', [1.2, 0.95, 0.5], ['#42632a', '#5c7a33']),
   item('flowers', 'Flower box', 'Garden', [1, 0.46, 0.4], ['#d9566b', '#e8c04a', '#8f6fc2', '#f1efe9']),
-  item('swingSet', 'Swing set', 'Garden', [2.7, 2.05, 1.3], ['#e85a4f', '#4fa3d9', '#26272a']),
+  item('swingSet', 'Swing set', 'Garden', [2.7, 2.05, 1.3], ['#e85a4f', '#4fa3d9', '#26272a'], { seat: { y: 0.45, spots: [-0.5, 0.5], swing: { rope: 1.55 } } }),
   item('trampoline', 'Trampoline', 'Garden', [2.5, 1.95, 2.5], ['#4fa3d9', '#5bb86a', '#26272a']),
   item('sandbox', 'Sandpit', 'Garden', [1.6, 0.3, 1.6], WOODS),
   item('playhouse', 'Playhouse', 'Garden', [1.6, 1.9, 1.6], ['#f4f1ea', '#cfe0ea', '#f2d6c0']),
   item('patioTable', 'Patio table', 'Garden', [1, 0.73, 1], WOODS, { surface: 0.73 }),
-  item('lounger', 'Sun lounger', 'Garden', [0.72, 0.9, 1.95], FABRICS),
+  item('lounger', 'Sun lounger', 'Garden', [0.72, 0.9, 1.95], FABRICS, { seat: { y: 0.38, lie: true } }),
   item('parasol', 'Parasol', 'Garden', [0.6, 2.45, 0.6], ['#e6ddc8', '#a8503e', '#46635a']),
   item('fence', 'Fence panel', 'Garden', [1.54, 1.1, 0.12], ['#e4e0d6', '#8d6847']),
   item('pathLight', 'Path light', 'Garden', [0.2, 0.7, 0.2], METALS, { light: lamp(0.62, 1.5, 4) }),
   item('footballGoal', 'Football goal', 'Football', [3, 2, 1.2], ['#f4f3ef', '#f2b134', '#27292c'], { solid: false }),
   item('miniGoal', 'Mini goal', 'Football', [1.2, 0.8, 0.6], ['#e85a4f', '#4fa3d9', '#f4f3ef', '#f2b134'], { solid: false }),
   item('football', 'Football', 'Football', [0.22, 0.22, 0.22], ['#f4f3ef', '#f2b134', '#e85a4f', '#4fa3d9'], { solid: false }),
-  item('pitch', 'Football pitch', 'Football', [14, 0.02, 9], ['#1f4d1a', '#183f14', '#2a5e22'], { mount: 'rug' }),
-  item('pitchRug', 'Football pitch rug', 'Football', [2, 0.015, 1.4], ['#3a7a30', '#2f6a26', '#3d4b63'], { mount: 'rug' }),
+  item('pitch', 'Football pitch', 'Football', [14, 0.02, 9], ['#1f4d1a', '#183f14', '#2a5e22'], { mount: 'rug', resizable: true }),
+  item('pitchRug', 'Football pitch rug', 'Football', [2, 0.015, 1.4], ['#3a7a30', '#2f6a26', '#3d4b63'], { mount: 'rug', resizable: true }),
   item('cornerFlag', 'Corner flag', 'Football', [0.32, 1.5, 0.05], ['#f2b134', '#e85a4f', '#4fa3d9'], { solid: false }),
-  item('tableFootball', 'Table football', 'Football', [1.4, 0.95, 1.06], ['#26272a', '#a87f55', '#f4f3ef', '#1b5fb8']),
+  item('foosball', 'Table football', 'Football', [1.4, 0.95, 1.06], ['#26272a', '#a87f55', '#f4f3ef', '#1b5fb8']),
 ];
 
 const byId = new Map(CATALOG.map((d) => [d.id, d]));
-export const itemDef = (id: string) => byId.get(id);
+/** Ids that were renamed: 0.3.9 briefly had a second table football. */
+const ALIASES: Record<string, string> = { tableFootball: 'foosball' };
+export const itemDef = (id: string) => byId.get(ALIASES[id] ?? id);
 export const CATEGORIES = [...new Set(CATALOG.map((d) => d.category))];
 
 const prototypes = new Map<string, THREE.Group>();

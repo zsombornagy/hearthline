@@ -3,6 +3,7 @@ import { Html, Line } from '@react-three/drei';
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { instantiate, itemDef } from '../catalog/catalog';
+import { sizeOf } from '../model/placement';
 import { add, dist, lerp2, mul } from '../model/geometry';
 import { doorSymbol, doorways, mainEntrance } from '../model/entrance';
 import { supportHeight } from '../model/ground';
@@ -51,7 +52,7 @@ function SelectionOutline({ terrain }: { terrain: Terrain }) {
     const def = item && itemDef(item.catalogId);
     if (!item || !def) return null;
     const base = supportHeight(project, floorIndex, item, findRooms(floor.walls), terrain) + item.elevation;
-    return <Outline size={def.size} position={[item.x, base, item.y]} rot={item.rot} />;
+    return <Outline size={sizeOf(item, def)} position={[item.x, base, item.y]} rot={item.rot} />;
   }
   if (kind === 'wall' || kind === 'opening') {
     const opening = floor.openings.find((o) => o.id === id);

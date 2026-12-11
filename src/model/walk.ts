@@ -1,6 +1,6 @@
 /** First-person movement: wall, furniture and stair collision. */
 import { add, lineIntersect, mul, pointInPolygon, projectOnSegment, rotate, sub, v } from './geometry';
-import type { Footprint } from './placement';
+import { sizeOf, type Footprint } from './placement';
 import { findRooms, roomAt } from './rooms';
 import { arrivalEdge, stairHeightAt, stairLayout, toLocal } from './stairs';
 import { terrainHeight } from './terrain';
@@ -28,10 +28,11 @@ function deckAt(f: Project['floors'][number], p: Vec2, lookup: Lookup) {
     const def = lookup(item.catalogId);
     if (def?.walkable === undefined) continue;
     const l = rotate(sub(p, item), -item.rot);
+    const [w, , d] = sizeOf(item, def);
     // Keep the head inside the railings; a balcony reaches back through the wall to the door.
     const margin = 0.15;
     const back = def.mount === 'wall' ? 0.35 : margin;
-    if (Math.abs(l.x) <= def.size[0] / 2 - margin && l.y <= def.size[2] / 2 - margin && l.y >= -def.size[2] / 2 - back + margin) return { item, top: def.walkable };
+    if (Math.abs(l.x) <= w / 2 - margin && l.y <= d / 2 - margin && l.y >= -d / 2 - back + margin) return { item, top: def.walkable };
   }
   return undefined;
 }
@@ -64,8 +65,9 @@ function pushOut(project: Project, floor: number, p: Vec2, lookup: Lookup, from:
     for (const item of f.items) {
       const def = lookup(item.catalogId);
       if (!def?.solid || item.elevation > 1) continue;
-      const hw = def.size[0] / 2 + RADIUS * 0.7;
-      const hd = def.size[2] / 2 + RADIUS * 0.7;
+      const [w, , d] = sizeOf(item, def);
+      const hw = w / 2 + RADIUS * 0.7;
+      const hd = d / 2 + RADIUS * 0.7;
       const l = rotate(sub(q, item), -item.rot);
       const ox = hw - Math.abs(l.x);
       const oy = hd - Math.abs(l.y);

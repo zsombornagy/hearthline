@@ -48,6 +48,8 @@ export interface Item {
   variant: number;
   /** A custom colour in place of the chosen variant. */
   color?: string;
+  /** Width and depth for pieces that can be resized, such as rugs. */
+  size?: [number, number];
 }
 
 export type StairShape = 'straight' | 'l' | 'u' | 'spiral';

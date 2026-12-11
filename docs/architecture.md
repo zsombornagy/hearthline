@@ -216,6 +216,10 @@ field, and while the Houses window is open it only listens for `Esc`. Movement
 keys (`WASD`, `Q`, `E`) are not actions that fire once: the keymap keeps a set
 of keys held down (`held`), and the cameras read it every frame.
 
+`Space` sits down in walk mode (the **Walk** group). The walking camera puts
+its sit-or-get-up function into `scene/walkControls.ts` while it is in use,
+along with the hint line naming the seat in front of you.
+
 Labels in the toolbar, the hints at the bottom and the furniture panel ask the
 keymap for the current key (`keyFor`), so they follow rebinding.
 
