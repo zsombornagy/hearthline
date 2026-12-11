@@ -131,7 +131,9 @@ and night. At night the lamps you placed light the rooms.
 
 **HQ** turns on soft shading, glow and sharper edges. Turn it off on a slow
 computer. Switching takes a moment while the graphics card prepares, and the
-button says so meanwhile.
+button says so meanwhile. On a computer that draws slowly, Hearthline turns
+HQ off by itself the first time and says so; press HQ to turn it back on.
+Once you have pressed HQ either way, it leaves your choice alone.
 
 If the app feels slow somewhere, press `` ` `` (the key left of `1`) to show
 the frame rate in the corner: frames per second, the slowest frame, and how

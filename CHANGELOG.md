@@ -2,6 +2,16 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.8
+
+- The garden tools are much quicker on slow computers. Finding the spot under
+  the mouse walks the ground's height grid instead of testing all its
+  triangles (about 60 times faster); mouse moves are handled once per frame;
+  a brush stroke no longer redraws the shadows at every step; and the sky
+  lighting is no longer rebuilt on every change to the house.
+- A computer that draws slowly switches to the faster look by itself, once,
+  and says so. Press HQ to switch back; after that your choice is kept.
+
 ## 0.3.7
 
 - Decks and terraces can be sunk into the ground: their height goes below

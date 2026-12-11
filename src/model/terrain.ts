@@ -54,3 +54,63 @@ export function applyBrush(t: Terrain, at: Vec2, radius: number, mode: BrushMode
   }
   return { ...t, heights, paint };
 }
+
+type V3 = { x: number; y: number; z: number };
+
+const ranges = new WeakMap<number[], [number, number]>();
+/** Lowest and highest point of the ground, remembered per heights array. */
+function heightRange(t: Terrain): [number, number] {
+  let r = ranges.get(t.heights);
+  if (!r) {
+    r = [Infinity, -Infinity];
+    for (const h of t.heights) r = [Math.min(r[0], h), Math.max(r[1], h)];
+    ranges.set(t.heights, r);
+  }
+  return r;
+}
+
+/**
+ * How far along a ray (in multiples of `d`) it first comes down onto the
+ * plot's ground, or null if it misses. Walks the height grid in half-cell steps
+ * and then narrows the crossing down, which is far cheaper than testing each
+ * of the ground's triangles. Plan x and y are the scene's x and z.
+ */
+export function rayToTerrain(t: Terrain, o: V3, d: V3): number | null {
+  const half = t.size / 2;
+  const [low, high] = heightRange(t);
+  let t0 = 0;
+  let t1 = Infinity;
+  // Keep the part of the ray over the plot and between its lowest and highest ground.
+  for (const [start, dir, min, max] of [[o.x, d.x, -half, half], [o.z, d.z, -half, half], [o.y, d.y, low - 0.01, high + 0.01]]) {
+    if (Math.abs(dir) < 1e-12) {
+      if (start < min || start > max) return null;
+      continue;
+    }
+    const a = (min - start) / dir;
+    const b = (max - start) / dir;
+    t0 = Math.max(t0, Math.min(a, b));
+    t1 = Math.min(t1, Math.max(a, b));
+  }
+  if (!(t0 <= t1) || !Number.isFinite(t1)) return null;
+  const above = (s: number) => o.y + d.y * s - terrainHeight(t, { x: o.x + d.x * s, y: o.z + d.z * s });
+  const cell = t.size / (t.res - 1);
+  const steps = Math.min(4000, Math.max(1, Math.ceil((Math.hypot(d.x, d.z) * (t1 - t0)) / (cell / 2))));
+  // Seen from below, the ground is not hit, as with a one-sided mesh.
+  if (above(t0) < 0) return null;
+  let prev = t0;
+  for (let i = 1; i <= steps; i++) {
+    const s = t0 + ((t1 - t0) * i) / steps;
+    if (above(s) <= 0) {
+      let a = prev;
+      let b = s;
+      for (let k = 0; k < 24; k++) {
+        const m = (a + b) / 2;
+        if (above(m) > 0) a = m;
+        else b = m;
+      }
+      return b;
+    }
+    prev = s;
+  }
+  return null;
+}

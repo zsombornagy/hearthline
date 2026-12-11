@@ -21,7 +21,7 @@ await page.route(/\/src\/scene\/Scene\.tsx/, (route) => route.fulfill({ contentT
 await page.clock.install({ time: new Date('2026-12-01T09:00:00') });
 await page.goto(url);
 await page.waitForSelector('.topbar');
-await page.evaluate(async () => { await new Promise((r) => { const q = indexedDB.deleteDatabase('hearthline'); q.onsuccess = q.onerror = q.onblocked = r; }); localStorage.clear(); });
+await page.evaluate(async () => { await new Promise((r) => { const q = indexedDB.deleteDatabase('hearthline'); q.onsuccess = q.onerror = q.onblocked = r; }); localStorage.clear(); localStorage.setItem('hearthline.quality', 'high'); });
 await page.reload(); await page.waitForSelector('.topbar'); await page.clock.runFor(500);
 
 // Build a small library with pictures taken from the renders in docs/.

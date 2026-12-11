@@ -107,7 +107,9 @@ so an idle tab uses no power. Anything that changes the picture calls
 only refreshes the shadow maps when something that casts shadows moved. A
 store change counts as moving shadows only when it touches the house, the
 floor shown, the view, the wall display or the quality; selecting something
-or changing tool just redraws.
+or changing tool just redraws. A change to nothing but the ground (a brush
+step) does not count either, as the ground only receives shadows; the stroke
+redraws them once when the mouse is released.
 
 Why a short stretch of frames rather than exactly one frame per change: some
 results arrive a little later with no event to wait for (a texture decoding,
@@ -119,6 +121,29 @@ The land around the plot is only rebuilt when the heights along the plot's
 edge change (`edgeKey` in `Ground.tsx`). It used to be rebuilt on every
 brush step inside the plot, about 30 ms each, which made the garden tools
 sluggish.
+
+`Atmosphere` is memoised. The scene around it re-renders on every change to
+the house, and each re-render made drei's `Environment` draw its six cube
+faces and blur them again, on every brush step and every edit.
+
+Pointer moves are handled at most once per animation frame (`Controller.tsx`
+keeps the latest event and handles it in `requestAnimationFrame`; a press or
+release handles any waiting move first). A mouse reports moves far faster
+than a slow machine draws.
+
+The ground's mesh replaces its `raycast` with `rayToTerrain`
+(`model/terrain.ts`), which walks the height grid in half-cell steps and
+narrows the crossing down, instead of testing its 29,000 triangles: about
+0.05 ms instead of 3 ms per pointer move. A test checks it against three.js's
+own triangle test.
+
+On a slow computer the app drops to the faster look by itself, once
+(`watchSpeed` in `Pacer.tsx`). Only while the high quality is the default
+nobody chose: after the first six seconds it samples the gaps between frames
+drawn back to back, and if the median of 40 is slower than 1/12 s it switches
+to low, saves that like a choice, and says so. Once a quality is saved, by
+the HQ button or this check, it never runs again. The browser check scripts
+save a quality first, as software drawing would trip it.
 
 Rooms are worked out from the walls (`findRooms`) and kept per walls array
 in a `WeakMap`, so the house, the overlays, picking and walking share one

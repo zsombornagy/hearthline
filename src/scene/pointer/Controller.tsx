@@ -20,6 +20,7 @@ import { showGhost, useGhost } from '../ghost';
 import { dragTo, startDrag, type Drag } from './drag';
 import { activeFloor, createPicker, goToFloor, type Picker } from './picking';
 import { cornerPoint, showPreview, unsnapped } from './preview';
+import { wake } from '../render';
 
 /** Pointer travel, in pixels, below which a press is a click rather than a drag. */
 const CLICK = 5;
@@ -78,6 +79,7 @@ export function Controller() {
     };
 
     const down = (e: PointerEvent) => {
+      flush();
       pressed = { x: e.clientX, y: e.clientY };
       const s = st();
       if (s.view === 'walk' || e.button !== 0) return;
@@ -161,7 +163,23 @@ export function Controller() {
       }
     };
 
+    // Pointer moves are handled at most once a frame: a mouse can report them
+    // far faster than a slow machine draws, and each one aims at the scene.
+    let pending: PointerEvent | null = null;
+    let frame = 0;
+    const flush = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      const e = pending;
+      pending = null;
+      if (e) handleMove(e);
+    };
     const move = (e: PointerEvent) => {
+      pending = e;
+      if (!frame) frame = requestAnimationFrame(flush);
+    };
+
+    const handleMove = (e: PointerEvent) => {
       last = e;
       if (st().view === 'walk') return;
       picker.aim(e);
@@ -197,6 +215,9 @@ export function Controller() {
     };
 
     const up = (e: PointerEvent) => {
+      flush();
+      // The ground under a finished stroke may have moved things that cast shadows.
+      if (brushing) wake(400, true);
       const s = st();
       // In walk mode the mouse only looks around; a stray right click must not leave it.
       if (e.button === 2 && pressed && !moved(e) && s.view !== 'walk') {
@@ -242,6 +263,7 @@ export function Controller() {
     ];
     for (const [target, type, fn] of listeners) target.addEventListener(type, fn);
     return () => {
+      cancelAnimationFrame(frame);
       unsubscribe.forEach((u) => u());
       for (const [target, type, fn] of listeners) target.removeEventListener(type, fn);
     };

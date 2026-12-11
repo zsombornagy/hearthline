@@ -1,10 +1,10 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { textureScale, textureSet, textureTint } from '../materials/materials';
 import { itemDef } from '../catalog/catalog';
 import { poolRects } from '../model/pools';
 import { landHeight, surroundLines } from '../model/surround';
-import { GROUND_COVERS, vertexPosition } from '../model/terrain';
+import { GROUND_COVERS, rayToTerrain, vertexPosition } from '../model/terrain';
 import type { Terrain } from '../model/types';
 import { useStore } from '../store/store';
 import { wake } from './render';
@@ -85,6 +85,19 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
     return g;
   }, [terrain, base]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  // Aiming at the ground walks its height grid instead of testing its 29,000
+  // triangles one by one, which made every mouse move slow on older machines.
+  const mesh = useRef<THREE.Mesh>(null);
+  useLayoutEffect(() => {
+    const m = mesh.current;
+    if (!m) return;
+    m.raycast = (raycaster, hits) => {
+      const { origin, direction } = raycaster.ray;
+      const distance = rayToTerrain(terrain, origin, direction);
+      if (distance == null || distance < raycaster.near || distance > raycaster.far) return;
+      hits.push({ distance, point: raycaster.ray.at(distance, new THREE.Vector3()), object: m });
+    };
+  }, [terrain]);
   // The land outside depends only on the heights along the plot's edge, so a
   // brush stroke inside the plot does not rebuild it (that took ~30 ms a step).
   const edge = edgeKey(terrain);
@@ -92,7 +105,7 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
   useEffect(() => () => surround.dispose(), [surround]);
   return (
     <>
-      <mesh name="terrain" geometry={geometry} material={material} receiveShadow />
+      <mesh ref={mesh} name="terrain" geometry={geometry} material={material} receiveShadow />
       <mesh geometry={surround} material={material} receiveShadow userData={{ noPick: true }} />
     </>
   );

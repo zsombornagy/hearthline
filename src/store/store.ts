@@ -86,6 +86,8 @@ export interface State {
 }
 
 const QUALITY_KEY = 'hearthline.quality';
+/** Whether this browser has a quality chosen, by its user or by the slow-machine check. */
+export const qualityChosen = () => globalThis.localStorage?.getItem(QUALITY_KEY) != null;
 const savedQuality = (): 'high' | 'low' => (globalThis.localStorage?.getItem(QUALITY_KEY) === 'low' ? 'low' : 'high');
 const HISTORY = 80;
 

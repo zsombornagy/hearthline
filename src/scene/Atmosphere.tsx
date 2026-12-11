@@ -2,7 +2,7 @@ import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { itemDef } from '../catalog/catalog';
 import { getManifest } from '../materials/materials';
@@ -19,7 +19,11 @@ export function sunFor(hour: number) {
   return { direction, daylight, color };
 }
 
-export function Atmosphere() {
+/**
+ * Memoised: the scene around it re-renders on every change to the house, and
+ * each re-render made the environment map draw its six faces and blur them again.
+ */
+export const Atmosphere = memo(function Atmosphere() {
   const hour = useStore((s) => s.project.timeOfDay);
   const plan = useStore((s) => s.view === 'plan');
   const { direction, daylight, color } = sunFor(hour);
@@ -65,7 +69,7 @@ export function Atmosphere() {
       <ItemLights night={1 - daylight} />
     </>
   );
-}
+});
 
 /**
  * Every point light costs on every pixel, so the count is capped. It is the

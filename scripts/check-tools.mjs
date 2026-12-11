@@ -17,6 +17,8 @@ const p = await b.newPage({ viewport: { width: 1400, height: 860 } });
 const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));
 p.on('dialog', (d) => d.accept());
+// Software drawing is slow; keep the quality fixed so the slow-machine check stays out of the way.
+await p.addInitScript(() => localStorage.getItem('hearthline.quality') || localStorage.setItem('hearthline.quality', 'high'));
 await p.goto(url);
 await p.waitForFunction(() => window.__hl?.three, null, { timeout: 60000 });
 await p.waitForTimeout(3000);
