@@ -282,6 +282,13 @@ export const CATALOG: ItemDef[] = [
   item('parasol', 'Parasol', 'Garden', [0.6, 2.45, 0.6], ['#e6ddc8', '#a8503e', '#46635a']),
   item('fence', 'Fence panel', 'Garden', [1.54, 1.1, 0.12], ['#e4e0d6', '#8d6847']),
   item('pathLight', 'Path light', 'Garden', [0.2, 0.7, 0.2], METALS, { light: lamp(0.62, 1.5, 4) }),
+  item('footballGoal', 'Football goal', 'Football', [3, 2, 1.2], ['#f4f3ef', '#f2b134', '#27292c'], { solid: false }),
+  item('miniGoal', 'Mini goal', 'Football', [1.2, 0.8, 0.6], ['#e85a4f', '#4fa3d9', '#f4f3ef', '#f2b134'], { solid: false }),
+  item('football', 'Football', 'Football', [0.22, 0.22, 0.22], ['#f4f3ef', '#f2b134', '#e85a4f', '#4fa3d9'], { solid: false }),
+  item('pitch', 'Football pitch', 'Football', [14, 0.02, 9], ['#1f4d1a', '#183f14', '#2a5e22'], { mount: 'rug' }),
+  item('pitchRug', 'Football pitch rug', 'Football', [2, 0.015, 1.4], ['#3a7a30', '#2f6a26', '#3d4b63'], { mount: 'rug' }),
+  item('cornerFlag', 'Corner flag', 'Football', [0.32, 1.5, 0.05], ['#f2b134', '#e85a4f', '#4fa3d9'], { solid: false }),
+  item('tableFootball', 'Table football', 'Football', [1.4, 0.95, 1.06], ['#26272a', '#a87f55', '#f4f3ef', '#1b5fb8']),
 ];
 
 const byId = new Map(CATALOG.map((d) => [d.id, d]));

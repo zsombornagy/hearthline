@@ -2,6 +2,13 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.9
+
+- New Football category: a garden goal with a real net, a mini goal for
+  indoors or out, a football in four colours, corner flags, a 14 × 9 m pitch
+  with mown stripes and full markings, a pitch rug for a bedroom, and a
+  table football with red and blue teams.
+
 ## 0.3.8
 
 - The garden tools are much quicker on slow computers. Finding the spot under

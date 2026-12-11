@@ -1,5 +1,6 @@
 /** Every furniture model's builder, by catalogue id. */
 import { craftBuilders } from './models/crafts';
+import { footballBuilders } from './models/football';
 import { gamingBuilders } from './models/gaming';
 import { homeBuilders } from './models/home';
 import { kidsBuilders } from './models/kids';
@@ -14,6 +15,7 @@ import { coreBuilders } from './models/core';
 export const builders = {
   ...coreBuilders,
   ...craftBuilders,
+  ...footballBuilders,
   ...gamingBuilders,
   ...homeBuilders,
   ...kidsBuilders,

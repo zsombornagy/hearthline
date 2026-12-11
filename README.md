@@ -22,7 +22,7 @@ garden, then walk through it.
 - **Doors and windows:** 27 styles, including arched, round, barn, pocket, sliding and garage doors; resizable, sliding along walls
 - **Finishes:** 62 photographed and generated floor, wall, roof and ground materials with normal and roughness maps
 - **Colours:** tint any wall side or floor, and recolour furniture, door leaves, frames and handrails with a palette or a free colour picker
-- **Furnishing:** 244 items in 18 categories with colour options, from living, dining and bedroom furniture to kids' rooms for every age, plants, music and rehearsal gear, craft workshops (pottery wheel, kiln, loom), gaming and retro computers; wall snapping, things to hang on walls (TVs, art, shelves) and stacking on tables
+- **Furnishing:** 251 items in 19 categories with colour options, from living, dining and bedroom furniture to kids' rooms for every age, plants, music and rehearsal gear, craft workshops (pottery wheel, kiln, loom), gaming and retro computers, football (goals, balls, a garden pitch, a pitch rug and table football); wall snapping, things to hang on walls (TVs, art, shelves) and stacking on tables
 - **Pools, terraces and balconies:** in-ground pools that cut the lawn or the floor, hot tubs, decks and stone terraces, and balconies hung on any storey that you can walk out onto
 - **Multiple floors:** straight, L, U and spiral staircases with open or closed steps and post, spindle, cable, glass or solid railings; railings on each side can be switched on or off and are left off along walls automatically; stairs snap to walls, check that they fit, and cut and rail their own openings in the floor above
 - **Roofs:** gable, hip, shed and flat, with adjustable pitch and overhang

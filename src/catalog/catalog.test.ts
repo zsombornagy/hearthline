@@ -5,6 +5,7 @@ import { SCREEN_ITEMS } from './screens';
 import { CATALOG, itemDef, lowestElevation } from './catalog';
 import { coreBuilders } from './models/core';
 import { craftBuilders } from './models/crafts';
+import { footballBuilders } from './models/football';
 import { gamingBuilders } from './models/gaming';
 import { homeBuilders } from './models/home';
 import { kidsBuilders } from './models/kids';
@@ -37,7 +38,7 @@ describe('catalogue', () => {
   });
 
   it('has one model per id across the model files', () => {
-    const sets = [coreBuilders, craftBuilders, gamingBuilders, homeBuilders, kidsBuilders, musicBuilders, plantBuilders, poolBuilders, terraceBuilders, utilityBuilders, wallBuilders];
+    const sets = [coreBuilders, craftBuilders, footballBuilders, gamingBuilders, homeBuilders, kidsBuilders, musicBuilders, plantBuilders, poolBuilders, terraceBuilders, utilityBuilders, wallBuilders];
     const ids = sets.flatMap((s) => Object.keys(s));
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });

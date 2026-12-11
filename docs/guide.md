@@ -87,7 +87,7 @@ finish or the piece itself.
 
 ## Furnishing
 
-**Furnish** (`M`): 244 pieces in 18 categories, with a search box. Click
+**Furnish** (`M`): 251 pieces in 19 categories, with a search box. Click
 to place. Large pieces back onto the nearest wall, wall pieces such as
 paintings and TVs hang on the wall you point at (the wall TVs are in Living,
 beside the TV unit), and small things such as
@@ -118,6 +118,10 @@ into the ground: drag its height slider below zero (or press 0) until its top
 is as low as you want, down to just above the grass. That is handy when a
 raised deck stands taller than a house that sits low. **Reset the garden** makes the
 ground flat grass again; it can be undone.
+
+Furnish → Football has a full-size garden goal with a net, a mini goal that
+also suits a bedroom, balls, corner flags, a 14 × 9 m pitch with mown stripes
+and markings, a pitch rug for indoors and a table football.
 
 Beyond the plot, the countryside carries on from the plot's edge: a hill you
 raise at the edge continues outside and settles into gentle rolling hills.
