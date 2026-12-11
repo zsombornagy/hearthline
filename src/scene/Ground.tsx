@@ -85,7 +85,10 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
     return g;
   }, [terrain, base]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  const surround = useMemo(() => landGeometry(terrain, base), [terrain, base]);
+  // The land outside depends only on the heights along the plot's edge, so a
+  // brush stroke inside the plot does not rebuild it (that took ~30 ms a step).
+  const edge = edgeKey(terrain);
+  const surround = useMemo(() => landGeometry(terrain, base), [edge, terrain.size, terrain.res, base]);
   useEffect(() => () => surround.dispose(), [surround]);
   return (
     <>
@@ -104,10 +107,12 @@ function landGeometry(terrain: Terrain, base: number) {
   const n = lines.length;
   const half = terrain.size / 2 + 1e-6;
   const positions = new Float32Array(n * n * 3);
+  const inner = (x: number, y: number) => Math.abs(x) < half - 1e-3 && Math.abs(y) < half - 1e-3;
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p = { x: lines[i], y: lines[j] };
-      positions.set([p.x, landHeight(terrain, p, base), p.y], (j * n + i) * 3);
+      // Points strictly inside the plot belong to no triangle here.
+      positions.set([p.x, inner(p.x, p.y) ? 0 : landHeight(terrain, p, base), p.y], (j * n + i) * 3);
     }
   }
   const index: number[] = [];
@@ -123,7 +128,7 @@ function landGeometry(terrain: Terrain, base: number) {
   const g = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(positions, 3);
   g.setAttribute('position', position);
-  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, position), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, position, inner), 3));
   g.setAttribute('weights', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
   g.setIndex(index);
   return g;
@@ -133,16 +138,29 @@ function landGeometry(terrain: Terrain, base: number) {
  * Normals from the height field rather than the triangles, so the plot and
  * the land around it shade alike where they meet.
  */
-function landNormals(terrain: Terrain, base: number, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+function landNormals(terrain: Terrain, base: number, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, skip?: (x: number, y: number) => boolean) {
   const out = new Float32Array(pos.count * 3);
   const e = 0.5;
   const n = new THREE.Vector3();
   for (let k = 0; k < pos.count; k++) {
     const x = pos.getX(k);
     const y = pos.getZ(k);
+    if (skip?.(x, y)) {
+      out[k * 3 + 1] = 1;
+      continue;
+    }
     const dx = landHeight(terrain, { x: x + e, y }, base) - landHeight(terrain, { x: x - e, y }, base);
     const dy = landHeight(terrain, { x, y: y + e }, base) - landHeight(terrain, { x, y: y - e }, base);
     n.set(-dx, 2 * e, -dy).normalize().toArray(out, k * 3);
   }
   return out;
+}
+
+/** The heights along the plot's edge, which are all the land outside depends on. */
+function edgeKey(t: Terrain) {
+  const r = t.res;
+  const h = t.heights;
+  const out: number[] = [];
+  for (let i = 0; i < r; i++) out.push(h[i], h[(r - 1) * r + i], h[i * r], h[i * r + r - 1]);
+  return out.join();
 }

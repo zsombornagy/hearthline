@@ -11,8 +11,10 @@ import { Ground } from './Ground';
 import { House } from './House';
 import { Overlays } from './Overlays';
 import { Pacer } from './Pacer';
+import { Stats } from './Stats';
 
 function World() {
+  const stats = useStore((s) => s.stats);
   const terrain = useStore((s) => s.project.terrain);
   const walls = useStore((s) => s.project.floors[0].walls);
   const houseLevel = useStore((s) => s.project.houseLevel);
@@ -31,6 +33,7 @@ function World() {
       <Overlays terrain={level} />
       <Controller />
       <Effects />
+      {stats && <Stats />}
       {import.meta.env.DEV && <DevHandle />}
     </>
   );

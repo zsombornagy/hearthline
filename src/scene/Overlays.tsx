@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { instantiate, itemDef } from '../catalog/catalog';
 import { add, dist, lerp2, mul } from '../model/geometry';
+import { doorSymbol, doorways, mainEntrance } from '../model/entrance';
 import { supportHeight } from '../model/ground';
 import { openingStyle } from '../model/openings';
 import { findRooms, roomById } from '../model/rooms';
@@ -226,6 +227,45 @@ function StairPlans() {
   );
 }
 
+/**
+ * Door symbols, so doors read from above: each leaf and its swing. Doors to
+ * the outside are drawn in the accent colour, and the main entrance gets an
+ * arrow leading in and a label.
+ */
+function DoorPlans() {
+  const floorIndex = useStore((s) => s.floorIndex);
+  const floor = useStore((s) => s.project.floors[s.floorIndex]);
+  const { doors, main } = useMemo(() => ({ doors: doorways(floor), main: floorIndex === 0 ? mainEntrance(floor) : undefined }), [floor, floorIndex]);
+  const y = floorElevation(floorIndex) + 0.06;
+  const point = (p: Vec2): [number, number, number] => [p.x, y, p.y];
+  return (
+    <>
+      {doors.map((d) =>
+        doorSymbol(d).map((line, i) => (
+          <Line key={`${d.opening.id}${i}`} points={line.map(point)} color={d.out ? ACCENT : '#2b2a27'} lineWidth={d === main ? 2.5 : 1.5} depthTest={false} raycast={() => null} />
+        )),
+      )}
+      {main?.out && <EntranceMark centre={main.centre} out={main.out} y={y} />}
+    </>
+  );
+}
+
+/** An arrow from outside towards the main door, with a label. */
+function EntranceMark({ centre, out, y }: { centre: Vec2; out: Vec2; y: number }) {
+  const from = add(centre, mul(out, 1.6));
+  const to = add(centre, mul(out, 0.45));
+  const side = { x: -out.y * 0.22, y: out.x * 0.22 };
+  const tip = add(to, mul(out, 0.3));
+  const point = (p: Vec2): [number, number, number] => [p.x, y, p.y];
+  return (
+    <>
+      <Line points={[from, to].map(point)} color={ACCENT} lineWidth={3} depthTest={false} raycast={() => null} />
+      <Line points={[add(tip, side), to, add(tip, mul(side, -1))].map(point)} color={ACCENT} lineWidth={3} depthTest={false} raycast={() => null} />
+      <Label at={add(centre, mul(out, 2.1))} y={y} text="Entrance" />
+    </>
+  );
+}
+
 /** A metre grid with quarter-metre lines, laid on the floor being built. */
 function GridOverlay() {
   const floorIndex = useStore((s) => s.floorIndex);
@@ -259,6 +299,7 @@ export function Overlays({ terrain }: { terrain: Terrain }) {
       <SelectionOutline terrain={terrain} />
       {view === 'plan' && <RoomLabels />}
       {view === 'plan' && <StairPlans />}
+      {view === 'plan' && <DoorPlans />}
     </>
   );
 }

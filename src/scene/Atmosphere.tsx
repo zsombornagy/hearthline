@@ -67,14 +67,19 @@ export function Atmosphere() {
   );
 }
 
-/** Every point light costs on every pixel, so the count is capped. */
-const MAX_LIGHTS = { high: 8, low: 4 };
+/**
+ * Every point light costs on every pixel, so the count is capped. It is the
+ * same in both qualities: three.js builds the number of lights into every
+ * shader, so changing it recompiles every material and freezes the page for
+ * seconds.
+ */
+const MAX_LIGHTS = 8;
 
 function ItemLights({ night }: { night: number }) {
   const floors = useStore((s) => s.project.floors);
   const active = useStore((s) => s.floorIndex);
   const all = useStore((s) => s.view === 'walk' || s.exterior);
-  const max = useStore((s) => MAX_LIGHTS[s.quality]);
+  const max = MAX_LIGHTS;
   const lights = floors
     .flatMap((f, index) => (all || index <= active ? f.items.map((item) => ({ item, index, def: itemDef(item.catalogId) })) : []))
     .filter((l) => l.def?.light)

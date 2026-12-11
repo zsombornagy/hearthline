@@ -36,7 +36,9 @@ export function placeItem(
   let p = v(snap(at.x, grid), snap(at.y, grid));
 
   if (def.mount === 'wall') {
-    const hit = nearestWall(floor.walls, at, 0.8);
+    // Deep pieces such as balconies are dragged by their middle, which sits
+    // half their depth out from the wall, so reach that much further.
+    const hit = nearestWall(floor.walls, at, 0.8 + d / 2);
     if (!hit) return null;
     const n = mul(wallNormal(hit.wall), hit.side);
     p = add(hit.point, mul(n, hit.wall.thickness / 2 + d / 2 + 0.002));

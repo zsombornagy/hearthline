@@ -67,6 +67,7 @@ the full list; every key can be rebound there, and your choices are remembered.
 | Floor up / down | `Page Up` / `Page Down` |
 | Walls up / down | `Home` / `End` |
 | Grid, snapping, day or night | `G`, `X`, `L` |
+| Show the frame rate | `` ` `` |
 | Rotate | `Z` / `C` or `,` / `.` |
 | Raise / lower an item | `9` / `0` |
 | Stair width or brush size | `]` / `[` |

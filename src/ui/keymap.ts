@@ -59,6 +59,7 @@ export const ACTIONS: Action[] = [
   a('snap', 'Snapping on or off', 'View', ['KeyX']),
   a('nightDay', 'Day or night', 'View', ['KeyL']),
   a('help', 'Show this list', 'View', ['Shift+Slash', 'F1'], { walk: true }),
+  a('stats', 'Show frame rate', 'View', ['Backquote'], { walk: true }),
 
   a('undo', 'Undo', 'Editing', ['Ctrl+KeyZ']),
   a('redo', 'Redo', 'Editing', ['Ctrl+KeyY', 'Ctrl+Shift+KeyZ']),
@@ -101,7 +102,7 @@ export const codeOf = (combo: string) => combo.split('+').pop()!;
 
 const NAMES: Record<string, string> = {
   ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc', Delete: 'Del', Backspace: 'Bksp', PageUp: 'PgUp', PageDown: 'PgDn',
-  Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']', Equal: '=', Minus: '-', NumpadAdd: 'Num +', NumpadSubtract: 'Num −',
+  Backquote: '`', Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']', Equal: '=', Minus: '-', NumpadAdd: 'Num +', NumpadSubtract: 'Num −',
 };
 /** Short readable name for a combo. */
 export function labelOf(combo: string): string {

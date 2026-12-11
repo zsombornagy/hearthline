@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import * as THREE from 'three';
 import { itemDef } from '../catalog/catalog';
+import { approach, mainEntrance } from '../model/entrance';
 import { findRooms } from '../model/rooms';
 import { EYE, walk, walkerHeight, type Walker } from '../model/walk';
 import { floorElevation, type Terrain } from '../model/types';
@@ -85,27 +86,39 @@ function BuildCamera({ plan }: { plan: boolean }) {
   );
 }
 
-function startingPoint(): { walker: Walker; yaw: number } {
-  const { project, floorIndex, exterior } = useStore.getState();
-  const walls = project.floors[0].walls;
+/**
+ * Where walk mode starts: where it was left in this house; else, on an upper
+ * floor shown on its own, in its largest room; else outside the main
+ * entrance, facing it; else in front of the house.
+ */
+function startingPoint(): { walker: Walker; yaw: number; pitch: number } {
+  const { project, floorIndex, exterior, walkedTo } = useStore.getState();
+  if (walkedTo && project.floors[walkedTo.floor]) {
+    const { yaw, pitch, ...walker } = walkedTo;
+    return { walker, yaw, pitch };
+  }
+  const level = -0.04;
   if (floorIndex > 0 && !exterior) {
     const room = [...findRooms(project.floors[floorIndex].walls)].sort((a, b) => b.area - a.area)[0];
-    if (room) return { walker: { ...room.inner, floor: floorIndex }, yaw: 0 };
+    if (room) return { walker: { ...room.inner, floor: floorIndex }, yaw: 0, pitch: level };
   }
-  if (!walls.length) return { walker: { x: 0, y: 6, floor: 0 }, yaw: 0 };
+  const door = mainEntrance(project.floors[0]);
+  if (door) {
+    const { at, facing } = approach(door, 4.5);
+    return { walker: { ...at, floor: 0 }, yaw: Math.atan2(-facing.x, -facing.y), pitch: level };
+  }
+  const walls = project.floors[0].walls;
+  if (!walls.length) return { walker: { x: 0, y: 6, floor: 0 }, yaw: 0, pitch: level };
   const xs = walls.flatMap((w) => [w.a.x, w.b.x]);
   const maxY = Math.max(...walls.flatMap((w) => [w.a.y, w.b.y]));
-  const front = project.floors[0].openings.find((o) => o.style === 'front');
-  const host = walls.find((w) => w.id === front?.wallId);
-  const x = host && front ? host.a.x + ((host.b.x - host.a.x) * front.offset) / Math.hypot(host.b.x - host.a.x, host.b.y - host.a.y) : (Math.min(...xs) + Math.max(...xs)) / 2;
-  return { walker: { x, y: maxY + 4.5, floor: 0 }, yaw: 0 };
+  return { walker: { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: maxY + 4.5, floor: 0 }, yaw: 0, pitch: level };
 }
 
 function WalkCamera({ terrain }: { terrain: Terrain }) {
   const camera = useRef<THREE.PerspectiveCamera>(null);
   const gl = useThree((s) => s.gl);
   const state = useRef(startingPoint());
-  const look = useRef({ yaw: state.current.yaw, pitch: -0.04 });
+  const look = useRef({ yaw: state.current.yaw, pitch: state.current.pitch });
   const height = useRef<number | null>(null);
 
   useEffect(() => {
@@ -131,6 +144,8 @@ function WalkCamera({ terrain }: { terrain: Terrain }) {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('mousemove', moved);
       if (document.pointerLockElement === el) document.exitPointerLock();
+      // Remember the spot, so walking again carries on from here.
+      useStore.getState().set({ walkedTo: { ...state.current.walker, ...look.current } });
     };
   }, [gl]);
 

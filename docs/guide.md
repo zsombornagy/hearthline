@@ -20,9 +20,18 @@ A walk through everything the app does, in the order you would use it. Press
 
 | View | Key | For |
 | --- | --- | --- |
-| Plan | `1` | Drawing from straight above, with room areas and stair arrows |
+| Plan | `1` | Drawing from straight above, with room areas, stair arrows and door swings |
 | 3D | `2` | Building and furnishing, with the camera free to orbit |
 | Walk | `3` | Walking through at eye height, opening doors as you reach them |
+
+In plan view each door shows its leaf and the arc it swings through. Doors to
+the outside are drawn in orange, and the main entrance has an arrow and an
+**Entrance** label: a front door if there is one, otherwise the widest outside
+door.
+
+Walk mode starts outside the main entrance, facing it, and the next time
+carries on from wherever you left off in that house. In walk mode the mouse
+only looks around: clicks never take you out of it, only `Esc` does.
 
 `T` switches between plan and 3D. In 3D, the walls can be **up**, **cut away**
 (the walls between you and the room drop to stubs), **down**, or you can see the
@@ -45,7 +54,8 @@ place freely (or press `X` to turn snapping off).
 Wherever walls close into a loop, that loop is a room with a floor. Walls
 that cross split each other, so drawing a line through a room makes two rooms.
 
-**Doors** (`O`) and **Windows** (`N`): pick a style, point at a wall and click.
+**Doors** (`O`) and **Windows** (`N`): pick a style from the pictures, point at
+a wall and click.
 They keep clear of corners and of each other. Select one to resize it, swap a
 door's hinge side, or recolour its frame and leaf.
 
@@ -74,7 +84,8 @@ finish or the piece itself.
 
 **Furnish** (`M`): 244 pieces in 18 categories, with a search box. Click
 to place. Large pieces back onto the nearest wall, wall pieces such as
-paintings and TVs hang on the wall you point at, and small things such as
+paintings and TVs hang on the wall you point at (the wall TVs are in Living,
+beside the TV unit), and small things such as
 lamps and vases stand on tables. `Z` and `C` turn the piece, `=` and `-` cycle
 its colours, and `9` and `0` raise or lower it.
 
@@ -111,7 +122,13 @@ and night. At night the lamps you placed light the rooms.
 ![Evening](evening.jpg)
 
 **HQ** turns on soft shading, glow and sharper edges. Turn it off on a slow
-computer.
+computer. Switching takes a moment while the graphics card prepares, and the
+button says so meanwhile.
+
+If the app feels slow somewhere, press `` ` `` (the key left of `1`) to show
+the frame rate in the corner: frames per second, the slowest frame, and how
+much is being drawn. "idle" means nothing is being redrawn, which is normal
+when nothing moves.
 
 ## Your houses
 

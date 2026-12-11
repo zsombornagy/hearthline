@@ -198,7 +198,8 @@ export function Controller() {
 
     const up = (e: PointerEvent) => {
       const s = st();
-      if (e.button === 2 && pressed && !moved(e)) {
+      // In walk mode the mouse only looks around; a stray right click must not leave it.
+      if (e.button === 2 && pressed && !moved(e) && s.view !== 'walk') {
         // A right click without dragging cancels the current action.
         if (start) start = null;
         else s.setTool({ type: 'select' });

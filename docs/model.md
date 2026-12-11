@@ -114,6 +114,17 @@ For the 3D model, `wallPieces` cuts the wall into the solid boxes around its
 openings: a full-height box between openings, and above and below each one a
 box for the lintel and, for windows, the wall under the sill.
 
+### Doors from above
+
+`entrance.ts` reads the doors for the plan view and walk mode. A door is to
+the outside when its wall has a room on one side only, and that tells which
+way is out. The main entrance is a front-door style in an outside wall if
+there is one, else the widest outside door that is not a garage door. Its plan
+symbol is drawn from the same hinge sides as the 3D leaves: each leaf open at
+a right angle into side A of the wall, with the quarter circle its edge
+sweeps; sliding, pocket, barn and garage doors get a line along the opening
+instead. Walk mode starts 4.5 m outside the main entrance, facing it.
+
 ## Stairs
 
 Every staircase rises one storey in 16 steps. `stairs.ts` describes each

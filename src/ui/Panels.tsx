@@ -14,7 +14,7 @@ import { isActive, toolButton, TOOLS } from './tools';
 import { stairLayout } from '../model/stairs';
 import { useGhost } from '../scene/ghost';
 import { StairOptions } from './StairOptions';
-import { useThumbnails } from './thumbnails';
+import { useOpeningThumbnails, useThumbnails } from './thumbnails';
 
 export function ToolRail() {
   const tool = useStore((s) => s.tool);
@@ -98,22 +98,20 @@ function Paint() {
 function Doors() {
   const tool = useStore((s) => s.tool);
   const setTool = useStore((s) => s.setTool);
+  const kind = tool.type === 'opening' ? openingStyle(tool.style).kind : 'door';
+  const styles = OPENING_STYLES.filter((s) => s.kind === kind);
+  const thumb = useOpeningThumbnails(styles);
   if (tool.type !== 'opening') return null;
   return (
-    <>
-      {[openingStyle(tool.style).kind].map((kind) => (
-        <section key={kind}>
-          <div className="list">
-            {OPENING_STYLES.filter((s) => s.kind === kind).map((s) => (
-              <button key={s.id} className={tool.style === s.id ? 'on' : ''} onClick={() => setTool({ type: 'opening', style: s.id })}>
-                <span>{s.name}</span>
-                <small>{s.width.toFixed(2)} × {s.height.toFixed(2)} m</small>
-              </button>
-            ))}
-          </div>
-        </section>
+    <div className="cards">
+      {styles.map((s) => (
+        <button key={s.id} className={tool.style === s.id ? 'on' : ''} onClick={() => setTool({ type: 'opening', style: s.id })} title={`${s.width.toFixed(2)} × ${s.height.toFixed(2)} m`}>
+          {thumb(`opening:${s.id}`) ? <img src={thumb(`opening:${s.id}`)} alt="" /> : <div className="blank" />}
+          <span>{s.name}</span>
+          <small>{s.width.toFixed(2)} × {s.height.toFixed(2)} m</small>
+        </button>
       ))}
-    </>
+    </div>
   );
 }
 

@@ -34,6 +34,15 @@ export interface Brush {
   cover: number;
 }
 
+/** A walker's place and the way they look, in walk mode. */
+export interface WalkSpot {
+  x: number;
+  y: number;
+  floor: number;
+  yaw: number;
+  pitch: number;
+}
+
 export interface State {
   project: Project;
   past: Project[];
@@ -46,10 +55,14 @@ export interface State {
   grid: boolean;
   snapping: boolean;
   help: boolean;
+  /** Show the frame-rate readout. */
+  stats: boolean;
   tool: Tool;
   selection: Selection | null;
   brush: Brush;
   message: string;
+  /** Where walk mode was left in the open house, to carry on from there. */
+  walkedTo: WalkSpot | null;
   /** Apply a change as one undoable step. */
   commit: (fn: (p: Project) => Project) => void;
   /** Remember the current project before a drag; follow with `mutate`. */
@@ -69,7 +82,7 @@ export interface State {
   addFloor: () => void;
   removeTopFloor: () => void;
   setView: (v: ViewMode) => void;
-  set: (patch: Partial<Pick<State, 'wallMode' | 'exterior' | 'quality' | 'brush' | 'message' | 'grid' | 'snapping' | 'help'>>) => void;
+  set: (patch: Partial<Pick<State, 'wallMode' | 'exterior' | 'quality' | 'brush' | 'message' | 'grid' | 'snapping' | 'help' | 'stats' | 'walkedTo'>>) => void;
 }
 
 const QUALITY_KEY = 'hearthline.quality';
@@ -99,10 +112,12 @@ export const useStore = create<State>((set, get) => ({
   grid: false,
   snapping: true,
   help: false,
+  stats: false,
   tool: { type: 'select' },
   selection: null,
   brush: { mode: 'raise', radius: 3, strength: 0.08, cover: 2 },
   message: '',
+  walkedTo: null,
 
   commit: (fn) =>
     set((s) => {
@@ -127,7 +142,7 @@ export const useStore = create<State>((set, get) => ({
       if (!project) return s;
       return { project, future, past: [...s.past, s.project], selection: null, floorIndex: clampFloor(s.floorIndex, project) };
     }),
-  replace: (project) => set({ project, past: [], future: [], floorIndex: 0, selection: null, tool: { type: 'select' } }),
+  replace: (project) => set({ project, past: [], future: [], floorIndex: 0, selection: null, tool: { type: 'select' }, walkedTo: null }),
 
   setTool: (tool) =>
     set((s) => ({

@@ -2,6 +2,23 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.5
+
+- Plan view shows each door's swing; doors to the outside are orange and the
+  main entrance has an arrow and an "Entrance" label.
+- Walk mode starts outside the main entrance, facing it, and carries on from
+  where you left it the next time.
+- A right click in walk mode no longer drops you back into 3D.
+- Balconies and other deep wall pieces follow the mouse when dragged instead
+  of getting stuck.
+- The Doors and Windows panels show a picture of each style.
+- The wall TVs are listed in Living, beside the TV unit.
+- Switching HQ is much quicker (the lamp limit no longer changes with it, so
+  nothing has to be recompiled) and says it is working meanwhile.
+- The garden brushes are much smoother: the land around the plot is no longer
+  rebuilt on every brush step.
+- Press ` to show the frame rate, to find places where the app is slow.
+
 ## 0.3.4
 
 - Documentation brought up to date and explained in more depth: how houses

@@ -50,6 +50,7 @@ const HANDLERS: Record<string, () => void> = {
   snap: () => st().set({ snapping: !st().snapping, message: st().snapping ? 'Snapping off. Hold Alt to snap.' : '' }),
   nightDay: () => st().mutate((p) => ({ ...p, timeOfDay: p.timeOfDay > 7 && p.timeOfDay < 19 ? 21.5 : 14 })),
   help: () => st().set({ help: !st().help }),
+  stats: () => st().set({ stats: !st().stats }),
 
   undo: () => st().undo(),
   redo: () => st().redo(),

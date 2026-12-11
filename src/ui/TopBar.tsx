@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { newHouse, showHouses } from '../library/commands';
 import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
@@ -10,8 +11,21 @@ const WALLS: [WallMode, string][] = [['up', 'Walls up'], ['cutaway', 'Cutaway'],
 
 const clock = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 
+/** Wait for the browser to show what React just drew. */
+const nextPaint = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
 export function TopBar() {
   const s = useStore();
+  const [switching, setSwitching] = useState(false);
+  // The first frame in the new quality prepares its shaders and can take a
+  // few seconds, blocking the page; say so first, and clear it once drawn.
+  const switchQuality = async () => {
+    setSwitching(true);
+    await nextPaint();
+    s.set({ quality: s.quality === 'high' ? 'low' : 'high' });
+    await nextPaint();
+    setSwitching(false);
+  };
   const save = () => saveHouse(s.project, s.project.name);
   const photo = () => {
     const image = takePhoto();
@@ -54,7 +68,10 @@ export function TopBar() {
         ))}
       </div>
       <button title="Keyboard shortcuts (?)" onClick={() => s.set({ help: !s.help })}>Keys</button>
-      <button title="Soft shading, glow, sharper picture and more lamps. Turn off to save power." className={s.quality === 'high' ? 'on' : ''} onClick={() => s.set({ quality: s.quality === 'high' ? 'low' : 'high' })}>HQ</button>
+      <button title="Soft shading, glow and a sharper picture. Turn off to save power." className={s.quality === 'high' ? 'on' : ''} disabled={switching} onClick={switchQuality}>
+        {switching ? 'HQ…' : 'HQ'}
+      </button>
+      {switching && <div className="toast" role="status">{s.quality === 'high' ? 'Turning off HQ…' : 'Preparing HQ: soft shading and glow…'}</div>}
     </header>
   );
 }

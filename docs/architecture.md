@@ -115,10 +115,26 @@ a mesh mounted after the commit, the shadow pass catching up). Things that
 animate, such as camera moves and walls lowering in cutaway, call `wake` every
 frame while they move, so they draw for as long as they last and then stop.
 
+The land around the plot is only rebuilt when the heights along the plot's
+edge change (`edgeKey` in `Ground.tsx`). It used to be rebuilt on every
+brush step inside the plot, about 30 ms each, which made the garden tools
+sluggish.
+
 Rooms are worked out from the walls (`findRooms`) and kept per walls array
 in a `WeakMap`, so the house, the overlays, picking and walking share one
 result and nothing is stored in the project. The project is never changed in
 place, which is what makes the cache safe; the shared result is frozen.
+
+To find what is slow, `` ` `` shows a readout (`scene/Stats.tsx`): frames per
+second, the slowest frame, draw calls and triangles per whole frame (shadow
+maps and HQ effects included), and whether shadows are being redrawn. It
+reads "idle" when nothing is drawn; a readout that stays busy while nothing
+moves points at something waking the scene for no reason.
+
+The number of lamps that can light the scene is fixed at 8 in both
+qualities. three.js builds the number of lights into every shader, so a
+different count per quality used to recompile every material when switching
+HQ, freezing the page for seconds.
 
 Picking tests only visible objects and skips anything tagged
 `userData.noPick`, such as the land beyond the plot, which has tens of
