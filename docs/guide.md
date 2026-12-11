@@ -113,7 +113,10 @@ dug-in house sits in a hollow and a raised one on a mound. Turn it off to
 leave the ground as it is: the house can then be half buried or float.
 
 Trees, hedges, fences, pools, decks and terraces are in Furnish → Garden and
-Pools. In-ground pools cut through the lawn. **Reset the garden** makes the
+Pools. In-ground pools cut through the lawn. A deck or terrace can be sunk
+into the ground: drag its height slider below zero (or press 0) until its top
+is as low as you want, down to just above the grass. That is handy when a
+raised deck stands taller than a house that sits low. **Reset the garden** makes the
 ground flat grass again; it can be undone.
 
 Beyond the plot, the countryside carries on from the plot's edge: a hill you

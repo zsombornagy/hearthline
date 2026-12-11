@@ -1,5 +1,5 @@
 /** Editing commands on the selection and the tools, shared by the panels, the keyboard and the pointer. */
-import { itemDef } from '../catalog/catalog';
+import { itemDef, lowestElevation } from '../catalog/catalog';
 import { uid } from '../model/id';
 import { updateById, withoutId } from '../model/lists';
 import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
@@ -110,7 +110,8 @@ export const MAX_ELEVATION = 2.7;
 export function nudgeElevation(delta: number) {
   const item = selectedItem();
   if (!item) return;
-  const elevation = Math.min(MAX_ELEVATION, Math.max(0, Math.round((item.elevation + delta) * 100) / 100));
+  const def = itemDef(item.catalogId);
+  const elevation = Math.min(MAX_ELEVATION, Math.max(def ? lowestElevation(def) : 0, Math.round((item.elevation + delta) * 100) / 100));
   if (elevation !== item.elevation) changeItem(item.id, { elevation });
 }
 

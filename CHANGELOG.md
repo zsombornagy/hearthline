@@ -2,6 +2,14 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.7
+
+- Decks and terraces can be sunk into the ground: their height goes below
+  zero until the top is just above the grass. A sunk deck stays sunk when you
+  drag it somewhere else.
+- The version number in the top bar is plain text again instead of being
+  squeezed into a box.
+
 ## 0.3.6
 
 - Furniture surfaces look like what they are made of: painted cabinets and

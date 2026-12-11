@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { mergeModel } from './merge';
 import { SCREEN_ITEMS } from './screens';
-import { CATALOG } from './catalog';
+import { CATALOG, itemDef, lowestElevation } from './catalog';
 import { coreBuilders } from './models/core';
 import { craftBuilders } from './models/crafts';
 import { gamingBuilders } from './models/gaming';
@@ -16,6 +16,13 @@ import { utilityBuilders } from './models/utility';
 import { wallBuilders } from './models/wall';
 
 describe('catalogue', () => {
+  it('lets decks sink into the ground but keeps their top just above it', () => {
+    expect(lowestElevation(itemDef('raisedDeck')!)).toBeCloseTo(-0.57);
+    expect(lowestElevation(itemDef('deck')!)).toBeCloseTo(-0.09);
+    expect(lowestElevation(itemDef('sofa')!)).toBe(0);
+    expect(lowestElevation(itemDef('balcony')!)).toBe(0);
+  });
+
   it('has unique ids', () => {
     const seen = new Set<string>();
     const dupes = CATALOG.filter((d) => seen.has(d.id) || !seen.add(d.id)).map((d) => d.id);

@@ -1,4 +1,4 @@
-import { itemDef } from '../catalog/catalog';
+import { itemDef, lowestElevation } from '../catalog/catalog';
 import { materialsIn } from '../materials/materials';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { updateById as patch } from '../model/lists';
@@ -39,7 +39,7 @@ function ItemPanel({ item }: { item: Item }) {
         {def.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={item.variant === i && !item.color ? 'on' : ''} onClick={() => commitFloor((f) => ({ ...f, items: patch(f.items, item.id, { variant: i, color: undefined }) }))} />)}
       </div>
       <ColorField label="Custom colour" value={item.color} onChange={(color, live) => (live ? mutateFloor : commitFloor)((f) => ({ ...f, items: patch(f.items, item.id, { color }) }))} />
-      <Range label="Height above floor" value={item.elevation} min={0} max={2.7} step={0.01} unit=" m" onChange={(elevation) => mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { elevation }) }))} />
+      <Range label={lowestElevation(def) < 0 ? 'Height (below the ground when negative)' : 'Height above floor'} value={item.elevation} min={lowestElevation(def)} max={2.7} step={0.01} unit=" m" onChange={(elevation) => mutateFloor((f) => ({ ...f, items: patch(f.items, item.id, { elevation }) }))} />
       <div className="row">
         <button onClick={() => rotateSelection(Math.PI / 4)}>Rotate 45°</button>
         <button onClick={duplicateSelection}>Duplicate</button>

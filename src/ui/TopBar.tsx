@@ -37,7 +37,7 @@ export function TopBar() {
       <div className="brand">
         <Icon name="logo" />
         <span>Hearthline</span>
-        <small className="version" title={COMMIT ? `Build ${COMMIT}` : undefined}>v{VERSION}</small>
+        <small className="build" title={COMMIT ? `Build ${COMMIT}` : undefined}>v{VERSION}</small>
       </div>
       <input className="title" aria-label="House name" value={s.project.name} onChange={(e) => s.mutate((p) => ({ ...p, name: e.target.value }))} />
       <div className="group">

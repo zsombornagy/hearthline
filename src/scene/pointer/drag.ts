@@ -60,8 +60,9 @@ export function dragTo(drag: Drag, at: Vec2, free: boolean) {
       items: updateById(f.items, id, (i) => {
         const def = itemDef(i.catalogId);
         const next = def && placeItem(f, def, itemDef, p, i.rot, { free, ignoreId: id, ceiling: WALL_HEIGHT });
-        // Things on walls keep the height they were given.
-        return next ? { ...i, ...next, elevation: def.mount === 'wall' ? i.elevation : next.elevation } : i;
+        // Things on walls keep the height they were given, and so does a deck sunk into the ground.
+        const keep = def?.mount === 'wall' || (i.elevation < 0 && next?.elevation === 0);
+        return next ? { ...i, ...next, elevation: keep ? i.elevation : next.elevation } : i;
       }),
     }));
   }

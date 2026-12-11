@@ -19,6 +19,9 @@ export interface ItemDef extends Footprint {
   build: (color: string) => THREE.Group;
 }
 
+/** How far a piece may be sunk below where it stands: decks can go into the ground until their top is just above it. */
+export const lowestElevation = (def: ItemDef) => (def.mount === 'floor' && def.walkable ? -Math.max(0, def.walkable - 0.03) : 0);
+
 const WOODS = ['#a87f55', '#4a3526', '#d4bd98', '#26262a'];
 const FABRICS = ['#8d9aa0', '#b98d6a', '#5f6e58', '#3d4b63', '#d8d0c2', '#8c4a3c'];
 const CABINETS = ['#e9e6de', '#44564c', '#2f3d4f', '#b9a58a'];
