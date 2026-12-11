@@ -25,7 +25,17 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .topbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 650; letter-spacing: 0.02em; color: var(--accent); }
 .brand span { color: var(--text); }
-.brand .build { font-weight: 400; font-size: 11px; color: var(--dim); letter-spacing: 0; }
+.brand .build { font: inherit; font-weight: 400; font-size: 11px; color: var(--dim); letter-spacing: 0; background: none; border: 0; padding: 2px 4px; position: relative; cursor: pointer; }
+.brand .build:hover { color: var(--text); }
+/* A dot until the changes for this version have been looked at. */
+.brand .build.unseen::after { content: ''; position: absolute; top: 0; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.keys.news { width: min(680px, calc(100% - 32px)); }
+.keys.news h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.news .current { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.news ul { margin: 0 0 6px; padding-left: 18px; color: var(--dim); line-height: 1.5; }
+.news li { margin: 3px 0; }
+.news strong { color: var(--text); font-weight: 600; }
+.news code { font: 11px ui-monospace, monospace; background: var(--raised); border-radius: 4px; padding: 1px 4px; }
 .title { background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 5px 8px; width: 140px; min-width: 0; }
 .title:hover, .title:focus { border-color: var(--line); outline: none; }
 .group { display: flex; gap: 4px; }

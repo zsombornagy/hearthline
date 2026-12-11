@@ -3,6 +3,7 @@ import { newHouse, showHouses } from '../library/commands';
 import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
 import { download, fileName, saveHouse } from './files';
+import { useWhatsNew } from './changelog';
 import { Icon } from './icons';
 import { COMMIT, VERSION } from '../version';
 
@@ -17,6 +18,7 @@ const nextPaint = () => new Promise<void>((done) => requestAnimationFrame(() => 
 export function TopBar() {
   const s = useStore();
   const [switching, setSwitching] = useState(false);
+  const { unseen, show: showNews } = useWhatsNew();
   // The first frame in the new quality prepares its shaders and can take a
   // few seconds, blocking the page; say so first, and clear it once drawn.
   const switchQuality = async () => {
@@ -37,7 +39,9 @@ export function TopBar() {
       <div className="brand">
         <Icon name="logo" />
         <span>Hearthline</span>
-        <small className="build" title={COMMIT ? `Build ${COMMIT}` : undefined}>v{VERSION}</small>
+        <button className={`build${unseen ? ' unseen' : ''}`} onClick={() => showNews(true)} title={`What's new${unseen ? ' since you last looked' : ''}${COMMIT ? ` · build ${COMMIT}` : ''}`}>
+          v{VERSION}
+        </button>
       </div>
       <input className="title" aria-label="House name" value={s.project.name} onChange={(e) => s.mutate((p) => ({ ...p, name: e.target.value }))} />
       <div className="group">

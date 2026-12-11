@@ -2,6 +2,7 @@ import { Scene } from './scene/Scene';
 import { FloorBar } from './ui/FloorBar';
 import { BackupReminder, Houses } from './ui/Houses';
 import { Inspector } from './ui/Inspector';
+import { WhatsNew } from './ui/WhatsNew';
 import { KeyHelp } from './ui/KeyHelp';
 import { Panel, ToolRail } from './ui/Panels';
 import { TopBar } from './ui/TopBar';
@@ -26,6 +27,7 @@ export function App() {
         )}
         <FloorBar />
         <KeyHelp />
+        <WhatsNew />
         <Houses />
         <BackupReminder />
       </main>

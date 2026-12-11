@@ -298,7 +298,14 @@ upgrade step, so every saved house still opens.
 
 Each change bumps the version in `package.json` and gets a line in
 `CHANGELOG.md`; the version shows next to the name in the top bar, so anyone
-can tell which version they are using. Pushing to `main` runs the GitHub
+can tell which version they are using. Clicking it opens the "What's new"
+window (`ui/WhatsNew.tsx`), which shows `CHANGELOG.md` itself, bundled at
+build time (`ui/changelog.ts` imports it with `?raw` and splits it at each
+`## version` heading). Only bullet points, `**bold**` and `` `code` `` are
+drawn, so keep entries to those. A dot on the version marks a version whose
+changes this browser has not opened yet (`hearthline.seenVersion` in
+localStorage). A test checks that the changelog's newest entry is the version
+in `package.json`, so a bump without an entry fails the build. Pushing to `main` runs the GitHub
 Actions workflow in `.github/workflows/deploy.yml`: it installs, runs the unit
 tests, builds, and publishes `dist/` to GitHub Pages. A failing test stops the
 release.

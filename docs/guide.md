@@ -8,7 +8,9 @@ A walk through everything the app does, in the order you would use it. Press
 ## The screen
 
 - **Top bar:** your houses, saving, undo, the time of day, how walls are shown,
-  and the three views.
+  and the three views. Click the version number next to the name to see
+  **what's new**; an orange dot on it means there are changes you have not
+  looked at yet.
 - **Left rail:** the building tools. Each shows its key underneath.
 - **Left panel:** the choices for the tool you picked, such as furniture or
   finishes.

@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.4.1
+
+- Click the version number in the top bar to see what's new: every change,
+  newest first. An orange dot on it means there are changes you have not
+  looked at yet.
+
 ## 0.4.0
 
 - Sit down in walk mode: press Space by a chair, sofa, stool, bench or
