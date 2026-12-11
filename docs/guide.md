@@ -72,7 +72,7 @@ finish or the piece itself.
 
 ## Furnishing
 
-**Furnish** (`M`): about 240 pieces in 18 categories, with a search box. Click
+**Furnish** (`M`): 244 pieces in 18 categories, with a search box. Click
 to place. Large pieces back onto the nearest wall, wall pieces such as
 paintings and TVs hang on the wall you point at, and small things such as
 lamps and vases stand on tables. `Z` and `C` turn the piece, `=` and `-` cycle
@@ -94,8 +94,14 @@ against the garden, from 3 m dug in to 6 m up. **Sit on the ground** sets it to
 the height of the ground under it. With **Level the ground around the house**
 on, the ground meets the house and slopes back to the garden around it, so a
 dug-in house sits in a hollow and a raised one on a mound. Turn it off to
-leave the ground as it is: the house can then be half buried or float. Trees, hedges, fences, pools, decks and terraces are in
-Furnish → Garden and Pools. In-ground pools cut through the lawn.
+leave the ground as it is: the house can then be half buried or float.
+
+Trees, hedges, fences, pools, decks and terraces are in Furnish → Garden and
+Pools. In-ground pools cut through the lawn. **Reset the garden** makes the
+ground flat grass again; it can be undone.
+
+Beyond the plot, the countryside carries on from the plot's edge: a hill you
+raise at the edge continues outside and settles into gentle rolling hills.
 
 ## Light
 
@@ -117,7 +123,9 @@ picture of each.
 
 - **New house**, **Sample house** and **Open file…** each start another house.
   They never replace the one you had open, which stays in the list.
-- Click a house to open it. Each house has its own undo history.
+- Click a house to open it. Its picture updates as you build. Undo only goes
+  back within the house you have open; switching houses starts a fresh undo
+  history, and earlier versions cover the rest.
 - The **•••** menu on a house renames it (or double-click its name), shows its
   earlier versions, copies it, downloads it as a file, or moves it to the trash.
 
@@ -129,6 +137,9 @@ Hearthline keeps a copy of each house every ten minutes while you build, and
 each time a house is opened. Recent copies are kept closely, older ones thinned
 out: the last of each hour for two days, the last of each day for three
 months, and the last of each month for good.
+
+Open them from **•••** → **Earlier versions…** on a house. They are grouped by
+day, newest first, each with a picture of how the house looked.
 
 **Go back to this** puts the house back the way it was. What it was just before
 is kept as a version too, so going back can itself be undone. **Copy** opens the

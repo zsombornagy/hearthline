@@ -12,7 +12,10 @@ A `Project` (`types.ts`) is plain data:
 
 ```
 Project
-├── name, version, timeOfDay
+├── name, version       the house's name and its format version (storage.md)
+├── timeOfDay           hour of the day, for the sun and the lamps
+├── houseLevel          how far the house sits above the plot's zero, in metres
+├── levelGround         whether the ground is levelled to meet the house
 ├── floors[]            one per storey, ground first (up to 4)
 │   ├── walls[]         line segments with a thickness and a finish per side
 │   ├── openings[]      doors and windows, each on one wall
@@ -23,8 +26,15 @@ Project
 └── terrain             a height and ground-cover grid for the plot
 ```
 
-Lengths are metres. Plan coordinates are `x` and `y`; in 3D, plan `y` becomes
-world `z`. A storey is 2.8 m of wall on a 0.2 m slab.
+Lengths are metres and angles radians, except a roof's pitch, in degrees.
+Plan coordinates are `x` and `y`; in 3D, plan `y` becomes world `z` and
+heights are `y`. A storey is 2.8 m of wall on a 0.2 m slab, so floors are 3 m
+apart, and the ground floor stands 12 cm above the ground.
+
+Everything is plain JSON-ready data with string ids, so a house saves as it is
+and an edit is a function from one house to the next (see
+[architecture.md](architecture.md#state-and-undo)). Things that can be worked
+out from the walls, such as rooms, are not stored.
 
 ## Walls form a graph; rooms are its faces
 
@@ -32,6 +42,11 @@ Walls are never stored overlapping or crossing. `addWall` in `walls.ts` splits
 the new wall and any existing wall wherever they cross or touch, and skips
 parts that run along an existing wall. So the walls always form a planar
 graph: wall ends are its points, walls its edges.
+
+Small tolerances keep the graph clean. Wall ends are rounded to the
+millimetre; an end within 1 cm of another wall counts as touching it, so it
+splits that wall there; pieces shorter than 2 cm left by a split are dropped;
+and a wall shorter than 20 cm is not drawn at all.
 
 ![Two walls drawn across each other become four](images/wall-split.svg)
 
@@ -46,6 +61,14 @@ whenever they change:
    room inside a hall still leaves the hall its floor.
 
 ![The sample house's ground floor: walls, their ends, and the rooms found between them](images/rooms.svg)
+
+Rooms are needed all the time: to draw floors, to tell indoors from outdoors
+when placing a tree or walking, to pick a room under the pointer. Rather than
+store them and keep them in step with the walls, `findRooms` remembers its
+answer for each walls array in a `WeakMap`. A floor's walls array is only
+replaced when a wall changes, so every part of the app asking about the same
+walls shares one result, and the browser forgets it when that array is no
+longer used. The result is frozen, since it is shared.
 
 Because a room is found rather than stored, its floor finish cannot hang off
 an id. A `roomStyle` pins a finish to a point inside the room instead, and the
@@ -76,12 +99,20 @@ move that would squash a wall to nothing is refused.
 ## Doors and windows
 
 An opening is a position along one wall (`offset` from wall end `a` to its
-centre), with a width, height and sill. `fitOpening` keeps it clear of the
-wall's ends and of other openings, sliding it to the nearest place that fits,
-or refusing it if that is more than its own width away. When a wall is split,
-each opening moves to the piece it sits on, and is dropped if no piece is long
-enough. `wallPieces` then cuts the wall into the solid boxes around its
-openings for the 3D model.
+centre), with a width, height and sill (the height of its bottom edge above
+the floor; 0 for doors). Its `style` names one of the 27 door and window
+designs in `openings.ts`, which decide its frame, glazing and leaves; `flip`
+swaps the side a door opens to.
+
+`fitOpening` keeps an opening clear of the wall's ends (8 cm plus half the
+wall's thickness, so it never cuts into the corner of the wall it meets) and
+of other openings, sliding it to the nearest place that fits, or refusing it
+if that is more than its own width away. When a wall is split, each opening
+moves to the piece it sits on, and is dropped if no piece is long enough.
+
+For the 3D model, `wallPieces` cuts the wall into the solid boxes around its
+openings: a full-height box between openings, and above and below each one a
+box for the lintel and, for windows, the wall under the sill.
 
 ## Stairs
 
@@ -125,17 +156,42 @@ lawn and the ground-floor slab.
 
 ## Roofs
 
-A roof is a rectangle with a ridge along its length, resting on the walls of
-one floor. `roof.ts` builds gable, hip, shed and flat shapes from the pitch
-and overhang; the eaves drop below the wall top by the overhang, so the slope
-passes through the top of the wall. "Roof this floor automatically" covers the
-bounding box of that floor's walls.
+A roof is a rectangle, turned by `rot`, resting on top of the walls of one
+floor (`floorIndex`). Its ridge runs along its `width`; to turn the ridge the other way, swap width and depth or turn the roof. `roof.ts`
+works out the sloped surfaces and the upright gable ends for each type:
+
+| Type | Shape |
+| --- | --- |
+| gable | Two slopes meeting at the ridge, with upright triangular gable ends |
+| hip | Four slopes: the ends slope too, so the ridge is shorter than the roof |
+| shed | One slope, high along one long side, with the walls filled up to meet it |
+| flat | A slab just above the walls |
+
+`pitch` is the slope in degrees, so a steeper roof is taller. The eaves reach
+out by `overhang` past the walls and drop by as much as the slope falls over
+that distance, so the roof surface passes exactly through the top edge of the
+walls. "Roof this floor automatically" covers the bounding box of that
+floor's walls; an L-shaped house needs one roof per wing, as roofs do not
+merge into one another.
 
 ## The garden
 
-The plot is a 60 m square with heights and a ground cover (grass, soil, gravel
-or paving) at every 50 cm (`terrain.ts`). Brushes raise, lower, smooth or
-flatten the heights with a soft falloff, or paint the cover. Things outdoors stand on the terrain.
+The plot is a 60 m square centred on the plan's origin, stored as a grid of
+121 × 121 points, one every 50 cm (`terrain.ts`). Each point has a height
+(kept between −3 m and 6 m) and a ground cover: grass, soil, gravel or
+paving. Between points, heights are blended (bilinear), and the 3D ground
+blends the covers' textures by how much of each the nearby points have, so
+paths have soft edges.
+
+A brush stroke changes every point within its radius, most at the centre and
+fading smoothly to nothing at the edge (a cosine falloff). Raise and lower add
+or take away height; smooth moves each point towards the average of its
+neighbours; flatten pulls points towards the house's level; surface sets the
+cover. In-ground pools are cut out of the lawn in the ground's shader rather
+than out of the grid, so a pool can be moved without touching the terrain.
+
+Furniture outdoors on the ground floor (trees, fences, garden chairs) stands
+on the terrain at its position; indoors, things stand on the floor.
 
 The house sits at `houseLevel` above the plot's zero. Rather than move the
 house, `levelledTerrain` in `ground.ts` measures the terrain from the house's
@@ -152,8 +208,24 @@ and both take their normals from the same heights, so there is no seam.
 
 ## Walking
 
-`walk.ts` moves a walker 25 cm across with eyes 1.62 m up. Walls stop it
-except through doorways, and so does solid furniture standing on the floor.
-It climbs stairs by the height of the step underfoot, changing floor at the
-top and bottom, and walks out onto decks, terraces and balconies at their
-height.
+`walk.ts` moves a walker 50 cm wide (a 25 cm radius) with eyes 1.62 m above
+whatever it stands on. Each step works out where the walker can go, rather
+than letting it pass through and pushing it back:
+
+- **Walls** push the walker back to its radius from their faces. A door is
+  the only way through: the walker may cross a wall where a door is, with
+  25 cm to spare on each side, so you walk through the middle of the doorway
+  rather than clipping its frame. Windows do not count.
+- **Furniture** standing on the floor blocks the walker the same way, by its
+  footprint. Rugs, things on tables, and pieces on walls or ceilings do not,
+  nor does anything raised more than 1 m, and a few floor pieces such as a
+  swim ring are marked not solid in the catalogue.
+- **Stairs**: stepping onto the bottom step starts climbing that stair. While
+  on it, the walker's height follows the step underfoot, and walls beside the
+  stair still stop it, on both floors once its head is above the ceiling. It
+  cannot step off the side, where the railings are, or rise more than 35 cm
+  in one step, which is what stops it walking up over a banister. At the top
+  edge it arrives on the floor above; walking off the bottom, it is back on
+  the floor below.
+- **Outdoors**, the walker follows the terrain, and steps up onto decks,
+  terraces and balconies up to 55 cm above it, walking on their tops.

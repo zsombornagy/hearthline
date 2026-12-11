@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.3.4
+
+- Documentation brought up to date and explained in more depth: how houses
+  are saved, versioned, checked and upgraded; how undo, picking, dragging and
+  keys work; how walls, openings, roofs, the garden and walking are modelled.
+
 ## 0.3.3
 
 - Rooms are worked out once per change of walls and shared, instead of again

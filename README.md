@@ -20,13 +20,13 @@ garden, then walk through it.
 
 - **Building:** room and wall tools with snapping to wall ends, the grid and straight 0°/45°/90° lines; drag a wall to move it and the walls joined to it stretch along
 - **Doors and windows:** 27 styles, including arched, round, barn, pocket, sliding and garage doors; resizable, sliding along walls
-- **Finishes:** 60 photographed and generated floor, wall and roof materials with normal and roughness maps
+- **Finishes:** 62 photographed and generated floor, wall, roof and ground materials with normal and roughness maps
 - **Colours:** tint any wall side or floor, and recolour furniture, door leaves, frames and handrails with a palette or a free colour picker
-- **Furnishing:** about 240 items in 18 categories with colour options, from living, dining and bedroom furniture to kids' rooms for every age, plants, music and rehearsal gear, craft workshops (pottery wheel, kiln, loom), gaming and retro computers; wall snapping, things to hang on walls (TVs, art, shelves) and stacking on tables
+- **Furnishing:** 244 items in 18 categories with colour options, from living, dining and bedroom furniture to kids' rooms for every age, plants, music and rehearsal gear, craft workshops (pottery wheel, kiln, loom), gaming and retro computers; wall snapping, things to hang on walls (TVs, art, shelves) and stacking on tables
 - **Pools, terraces and balconies:** in-ground pools that cut the lawn or the floor, hot tubs, decks and stone terraces, and balconies hung on any storey that you can walk out onto
 - **Multiple floors:** straight, L, U and spiral staircases with open or closed steps and post, spindle, cable, glass or solid railings; railings on each side can be switched on or off and are left off along walls automatically; stairs snap to walls, check that they fit, and cut and rail their own openings in the floor above
 - **Roofs:** gable, hip, shed and flat, with adjustable pitch and overhang
-- **Garden:** terrain sculpting, ground surfaces, planting and outdoor furniture
+- **Garden:** terrain sculpting, ground surfaces, planting and outdoor furniture; set the house's level to dig it in or raise it, and the countryside beyond the plot follows the garden's edge
 - **Views:** top-down plan with room areas, 3D with wall cutaway, and first-person walking with collision, stairs and opening doors
 - **Lighting:** time of day, sun shadows, working lamps, ambient occlusion and bloom
 - **Houses:** keep as many houses as you like, each autosaved in the browser with a picture; go back to earlier versions from minutes, days or months ago; a trash you have to empty yourself; download one house or back up all of them in one file ([how they are stored](docs/storage.md))
@@ -81,9 +81,9 @@ the full list; every key can be rebound there, and your choices are remembered.
 ## Documentation
 
 - [Using Hearthline](docs/guide.md): every tool, and keeping your houses safe
-- [How it is put together](docs/architecture.md): layers, data flow, tests
-- [How the house is modelled](docs/model.md): walls, rooms, stairs, roofs
-- [How houses are stored](docs/storage.md): the browser database and file formats
+- [How it is put together](docs/architecture.md): layers, how a change flows through them, undo, drawing on demand, pointer tools, keys, tests, releasing
+- [How the house is modelled](docs/model.md): walls, rooms, doors and windows, stairs, furniture, roofs, the garden, walking
+- [How houses are stored](docs/storage.md): the browser database, autosave, versions, trash, file formats and upgrading them
 
 ## How it is put together
 

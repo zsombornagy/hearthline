@@ -32,7 +32,7 @@ three.js or the browser, so it is all unit-tested in Node.
 | --- | --- |
 | `src/model` | The house format (`types.ts`) and everything computed from it: the wall graph, rooms, openings, stairs, roofs, terrain, furniture placement, walking. Upgrades for old files are in `migrate.ts`. See [model.md](model.md). |
 | `src/store` | `store.ts` holds the open house, its undo history, the active tool, view and selection. `actions.ts` has the edits that more than one place uses: delete, turn, duplicate, copy and paste, stairs. |
-| `src/library` | Every house in the browser. `library.ts` is the logic, `db.ts` the IndexedDB tables, `session.ts` connects the open house to it (autosave, versions, pictures), and `commands.ts` has what the Houses window does. |
+| `src/library` | Every house in the browser. `library.ts` is the logic, `db.ts` the IndexedDB tables, `session.ts` connects the open house to it (autosave, versions, pictures), `commands.ts` has what the Houses window does, and `retention.ts` and `reminder.ts` decide which versions to keep and when to suggest a backup. |
 | `src/scene` | The 3D scene. `House.tsx` turns floors into meshes, `builders.ts` builds walls, openings, stairs and roofs, `Overlays.tsx` draws previews and selection outlines, `Cameras.tsx` the three cameras, and `pointer/` turns mouse input into edits. |
 | `src/catalog` | Furniture: `catalog.ts` lists every piece with its size and colours, `models/` builds them from boxes and cylinders with the helpers in `kit.ts`. |
 | `src/materials` | Floor, wall, roof and ground finishes: photographed textures from `public/assets`, and patterns painted in code. |
@@ -60,7 +60,15 @@ Say someone drags a sofa.
 ## State and undo
 
 `store.ts` keeps the open house as one immutable `Project`, with the states
-before it in `past` and undone ones in `future` (80 steps).
+before it in `past` and undone ones in `future` (80 steps). Nothing in a
+project is ever changed in place: an edit builds a new project that shares
+every unchanged part with the old one. That makes undo cheap (`past` holds
+whole projects, but they share almost all their objects), lets React skip
+everything whose object did not change, and lets caches key on objects (see
+rooms below).
+
+There are two ways to change the house, depending on whether the change is
+one step or many:
 
 | Call | Use |
 | --- | --- |
@@ -68,6 +76,21 @@ before it in `past` and undone ones in `future` (80 steps).
 | `checkpoint()` then `mutate(fn)` | A drag or a slider: one undo step for many changes |
 | `commitFloor` / `mutateFloor` | The same, for the active floor |
 | `replace(project)` | Open another house, with a fresh history |
+
+A click is one call:
+
+```ts
+commitFloor((f) => addRectangleRoom(f, a, b)); // undo removes the room
+```
+
+A drag or a slider changes the house dozens of times but should undo in one
+step, so it saves the starting state once and then changes without
+recording:
+
+```ts
+checkpoint();                                          // when the drag starts moving
+mutate((p) => ({ ...p, houseLevel: 1.2 }));            // on every move
+```
 
 When walls change, `commitFloor` carries each room's floor finish over to the
 rooms that replaced it (`keepFloors` in `model/rooms.ts`), so splitting a room
@@ -98,29 +121,62 @@ result and nothing is stored in the project. The project is never changed in
 place, which is what makes the cache safe; the shared result is frozen.
 
 Picking tests only visible objects and skips anything tagged
-`userData.noPick`, such as the land beyond the plot.
-Furniture models merge their meshes by material (`catalog/merge.ts`), so a
-chair is a few draw calls rather than dozens.
+`userData.noPick`, such as the land beyond the plot, which has tens of
+thousands of triangles and can never be clicked.
+
+Furniture models are built from many small boxes and cylinders, then merged
+(`catalog/merge.ts`): parts sharing a material become one mesh, so a chair is
+a few draw calls rather than dozens. Parts that cast or receive shadows
+differently, are hidden, or are drawn in a set order are kept apart, and so is
+any named group that moves on its own, such as a door leaf.
 
 ## Pointer tools
 
 `scene/pointer/` splits pointer handling into:
 
-- `picking.ts`: what is under the pointer, as a plan point on the active floor
-  or terrain, or as a tagged object.
-- `preview.ts`: the ghost each tool shows before you click.
+- `picking.ts`: what is under the pointer. It casts a ray from the camera
+  through the pointer and answers three kinds of question: the plan point on
+  the active floor's level (or on the terrain, outdoors on the ground floor);
+  the nearest tagged object, where the innermost tag wins so a door is picked
+  before the wall it is in; and the room under the pointer, ignoring anything
+  standing in it.
+- `preview.ts`: the ghost each tool shows before you click: the wall about to
+  be drawn, the piece about to be placed, the stair in red where it would not
+  fit. Ghosts live in their own small store (`scene/ghost.ts`), so moving the
+  pointer redraws the preview without touching the house or its history.
 - `drag.ts`: moving selected furniture, stairs, roofs, openings and walls.
-- `Controller.tsx`: the events, and what a click does with each tool.
+  Each kind of object knows how it follows the pointer; furniture, for
+  instance, goes through `model/placement.ts` again so it still backs onto
+  walls and stands on tables while dragged.
+- `Controller.tsx`: the pointer events, and what a click does with each tool.
+
+A press only becomes a drag after the pointer has moved 5 pixels, so a click
+with a slightly shaky hand selects rather than nudges. The undo checkpoint is
+taken at that moment, not on the press, so a plain click adds nothing to the
+history. A right click without dragging cancels: it stops a wall run or a
+rectangle, and otherwise goes back to the Select tool; a right drag orbits the
+camera as usual.
 
 What a click actually changes is in the model (`model/edits.ts`,
-`model/walls.ts`, `model/storeys.ts`), where it is tested.
+`model/walls.ts`, `model/storeys.ts`), where it is tested in Node. The
+controller only works out where the click was and which edit to call.
 
 ## Keys
 
-`ui/keymap.ts` lists every action with its default keys; people can rebind
-them in the `?` window and the choices are kept in localStorage.
-`ui/shortcuts.ts` runs the actions. Labels in the toolbar and hints ask the
-keymap for the current key, so they follow rebinding.
+`ui/keymap.ts` lists every action once (`ACTIONS`): its id, label, group and
+default keys. Keys are stored by physical position (`KeyZ`, `Digit9`), so the
+layout is the same on any keyboard language. People can rebind any action in
+the keys window (the **Keys** button, or `?`); only the changes are kept, in
+localStorage under `hearthline.keys.v1`, so new actions in later versions get
+their default keys.
+
+`ui/shortcuts.ts` runs the actions. It ignores keys while you type in a text
+field, and while the Houses window is open it only listens for `Esc`. Movement
+keys (`WASD`, `Q`, `E`) are not actions that fire once: the keymap keeps a set
+of keys held down (`held`), and the cameras read it every frame.
+
+Labels in the toolbar, the hints at the bottom and the furniture panel ask the
+keymap for the current key (`keyFor`), so they follow rebinding.
 
 ## Tests
 
@@ -132,10 +188,23 @@ Firefox with real mouse events, uses every building tool (rooms, walls, doors,
 windows, furniture, dragging and undo, paint, eyedropper, stairs, roofs,
 garden, delete) and checks what each changed in the house, and that the house
 list gets pictures from the 3D view. Run it after changing anything in
-`scene/`; how to set it up is at the top of the file.
+`scene/`:
 
-`scripts/docs-screenshots.mjs` drives the app in a browser to take the
-pictures of the Houses window in these docs.
+```bash
+npm run dev                                   # in one terminal
+npm i --no-save playwright-core && npx playwright-core install firefox
+node scripts/check-tools.mjs                  # prints ok or FAIL per check
+```
+
+It uses Firefox because Playwright's Firefox draws WebGL without a graphics
+card, which also makes it work on a server; there, run it under `xvfb-run`
+with `HEADED=1`.
+
+Two more scripts make the pictures in these docs:
+`scripts/docs-screenshots.mjs` photographs the Houses window in a running app,
+and `scripts/docs-diagrams.mjs` draws the wall, room and stair diagrams in
+[model.md](model.md) from the model code itself, so they show what the code
+really does.
 
 ## Adding things
 
@@ -156,5 +225,12 @@ upgrade step, so every saved house still opens.
 ## Releasing
 
 Each change bumps the version in `package.json` and gets a line in
-`CHANGELOG.md`; the version shows next to the name in the top bar. Pushing to
-`main` tests, builds and publishes the site to GitHub Pages.
+`CHANGELOG.md`; the version shows next to the name in the top bar, so anyone
+can tell which version they are using. Pushing to `main` runs the GitHub
+Actions workflow in `.github/workflows/deploy.yml`: it installs, runs the unit
+tests, builds, and publishes `dist/` to GitHub Pages. A failing test stops the
+release.
+
+If the house format changed, remember that an open tab of the old version
+refuses houses saved by the new one and asks to reload (see
+[storage.md](storage.md#the-house-format-project)).
