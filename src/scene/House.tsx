@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { colorOf, instantiate, itemDef } from '../catalog/catalog';
+import { instantiate, itemDef } from '../catalog/catalog';
 import { partOnly } from '../catalog/parts';
 import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
@@ -10,7 +10,7 @@ import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
 import { findRooms, roomFloorMaterial, roomFloorTint, roomId, wallRoomSides, type Room } from '../model/rooms';
 import { poolOutline, poolRects } from '../model/pools';
-import { terrainHeight } from '../model/terrain';
+import { groundHeight } from '../model/ground';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Roof, type Stair, type Terrain, type Vec2, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
@@ -140,7 +140,9 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
   const def = itemDef(item.catalogId);
   const object = useMemo(() => def && instantiate(def, item.variant, { color: item.color, parts: item.parts }), [def, item.variant, item.color, item.parts]);
   const pointed = usePartHint((s) => (s.item === item.id ? s.part : null));
-  const lit = useMemo(() => def && pointed && partOnly(def, colorOf(def, item.variant, item.color), pointed, LIT), [def, pointed, item.variant, item.color]);
+  const lit = useMemo(() => def && pointed && partOnly(def, pointed, LIT), [def, pointed]);
+  const houseLevel = useStore((s) => s.project.houseLevel);
+  const surroundings = useStore((s) => s.project.surroundings);
   const group = useRef<THREE.Group>(null);
   const host = useMemo(() => {
     // Balconies stay put when the wall they hang on is cut away.
@@ -155,7 +157,7 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
   // Flush ceiling fittings would float in mid-air once the room is opened up.
   if (!object || (open && def!.id === 'ceilingLight')) return null;
   const outside = index === 0 && !rooms.some((r) => pointInPolygon(item, r.polygon));
-  const ground = outside ? terrainHeight(terrain, item) - floorElevation(0) : 0;
+  const ground = outside ? groundHeight({ houseLevel, surroundings }, terrain, item) - floorElevation(0) : 0;
   const scale: [number, number, number] = item.size ? [item.size[0] / def!.size[0], 1, item.size[1] / def!.size[2]] : [1, 1, 1];
   return (
     <group ref={group} position={[item.x, ground + item.elevation + (def!.mount === 'rug' ? 0.004 : 0), item.y]} rotation={[0, -item.rot, 0]} userData={{ pick: { kind: 'item', id: item.id, floor: index } }}>

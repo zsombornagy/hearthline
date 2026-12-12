@@ -6,11 +6,10 @@ import { instantiate, itemDef } from '../catalog/catalog';
 import { sizeOf } from '../model/placement';
 import { add, dist, lerp2, mul } from '../model/geometry';
 import { doorSymbol, doorways, mainEntrance } from '../model/entrance';
-import { supportHeight } from '../model/ground';
+import { groundHeight, supportHeight } from '../model/ground';
 import { openingStyle } from '../model/openings';
 import { findRooms, roomById } from '../model/rooms';
 import { stairLayout, toWorld } from '../model/stairs';
-import { terrainHeight } from '../model/terrain';
 import { floorElevation, STOREY, WALL_HEIGHT, type ItemLook, type Stair, type Terrain, type Vec2 } from '../model/types';
 import { wallLength } from '../model/walls';
 import { useStore } from '../store/store';
@@ -174,7 +173,7 @@ function GhostView({ terrain }: { terrain: Terrain }) {
       const points = Array.from({ length: 49 }, (_, i) => {
         const a = (i / 48) * Math.PI * 2;
         const p = { x: ghost.at.x + Math.cos(a) * ghost.radius, y: ghost.at.y + Math.sin(a) * ghost.radius };
-        return [p.x, terrainHeight(terrain, p) + 0.08, p.y] as [number, number, number];
+        return [p.x, groundHeight(useStore.getState().project, terrain, p) + 0.08, p.y] as [number, number, number];
       });
       return <Line points={points} color={ACCENT} lineWidth={2} />;
     }

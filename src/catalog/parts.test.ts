@@ -30,6 +30,40 @@ describe('furniture parts', () => {
     }
   }, 60000);
 
+  it('builds the same shape in every colour, so colours can share it', () => {
+    const shape = (d: (typeof CATALOG)[number], c: string) => {
+      const root = d.build(c);
+      root.updateMatrixWorld(true);
+      return meshes(root).map((o) => {
+        const { min, max } = new THREE.Box3().setFromObject(o);
+        return [...min.toArray(), ...max.toArray(), o.geometry.getAttribute('position').count].map((n) => Math.round(n * 1e4)).join();
+      });
+    };
+    for (const d of CATALOG) {
+      const first = shape(d, d.variants[0]);
+      for (const c of [...d.variants.slice(1), '#12ab34']) expect(shape(d, c), `${d.id} ${c}`).toEqual(first);
+    }
+  }, 60000);
+
+  it('draws each colour with its own materials on one shared geometry', () => {
+    const sofa = itemDef('sofa')!;
+    const geometries = new Set<THREE.BufferGeometry>();
+    for (let i = 10; i < 40; i++) {
+      const made = instantiate(sofa, 0, { color: `#aa00${i}` });
+      meshes(made).forEach((o) => geometries.add(o.geometry));
+      expect(meshes(made).map(color)).toContain(`#aa00${i}`);
+    }
+    expect(geometries.size).toBeLessThan(10);
+  });
+
+  it('gives every mesh the material it is built with, in all colours', () => {
+    for (const d of CATALOG) for (const c of [...d.variants, '#12ab34']) {
+      // Made-up materials are new each time, so compare what they look like.
+      const looks = (root: THREE.Object3D) => [...new Set(meshes(root).flatMap((o) => o.material).map((m) => JSON.stringify([m.type, (m as THREE.MeshStandardMaterial).color?.getHexString(), (m as THREE.MeshStandardMaterial).roughness, m.side])))].sort();
+      expect(looks(instantiate(d, 0, { color: c })), `${d.id} ${c}`).toEqual(looks(d.build(c)));
+    }
+  }, 60000);
+
   it('tells a table top from its legs though both are the same wood', () => {
     const names = partsOf(itemDef('diningTable')!, '#a87f55').map((p) => p.name);
     expect(names).toContain('Top');

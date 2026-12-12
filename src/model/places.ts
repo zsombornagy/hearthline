@@ -13,7 +13,7 @@ const hash = (i: number, j: number) => {
 };
 const ease = (t: number) => t * t * (3 - 2 * t);
 /** 0 at `from`, 1 at `to`, smooth between. */
-const ramp = (from: number, to: number, x: number) => ease(Math.min(1, Math.max(0, (x - from) / (to - from))));
+export const ramp = (from: number, to: number, x: number) => ease(Math.min(1, Math.max(0, (x - from) / (to - from))));
 
 /** Smooth value noise between −1 and 1. */
 function valueNoise(x: number, y: number) {

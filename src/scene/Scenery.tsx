@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { textureSet } from '../materials/materials';
 import { grow, type Growth, type Place, type SceneryKind } from '../model/places';
-import { edgeKey, landHeight } from '../model/surround';
+import { drawnHeight, edgeKey } from '../model/surround';
 import type { Terrain } from '../model/types';
 import { useStore } from '../store/store';
 import { wake } from './render';
@@ -175,7 +175,8 @@ function geometryOf(kind: SceneryKind) {
 
 /**
  * Things between the camera and the plot shrink away, so a forest opens up
- * on the side it is looked at from. Off in walk mode, where you are in it.
+ * on the side it is looked at from. Off in walk mode, where you are in it,
+ * and in the plan, where nothing is in the way.
  */
 const opening = { openView: { value: 1 } };
 /** Blades are lit from above on both sides; everything else is shaded as it is turned. */
@@ -223,7 +224,7 @@ function Grove({ place, growth, terrain, edge, base }: { place: Place; growth: G
   useMemo(() => {
     const o = new THREE.Object3D();
     plants.forEach((p, i) => {
-      o.position.set(p.x, landHeight(terrain, p, base, place.id) - 0.03, p.y);
+      o.position.set(p.x, drawnHeight(terrain, p, base, place.id) - 0.03, p.y);
       o.rotation.y = p.turn;
       o.scale.setScalar(p.size);
       o.updateMatrix();
@@ -262,10 +263,10 @@ function Water({ water, half, base }: { water: NonNullable<Place['water']>; half
 }
 
 export function Scenery({ place, terrain, base }: { place: Place; terrain: Terrain; base: number }) {
-  const walking = useStore((s) => s.view === 'walk');
+  const orbiting = useStore((s) => s.view === 'orbit');
   const edge = useMemo(() => edgeKey(terrain), [terrain]);
-  opening.openView.value = walking ? 0 : 1;
-  useEffect(() => wake(), [place, walking]);
+  opening.openView.value = orbiting ? 1 : 0;
+  useEffect(() => wake(), [place, orbiting]);
   return (
     <>
       {place.water && <Water water={place.water} half={terrain.size / 2} base={base} />}

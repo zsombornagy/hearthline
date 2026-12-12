@@ -5,7 +5,7 @@ import { createFloor, createProject } from '../model/project';
 import { findRooms, paintRoom, roomFloorMaterial } from '../model/rooms';
 import { MAX_FLOORS } from '../model/types';
 import { drawWall } from '../model/edits';
-import { changeStair, copySelection, cycleVariant, duplicateSelection, nudgeElevation, pasteClipboard, remove, rotateSelection } from './actions';
+import { changeStair, copySelection, cycleVariant, duplicateSelection, nudgeElevation, pasteClipboard, pickVariant, remove, rotateSelection } from './actions';
 import { useStore } from './store';
 
 const s = () => useStore.getState();
@@ -143,6 +143,13 @@ describe('editing the selection', () => {
     expect(floor().items).toEqual([]);
     pasteClipboard();
     expect(s().tool).toEqual({ type: 'item', catalogId: 'sofa', variant: 0 });
+  });
+
+  it('keeps the colours of the parts of a copied piece when another ready-made colour is picked', () => {
+    const parts = { 'wood-main': { color: '#ff0000' } };
+    s().setTool({ type: 'item', catalogId: 'sofa', variant: 0, look: { color: '#123456', parts } });
+    pickVariant(2);
+    expect(s().tool).toEqual({ type: 'item', catalogId: 'sofa', variant: 2, look: { color: undefined, parts } });
   });
 
   it('asks for furniture to be selected before copying', () => {

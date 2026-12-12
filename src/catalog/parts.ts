@@ -9,8 +9,8 @@
  */
 import * as THREE from 'three';
 import type { ItemPart } from '../model/types';
+import { colouredModels, meshesOf, type Model } from './coloured';
 import { ceramic, fabric, glass, glowing, matte, metal, painted, patterned, pile, recoloured, twoSided, wood, type Made } from './kit';
-import { mergeModel } from './merge';
 
 interface Finish {
   id: string;
@@ -59,14 +59,7 @@ const KINDS: Record<Made['kind'], { name: string; finish?: string }> = {
   pattern: { name: 'Patterned' },
 };
 
-const meshesOf = (root: THREE.Object3D) => {
-  const list: THREE.Mesh[] = [];
-  root.traverse((o) => void (o instanceof THREE.Mesh && list.push(o)));
-  return list;
-};
 const madeOf = (o: THREE.Mesh): Made | undefined => (Array.isArray(o.material) ? undefined : o.material.userData.made);
-
-type Model = { id: string; build: (color: string) => THREE.Group };
 
 /** Two colours no model uses itself. */
 const PROBES = ['#5b3c71', '#92b417'];
@@ -195,22 +188,14 @@ function metricUV(o: THREE.Mesh) {
   o.geometry.setAttribute('metric', out);
 }
 
-const labelled = new Map<string, THREE.Group>();
 /** The model in this colour with `userData.part` on its meshes, which are merged part by part. */
-function labelledModel(def: Model, color: string) {
-  const key = `${def.id}:${color}`;
-  let model = labelled.get(key);
-  if (!model) {
-    const { ids } = partLabels(def);
-    model = def.build(color);
-    meshesOf(model).forEach((o, i) => {
-      o.userData.part = ids[i];
-      if (!(o instanceof THREE.InstancedMesh)) metricUV(o);
-    });
-    labelled.set(key, mergeModel(model));
-  }
-  return model;
-}
+const labelledModel = colouredModels((meshes, def) => {
+  const { ids } = partLabels(def);
+  meshes.forEach((o, i) => {
+    o.userData.part = ids[i];
+    if (!(o instanceof THREE.InstancedMesh)) metricUV(o);
+  });
+});
 
 const metric = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** The same geometry, sharing its data, mapped in metres. */
@@ -246,7 +231,7 @@ function dress(o: THREE.Mesh, part: ItemPart) {
 
 /** A copy of the model with some of its parts changed. Parts it does not have are ignored. */
 export function dressedModel(def: Model, color: string, parts: Record<string, ItemPart>): THREE.Group {
-  const model = labelledModel(def, color).clone(true);
+  const model = labelledModel(def, color);
   for (const o of meshesOf(model)) {
     const part = parts[o.userData.part];
     if (part) dress(o, part);
@@ -255,8 +240,8 @@ export function dressedModel(def: Model, color: string, parts: Record<string, It
 }
 
 /** Only the meshes of one part, all in one material: for showing which part is meant. */
-export function partOnly(def: Model, color: string, id: string, material: THREE.Material): THREE.Group {
-  const model = labelledModel(def, color).clone(true);
+export function partOnly(def: Model, id: string, material: THREE.Material): THREE.Group {
+  const model = labelledModel(def, PROBES[0]);
   for (const o of meshesOf(model)) {
     if (o.userData.part !== id) o.visible = false;
     o.material = material;
@@ -275,36 +260,37 @@ export interface Part {
   finish?: string;
 }
 
-const lists = new Map<string, Part[]>();
+const sizes = new WeakMap<THREE.BufferGeometry, number>();
+/** How much of the piece a mesh is, remembered for all its colours. */
+function sizeOf(o: THREE.Mesh) {
+  let size = sizes.get(o.geometry);
+  if (size === undefined) sizes.set(o.geometry, (size = area(boxOf(o).getSize(new THREE.Vector3()))));
+  return size;
+}
+
 /** The parts of a piece in this colour: its own colour first, then the largest. */
 export function partsOf(def: Model, color: string): Part[] {
-  const key = `${def.id}:${color}`;
-  let list = lists.get(key);
-  if (!list) {
-    const model = labelledModel(def, color);
-    model.updateMatrixWorld(true);
-    const found = new Map<string, { made: Made; size: number }>();
-    for (const o of meshesOf(model)) {
-      const id: string | undefined = o.userData.part;
-      const made = madeOf(o);
-      if (!id || !made) continue;
-      const entry = found.get(id) ?? { made, size: 0 };
-      entry.size += area(boxOf(o).getSize(new THREE.Vector3()));
-      found.set(id, entry);
-    }
-    const main = (id: string) => (id.includes('-main') ? 1 : 0);
-    const roles = partLabels(def).names;
-    const names = new Map<string, number>();
-    list = [...found]
-      .sort(([a, x], [b, y]) => main(b) - main(a) || y.size - x.size)
-      .map(([id, { made }]) => {
-        const { finish } = KINDS[made.kind];
-        const name = roles.get(id) ?? KINDS[made.kind].name;
-        const n = (names.get(name) ?? 0) + 1;
-        names.set(name, n);
-        return { id, name: n > 1 ? `${name} ${n}` : name, color: made.color, finish };
-      });
-    lists.set(key, list);
+  const model = labelledModel(def, color);
+  model.updateMatrixWorld(true);
+  const found = new Map<string, { made: Made; size: number }>();
+  for (const o of meshesOf(model)) {
+    const id: string | undefined = o.userData.part;
+    const made = madeOf(o);
+    if (!id || !made) continue;
+    const entry = found.get(id) ?? { made, size: 0 };
+    entry.size += sizeOf(o);
+    found.set(id, entry);
   }
-  return list;
+  const main = (id: string) => (id.includes('-main') ? 1 : 0);
+  const roles = partLabels(def).names;
+  const names = new Map<string, number>();
+  return [...found]
+    .sort(([a, x], [b, y]) => main(b) - main(a) || y.size - x.size)
+    .map(([id, { made }]) => {
+      const { finish } = KINDS[made.kind];
+      const name = roles.get(id) ?? KINDS[made.kind].name;
+      const n = (names.get(name) ?? 0) + 1;
+      names.set(name, n);
+      return { id, name: n > 1 ? `${name} ${n}` : name, color: made.color, finish };
+    });
 }

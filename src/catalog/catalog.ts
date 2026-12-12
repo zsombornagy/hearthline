@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { Footprint, Mount } from '../model/placement';
 import type { SeatSpec } from '../model/seats';
 import type { ItemLook } from '../model/types';
-import { mergeModel } from './merge';
+import { colouredModels } from './coloured';
 import { dressedModel } from './parts';
 import { builders } from './builders';
 
@@ -306,7 +306,7 @@ const ALIASES: Record<string, string> = { tableFootball: 'foosball' };
 export const itemDef = (id: string) => byId.get(ALIASES[id] ?? id);
 export const CATEGORIES = [...new Set(CATALOG.map((d) => d.category))];
 
-const prototypes = new Map<string, THREE.Group>();
+const plainModel = colouredModels();
 /** The colour a piece is built in: its custom one, or that of its variant. */
 export const colorOf = (def: ItemDef, variant: number, custom?: string) => custom ?? def.variants[variant % def.variants.length];
 
@@ -314,8 +314,5 @@ export const colorOf = (def: ItemDef, variant: number, custom?: string) => custo
 export function instantiate(def: ItemDef, variant: number, look: ItemLook = {}): THREE.Group {
   const color = colorOf(def, variant, look.color);
   if (look.parts && Object.keys(look.parts).length) return dressedModel(def, color, look.parts);
-  const key = `${def.id}:${color}`;
-  let proto = prototypes.get(key);
-  if (!proto) prototypes.set(key, (proto = mergeModel(def.build(color))));
-  return proto.clone(true);
+  return plainModel(def, color);
 }

@@ -116,9 +116,15 @@ export function nudgeElevation(delta: number) {
   if (elevation !== item.elevation) changeItem(item.id, { elevation });
 }
 
+/** Another ready-made colour for the piece about to be placed; a copied one keeps the colours of its parts. */
+export function pickVariant(variant: number) {
+  const { tool, setTool } = st();
+  if (tool.type === 'item') setTool({ ...tool, variant, look: tool.look && { ...tool.look, color: undefined } });
+}
+
 /** Next or previous colour of the selected piece, or of the one about to be placed. */
 export function cycleVariant(direction: number) {
-  const { tool, setTool } = st();
+  const { tool } = st();
   const item = selectedItem();
   const current = item ?? (tool.type === 'item' ? tool : undefined);
   const def = current && itemDef(current.catalogId);
@@ -126,7 +132,7 @@ export function cycleVariant(direction: number) {
   const n = def.variants.length;
   const variant = (((current.variant + direction) % n) + n) % n;
   if (item) changeItem(item.id, { variant, color: undefined });
-  else if (tool.type === 'item') setTool({ ...tool, variant, look: tool.look && { ...tool.look, color: undefined } });
+  else pickVariant(variant);
 }
 
 // ── Keyboard turns and sizes ──────────────────────────────────────────────

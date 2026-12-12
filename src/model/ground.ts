@@ -1,6 +1,7 @@
 import { projectOnSegment } from './geometry';
 import { findRooms, roomAt, type Room } from './rooms';
-import { terrainHeight, vertexPosition } from './terrain';
+import { drawnHeight } from './surround';
+import { vertexPosition } from './terrain';
 import { BASE, floorElevation, type Floor, type Project, type Terrain, type Vec2 } from './types';
 
 /** Ground within this distance of the outer walls is level with the house. */
@@ -46,8 +47,11 @@ export function groundLevelUnder(terrain: Terrain, ground: Floor): number {
   return Math.round(under[Math.floor(under.length / 2)] * 20) / 20;
 }
 
+/** Height of the ground at p, on the plot or beyond it; `terrain` is the levelled one. */
+export const groundHeight = (house: Pick<Project, 'houseLevel' | 'surroundings'>, terrain: Terrain, p: Vec2) => drawnHeight(terrain, p, -house.houseLevel, house.surroundings);
+
 /** World height that something standing at p on a floor rests on. */
 export function supportHeight(project: Project, floorIndex: number, p: Vec2, rooms: readonly Room[], terrain: Terrain) {
-  if (floorIndex === 0 && !roomAt(rooms, p)) return terrainHeight(terrain, p);
+  if (floorIndex === 0 && !roomAt(rooms, p)) return groundHeight(project, terrain, p);
   return project.floors[floorIndex] ? floorElevation(floorIndex) : BASE;
 }

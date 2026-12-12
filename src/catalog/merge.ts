@@ -34,6 +34,8 @@ export function mergeModel<T extends THREE.Object3D>(root: T): T {
     merged.visible = meshes[0].visible;
     merged.renderOrder = meshes[0].renderOrder;
     merged.userData.part = meshes[0].userData.part;
+    // Which of the original meshes went in; see coloured.ts.
+    merged.userData.from = meshes.flatMap((m) => m.userData.from ?? []);
     for (const m of meshes) {
       m.removeFromParent();
       m.geometry.dispose();

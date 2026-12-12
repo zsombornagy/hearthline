@@ -7,7 +7,7 @@ import { approach, mainEntrance } from '../model/entrance';
 import { pointInPolygon } from '../model/geometry';
 import { findRooms } from '../model/rooms';
 import { LYING_EYE, seatInFront, SITTING_EYE, yawOf, type SeatSpot } from '../model/seats';
-import { terrainHeight } from '../model/terrain';
+import { groundHeight } from '../model/ground';
 import { EYE, walk, walkerHeight, type Walker } from '../model/walk';
 import { floorElevation, type Project, type Terrain } from '../model/types';
 import { useStore } from '../store/store';
@@ -122,7 +122,7 @@ function startingPoint(): { walker: Walker; yaw: number; pitch: number } {
 /** Height of an item's base: on the ground outside, on its floor inside, as House.tsx draws it. */
 function baseOf(project: Project, floor: number, item: SeatSpot['item'], terrain: Terrain) {
   const outside = floor === 0 && !findRooms(project.floors[0].walls).some((r) => pointInPolygon(item, r.polygon));
-  return (outside ? terrainHeight(terrain, item) : floorElevation(floor)) + item.elevation;
+  return (outside ? groundHeight(project, terrain, item) : floorElevation(floor)) + item.elevation;
 }
 
 /** One swing back and forth, in seconds, and how far it goes once going. */

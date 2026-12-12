@@ -7,6 +7,7 @@ import { groundLevelUnder } from '../model/ground';
 import { PLACES, placeOf } from '../model/places';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
 import { HOUSE_LEVELS } from '../model/types';
+import { pickVariant } from '../store/actions';
 import { useStore, type Tool } from '../store/store';
 import { Icon } from './icons';
 import { keyFor, useKeymap } from './keymap';
@@ -73,7 +74,7 @@ function Furnish() {
       </div>
       {current && current.variants.length > 1 && (
         <div className="variants">
-          {current.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={tool.type === 'item' && tool.variant === i ? 'on' : ''} onClick={() => setTool({ type: 'item', catalogId: current.id, variant: i })} />)}
+          {current.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={tool.type === 'item' && tool.variant === i && !tool.look?.color ? 'on' : ''} onClick={() => pickVariant(i)} />)}
         </div>
       )}
     </>

@@ -2,6 +2,18 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.5.1
+
+- Dragging in the colour picker is quicker and no longer fills up memory.
+- A copied piece keeps the colours and finishes of its parts when you pick
+  another ready-made colour for it.
+- Trees and plants next to the plot no longer disappear in the plan view.
+- In walk mode your feet stay on the ground in the desert and the mountains,
+  and plants there no longer float or sink in.
+- Digging at the edge of the garden no longer leaves the water outside hanging
+  in the air.
+- Furniture put outside the plot stands on the land there.
+
 ## 0.5.0
 
 - Colour and texture every part of a piece of furniture on its own: select it

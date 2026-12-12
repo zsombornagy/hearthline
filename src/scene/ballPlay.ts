@@ -10,7 +10,7 @@ import { pointInPolygon } from '../model/geometry';
 import { updateById } from '../model/lists';
 import { sizeOf } from '../model/placement';
 import { findRooms } from '../model/rooms';
-import { terrainHeight } from '../model/terrain';
+import { groundHeight } from '../model/ground';
 import { floorElevation, type Project, type Terrain, type Vec2 } from '../model/types';
 import { onFloor, useStore } from '../store/store';
 
@@ -89,7 +89,7 @@ function place(scene: THREE.Scene, project: Project, floor: number, id: string, 
   const group = meshOf(scene, id);
   if (!group) return;
   const outside = floor === 0 && !findRooms(project.floors[0].walls).some((r) => pointInPolygon(ball, r.polygon));
-  group.position.set(ball.x, outside ? terrainHeight(terrain, ball) - floorElevation(0) : 0, ball.y);
+  group.position.set(ball.x, outside ? groundHeight(project, terrain, ball) - floorElevation(0) : 0, ball.y);
   // Roll the model round its centre, in the group's own turned frame.
   const model = group.children[0];
   const dx = ball.x - before.x;

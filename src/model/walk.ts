@@ -4,8 +4,8 @@ import { sizeOf, type Footprint } from './placement';
 import { findRooms, roomAt } from './rooms';
 import { arrivalEdge, stairHeightAt, stairLayout, toLocal } from './stairs';
 import { placeOf } from './places';
-import { landHeight, outside } from './surround';
-import { terrainHeight } from './terrain';
+import { groundHeight } from './ground';
+import { outside } from './surround';
 import { floorElevation, STOREY, type Project, type Stair, type Terrain, type Vec2 } from './types';
 import { wallLength } from './walls';
 
@@ -144,11 +144,11 @@ export function walkerHeight(project: Project, w: Walker, terrain: Terrain, look
   if (w.floor === 0 && !roomAt(findRooms(project.floors[0].walls), w)) {
     const deck = deckAt(project.floors[0], w, lookup);
     // Outdoor things stand on the ground at their centre, like ItemView draws them.
-    if (deck) return Math.max(terrainHeight(terrain, w), terrainHeight(terrain, deck.item) + deck.item.elevation + deck.top);
+    if (deck) return Math.max(groundHeight(project, terrain, w), groundHeight(project, terrain, deck.item) + deck.item.elevation + deck.top);
     // Beyond the plot the land has its own shape, and water comes up to the chest.
     const base = -project.houseLevel;
     const { water } = placeOf(project.surroundings);
-    const land = landHeight(terrain, w, base, project.surroundings);
+    const land = groundHeight(project, terrain, w);
     return outside(terrain, w) > 2 && water ? Math.max(land, base + water.level - 1.1) : land;
   }
   return floorElevation(w.floor);

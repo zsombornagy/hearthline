@@ -228,7 +228,10 @@ height over the next 2.2 m.
 Beyond the plot, the land is not stored but worked out from it
 (`surround.ts`): it starts at the height of the plot's edge, so a hill at the
 edge carries on outside, then fades over about 25 m into the shape of the
-chosen surroundings, out to 320 m. `places.ts` describes each one with
+chosen surroundings, out to 320 m. Where there is water, land next to a hole
+dug at the edge climbs back above it within 1.5 m. Walking, plants and
+furniture use `drawnHeight`, the height of the triangles on screen, rather
+than the exact shape, which can be metres off at a crest. `places.ts` describes each one with
 functions of the position: the height of the land, its ground colours, where
 there is water and what grows there. Everything comes from a fixed noise
 pattern, so it is the same every time and only the name is saved. To add one,
