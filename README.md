@@ -118,6 +118,8 @@ Each push to `main` then tests, builds and publishes the site.
 - Roof sections are rectangles and do not merge into one another
 - Could add scanned furniture models and HDRI skies
 
+The full list is in [docs/ideas.md](docs/ideas.md).
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
