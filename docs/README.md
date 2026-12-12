@@ -10,4 +10,4 @@
 The pictures in `images/` come from two scripts: `scripts/docs-diagrams.mjs`
 draws the model diagrams from the code, and `scripts/docs-screenshots.mjs`
 photographs the Houses window. The 3D renders directly in `docs/` are the
-ones the main README shows.
+ones the main README shows, and `surroundings.jpg` in the guide.

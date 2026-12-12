@@ -40,7 +40,7 @@ export function previewAt(picker: Picker, start: Vec2 | null, free: boolean): Gh
       if (!def) return null;
       const at = def.mount === 'wall' ? (picker.wallPoint() ?? raw) : raw;
       const placement = placeItem(floor, def, itemDef, at, useGhost.getState().rotation, { free, ceiling: WALL_HEIGHT });
-      return placement && { type: 'item', catalogId: def.id, variant: tool.variant, placement };
+      return placement && { type: 'item', catalogId: def.id, variant: tool.variant, look: tool.look, placement };
     }
     case 'opening': {
       const style = openingStyle(tool.style);

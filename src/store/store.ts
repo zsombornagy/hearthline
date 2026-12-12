@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createProject } from '../model/project';
 import type { BrushMode } from '../model/terrain';
 import { addStorey, removeTopStorey } from '../model/storeys';
-import { MAX_FLOORS, type Floor, type Project } from '../model/types';
+import { MAX_FLOORS, type Floor, type ItemLook, type Project } from '../model/types';
 import { keepFloors } from '../model/rooms';
 
 export type Tool =
@@ -10,7 +10,7 @@ export type Tool =
   | { type: 'wall' }
   | { type: 'room' }
   | { type: 'opening'; style: string }
-  | { type: 'item'; catalogId: string; variant: number }
+  | { type: 'item'; catalogId: string; variant: number; look?: ItemLook }
   | { type: 'paint'; material: string; target: 'wall' | 'floor' }
   | { type: 'stair' }
   | { type: 'roof' }

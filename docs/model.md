@@ -14,6 +14,7 @@ A `Project` (`types.ts`) is plain data:
 Project
 ├── name, version       the house's name and its format version (storage.md)
 ├── timeOfDay           hour of the day, for the sun and the lamps
+├── surroundings        what lies beyond the plot, by name; missing means green hills
 ├── houseLevel          how far the house sits above the plot's zero, in metres
 ├── levelGround         whether the ground is levelled to meet the house
 ├── floors[]            one per storey, ground first (up to 4)
@@ -169,6 +170,15 @@ the size to use everywhere, and the scene stretches the model to it.
 Pools are furniture too; `pools.ts` turns them into rectangles that cut the
 lawn and the ground-floor slab.
 
+An item can give single parts a look of their own in `parts`, by part id: a
+`color`, a `finish`, or both. Models do not list their parts; `catalog/parts.ts`
+works them out. It tells meshes apart by material, and the bigger ones by shape
+too, so a table's top and legs are two parts of the same wood. An id is made of
+the material, its colour (`main` for the piece's own) and the size in
+centimetres, such as `wood-main-4x95x180`, so it does not depend on the order a
+model is built in. A part id or finish the app does not know is ignored, so
+changing a model's size can drop a part's look but never breaks a house.
+
 ## Roofs
 
 A roof is a rectangle, turned by `rot`, resting on top of the walls of one
@@ -217,8 +227,13 @@ height over the next 2.2 m.
 
 Beyond the plot, the land is not stored but worked out from it
 (`surround.ts`): it starts at the height of the plot's edge, so a hill at the
-edge carries on outside, then fades over about 25 m into rolling hills from a
-fixed noise pattern, out to 320 m. Its grid shares the plot's edge vertices
+edge carries on outside, then fades over about 25 m into the shape of the
+chosen surroundings, out to 320 m. `places.ts` describes each one with
+functions of the position: the height of the land, its ground colours, where
+there is water and what grows there. Everything comes from a fixed noise
+pattern, so it is the same every time and only the name is saved. To add one,
+add an entry to `PLACES`; its tests check that it meets the plot's edge and
+keeps water off the plot. Its grid shares the plot's edge vertices
 and both take their normals from the same heights, so there is no seam.
 
 ## Walking

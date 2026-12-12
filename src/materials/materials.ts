@@ -86,6 +86,12 @@ export const MATERIALS: MaterialDef[] = [
   def('paintFinish', 'Paint', [], 0.6, 0.5, '#f4f4f4', () => T.paintFinish()),
   def('brushed', 'Brushed metal', [], 0.35, 0.3, '#eeeeee', () => T.brushed()),
   def('pile', 'Rug pile', [], 0.3, 1, '#dddddd', () => T.pile()),
+  def('leather', 'Leather', [], 0.5, 0.5, '#8a5a3c', () => T.leather()),
+  def('wicker', 'Wicker', [], 0.24, 0.85, '#b8945f', () => T.wicker()),
+  def('clothStripes', 'Striped cloth', [], 0.32, 1, '#cccccc', () => T.clothStripes()),
+  def('clothChecks', 'Checked cloth', [], 0.32, 1, '#cccccc', () => T.clothChecks()),
+  def('clothDots', 'Dotted cloth', [], 0.36, 1, '#cccccc', () => T.clothDots()),
+  def('clothStars', 'Starry cloth', [], 0.4, 1, '#cccccc', () => T.clothStars()),
 ];
 
 const byId = new Map(MATERIALS.map((m) => [m.id, m]));
@@ -125,7 +131,7 @@ function configure(t: THREE.Texture, scale: number, srgb: boolean) {
 }
 
 /** Furniture surfaces whose detail is too fine for the small texture. */
-const FINE = new Set(['marbleSlab', 'brushed']);
+const FINE = new Set(['marbleSlab', 'brushed', 'clothStars', 'clothDots']);
 
 export function textureSet(id: string): TextureSet {
   let set = textureCache.get(id);

@@ -111,10 +111,19 @@ beside the TV unit), and small things such as
 lamps and vases stand on tables. `Z` and `C` turn the piece, `=` and `-` cycle
 its colours, and `9` and `0` raise or lower it.
 
+Select a piece to change how it looks. The dots at the top are its ready-made
+colours and **Custom colour** sets any other for the whole piece. **Parts** lists
+what it is made of, such as Legs, Top, Cushions, Arms or Wood; point at one and
+it lights up on the piece. Click a part to give it a colour of its own and one
+of 16 finishes, from wood, metal and leather to stripes, stars, glass and
+glowing. Leaves and other patterned parts take a colour only. A dot marks the
+parts you have changed, and **Reset all parts** puts them back. Screens and
+pool water are not parts and stay as they are.
+
 Rugs, play mats and the football pitches can be resized: select one and drag
 its **Width** and **Depth** sliders, from 40% to 250% of the usual size.
 
-`Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste furniture; `Ctrl+D`
+`Ctrl+C`, `Ctrl+X` and `Ctrl+V` copy, cut and paste furniture, its colours included; `Ctrl+D`
 duplicates it.
 
 ![Upstairs](upstairs.jpg)
@@ -124,6 +133,15 @@ duplicates it.
 **Garden** (`J`): raise, lower, smooth or flatten the ground, or surface it with
 soil, gravel or paving. `[` and `]` change the brush size. Flatten pulls the
 ground towards the house's level.
+
+**Surroundings** in the same panel sets what lies beyond the plot: green hills,
+meadow, forest, mountains, beach, lakeside, riverside, wheat field, swamp,
+desert or snow. The sea, lake and river are behind the house of a new plan.
+Snow also covers the lawn on your plot; soil, gravel and paving stay clear.
+From the outside, trees between you and the house make way so it stays in
+view. In walk mode you can walk out into the land and wade into the water.
+
+![Four of the surroundings: forest, mountains, beach and snow](surroundings.jpg)
 
 Under **House** in the same panel, **Level** moves the whole house up or down
 against the garden, from 3 m dug in to 6 m up. **Sit on the ground** sets it to

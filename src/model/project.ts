@@ -29,6 +29,9 @@ const isSize = (x: unknown) => Array.isArray(x) && x.length === 2 && x.every((n)
 /** Absent is fine too. */
 const optional = (check: Check): Check => (x) => x === undefined || check(x);
 
+/** Changed furniture parts, by part id. */
+const isParts = (x: unknown) => isObj(x) && Object.values(x).every((p) => isObj(p) && optional(isStr)(p.color) && optional(isStr)(p.finish));
+
 /** Field checks for each kind of record in a house. */
 const SHAPES = {
   wall: { id: isStr, a: isPt, b: isPt, thickness: between(0, 5), matA: isStr, matB: isStr, tintA: optional(isStr), tintB: optional(isStr) },
@@ -36,7 +39,7 @@ const SHAPES = {
     id: isStr, wallId: isStr, kind: oneOf('door', 'window'), style: isStr, offset: isNum, width: between(0, 20), height: between(0, 10), sill: isNum,
     flip: optional(isBool), frameColor: optional(isStr), leafColor: optional(isStr),
   },
-  item: { id: isStr, catalogId: isStr, x: isNum, y: isNum, rot: isNum, elevation: isNum, variant: isNum, color: optional(isStr), size: optional(isSize) },
+  item: { id: isStr, catalogId: isStr, x: isNum, y: isNum, rot: isNum, elevation: isNum, variant: isNum, color: optional(isStr), size: optional(isSize), parts: optional(isParts) },
   stair: {
     id: isStr, x: isNum, y: isNum, rot: isNum, width: between(0, 5), material: isStr, shape: optional(oneOf('straight', 'l', 'u', 'spiral')),
     mirror: optional(isBool), treads: optional(oneOf('closed', 'open')), guard: optional(oneOf('posts', 'glass', 'solid', 'spindles', 'cable')),
@@ -99,6 +102,7 @@ export function checkProject(raw: unknown): Project {
   if (!isNum(data.timeOfDay)) data.timeOfDay = 14;
   if (!isNum(data.houseLevel)) fail('broken house level');
   if (!isBool(data.levelGround)) fail('broken ground levelling');
+  if (!optional(isStr)(data.surroundings)) fail('broken surroundings');
   if (!isStr(data.name)) data.name = 'My house';
   return data as unknown as Project;
 }

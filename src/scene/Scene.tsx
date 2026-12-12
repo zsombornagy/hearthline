@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { levelledTerrain } from '../model/ground';
+import { placeOf } from '../model/places';
 import { useStore } from '../store/store';
 import { Atmosphere, Effects } from './Atmosphere';
 import { Cameras } from './Cameras';
@@ -11,6 +12,7 @@ import { Ground } from './Ground';
 import { House } from './House';
 import { Overlays } from './Overlays';
 import { Pacer } from './Pacer';
+import { Scenery } from './Scenery';
 import { ScreenShow } from './ScreenShow';
 import { Stats } from './Stats';
 
@@ -19,6 +21,7 @@ function World() {
   const terrain = useStore((s) => s.project.terrain);
   const walls = useStore((s) => s.project.floors[0].walls);
   const houseLevel = useStore((s) => s.project.houseLevel);
+  const place = placeOf(useStore((s) => s.project.surroundings));
   const levelGround = useStore((s) => s.project.levelGround);
   // Everything in the scene measures heights from the house's ground level.
   const level = useMemo(
@@ -29,7 +32,8 @@ function World() {
     <>
       <Cameras terrain={level} />
       <Atmosphere />
-      <Ground terrain={level} base={-houseLevel} />
+      <Ground terrain={level} base={-houseLevel} place={place} />
+      <Scenery place={place} terrain={level} base={-houseLevel} />
       <House terrain={level} />
       <Overlays terrain={level} />
       <Controller />

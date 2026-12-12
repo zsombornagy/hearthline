@@ -2,9 +2,10 @@
 import { itemDef, lowestElevation } from '../catalog/catalog';
 import { uid } from '../model/id';
 import { updateById, withoutId } from '../model/lists';
+import { lookOf } from '../model/looks';
 import { quarterTurn, snapStair, stairProblem } from '../model/stairs';
 import { floorAbove, setFloor } from '../model/storeys';
-import { MAX_FLOORS, type Floor, type Item, type Stair } from '../model/types';
+import { MAX_FLOORS, type Floor, type Item, type ItemLook, type Stair } from '../model/types';
 import { removeWall } from '../model/walls';
 import { useGhost } from '../scene/ghost';
 import { useStore, type Selection } from './store';
@@ -83,7 +84,7 @@ export function changeStair(id: string, change: (s: Stair) => Partial<Stair>, li
 
 // ── Furniture ─────────────────────────────────────────────────────────────
 
-let clipboard: { catalogId: string; variant: number } | null = null;
+let clipboard: { catalogId: string; variant: number; look?: ItemLook } | null = null;
 
 function selectedItem(): Item | undefined {
   const { selection, project, floorIndex } = st();
@@ -96,7 +97,7 @@ const changeItem = (id: string, change: Partial<Item>) => st().commitFloor((f) =
 export function copySelection(cut = false) {
   const item = selectedItem();
   if (!item) return st().set({ message: 'Select a piece of furniture first.' });
-  clipboard = { catalogId: item.catalogId, variant: item.variant };
+  clipboard = { catalogId: item.catalogId, variant: item.variant, look: lookOf(item) };
   if (cut) remove({ kind: 'item', id: item.id });
 }
 
@@ -124,8 +125,8 @@ export function cycleVariant(direction: number) {
   if (!current || !def) return;
   const n = def.variants.length;
   const variant = (((current.variant + direction) % n) + n) % n;
-  if (item) changeItem(item.id, { variant });
-  else if (tool.type === 'item') setTool({ ...tool, variant });
+  if (item) changeItem(item.id, { variant, color: undefined });
+  else if (tool.type === 'item') setTool({ ...tool, variant, look: tool.look && { ...tool.look, color: undefined } });
 }
 
 // ── Keyboard turns and sizes ──────────────────────────────────────────────

@@ -4,6 +4,7 @@ import { materialsIn, swatch, type MaterialDef } from '../materials/materials';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { roofForFloor } from '../model/roof';
 import { groundLevelUnder } from '../model/ground';
+import { PLACES, placeOf } from '../model/places';
 import { createTerrain, GROUND_COVERS, type BrushMode } from '../model/terrain';
 import { HOUSE_LEVELS } from '../model/types';
 import { useStore, type Tool } from '../store/store';
@@ -153,8 +154,28 @@ function Garden() {
       <label className="field">Brush size<input type="range" min={0.5} max={8} step={0.25} value={brush.radius} onChange={(e) => set({ brush: { ...brush, radius: Number(e.target.value) } })} /></label>
       {brush.mode !== 'paint' && <label className="field">Strength<input type="range" min={0.02} max={0.25} step={0.01} value={brush.strength} onChange={(e) => set({ brush: { ...brush, strength: Number(e.target.value) } })} /></label>}
       <button onClick={() => commit((p) => ({ ...p, terrain: createTerrain(p.terrain.size, p.terrain.res) }))}>Reset the garden</button>
+      <Surroundings />
       <HouseLevel />
       <p>Trees, fences and outdoor furniture are in Furnish → Garden.</p>
+    </>
+  );
+}
+
+/** What lies beyond the plot. */
+function Surroundings() {
+  const place = placeOf(useStore((s) => s.project.surroundings));
+  const commit = useStore((s) => s.commit);
+  return (
+    <>
+      <h3>Surroundings</h3>
+      <div className="swatches">
+        {PLACES.map((p) => (
+          <button key={p.id} className={p === place ? 'on' : ''} onClick={() => commit((h) => ({ ...h, surroundings: p.id }))}>
+            <i style={{ background: p.css }} />
+            <span>{p.name}</span>
+          </button>
+        ))}
+      </div>
     </>
   );
 }

@@ -80,6 +80,11 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .variants { display: flex; flex-wrap: wrap; gap: 7px; }
 .variants button { width: 28px; height: 28px; border-radius: 50%; padding: 0; border: 2px solid var(--line); }
 .variants button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.parts { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.parts button { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 5px; font-size: 12px; }
+.parts button.on { background: rgba(226, 172, 90, 0.24); color: var(--text); }
+.parts i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); }
+.parts b { color: var(--accent); line-height: 1; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .swatches button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; font-size: 10px; line-height: 1.15; }
 .swatches i { width: 100%; height: 30px; border-radius: 4px; }

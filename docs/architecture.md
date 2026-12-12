@@ -169,7 +169,16 @@ Furniture models are built from many small boxes and cylinders, then merged
 (`catalog/merge.ts`): parts sharing a material become one mesh, so a chair is
 a few draw calls rather than dozens. Parts that cast or receive shadows
 differently, are hidden, or are drawn in a set order are kept apart, and so is
-any named group that moves on its own, such as a door leaf.
+any named group that moves on its own, such as a door leaf. Only a piece with
+parts of its own look is merged part by part; those share one merged model per
+colour and differ in materials, so trying out colours rebuilds nothing.
+
+What grows around the plot (`scene/Scenery.tsx`) is one instanced mesh per
+kind of plant: at most six extra draw calls and about 140,000 triangles in
+the wheat field, half that in the faster look. Green hills, the default, adds
+nothing. The plants follow only the heights along the plot's edge, so brush
+strokes inside the garden leave them alone. Their shader shrinks those between
+the camera and the plot, except in walk mode.
 
 ## Pointer tools
 

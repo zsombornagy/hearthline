@@ -11,7 +11,7 @@ import { openingStyle } from '../model/openings';
 import { findRooms, roomById } from '../model/rooms';
 import { stairLayout, toWorld } from '../model/stairs';
 import { terrainHeight } from '../model/terrain';
-import { floorElevation, STOREY, WALL_HEIGHT, type Stair, type Terrain, type Vec2 } from '../model/types';
+import { floorElevation, STOREY, WALL_HEIGHT, type ItemLook, type Stair, type Terrain, type Vec2 } from '../model/types';
 import { wallLength } from '../model/walls';
 import { useStore } from '../store/store';
 import { buildStair } from './builders';
@@ -87,12 +87,12 @@ function preview(o: THREE.Object3D) {
   o.castShadow = false;
 }
 
-function GhostItem({ catalogId, variant }: { catalogId: string; variant: number }) {
+function GhostItem({ catalogId, variant, look }: { catalogId: string; variant: number; look?: ItemLook }) {
   const object = useMemo(() => {
-    const o = instantiate(itemDef(catalogId)!, variant);
+    const o = instantiate(itemDef(catalogId)!, variant, look);
     o.traverse(preview);
     return o;
-  }, [catalogId, variant]);
+  }, [catalogId, variant, look]);
   return <primitive object={object} />;
 }
 
@@ -145,7 +145,7 @@ function GhostView({ terrain }: { terrain: Terrain }) {
       return (
         <>
           <group position={[p.x, base, p.y]} rotation={[0, -p.rot, 0]}>
-            <GhostItem catalogId={ghost.catalogId} variant={ghost.variant} />
+            <GhostItem catalogId={ghost.catalogId} variant={ghost.variant} look={ghost.look} />
           </group>
           <Outline size={def.size} position={[p.x, base, p.y]} rot={p.rot} />
         </>

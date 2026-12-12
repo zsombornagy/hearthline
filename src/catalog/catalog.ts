@@ -1,7 +1,9 @@
 import type * as THREE from 'three';
 import type { Footprint, Mount } from '../model/placement';
 import type { SeatSpec } from '../model/seats';
+import type { ItemLook } from '../model/types';
 import { mergeModel } from './merge';
+import { dressedModel } from './parts';
 import { builders } from './builders';
 
 export interface ItemDef extends Footprint {
@@ -305,9 +307,13 @@ export const itemDef = (id: string) => byId.get(ALIASES[id] ?? id);
 export const CATEGORIES = [...new Set(CATALOG.map((d) => d.category))];
 
 const prototypes = new Map<string, THREE.Group>();
+/** The colour a piece is built in: its custom one, or that of its variant. */
+export const colorOf = (def: ItemDef, variant: number, custom?: string) => custom ?? def.variants[variant % def.variants.length];
+
 /** A fresh instance of a catalogue model, sharing geometry with its siblings. */
-export function instantiate(def: ItemDef, variant: number, custom?: string): THREE.Group {
-  const color = custom ?? def.variants[variant % def.variants.length];
+export function instantiate(def: ItemDef, variant: number, look: ItemLook = {}): THREE.Group {
+  const color = colorOf(def, variant, look.color);
+  if (look.parts && Object.keys(look.parts).length) return dressedModel(def, color, look.parts);
   const key = `${def.id}:${color}`;
   let proto = prototypes.get(key);
   if (!proto) prototypes.set(key, (proto = mergeModel(def.build(color))));

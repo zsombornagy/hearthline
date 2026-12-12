@@ -184,7 +184,7 @@ would be read wrongly:
 4. Add a test that an old house still opens, and a row to the table above.
 
 A new optional field that means the same as before when it is missing (as
-`Stair.shape` does: missing means straight) needs no new version, only an
+`Stair.shape` does: missing means straight, or `surroundings`: green hills) needs no new version, only an
 `optional(...)` entry in `SHAPES`.
 
 ## Files

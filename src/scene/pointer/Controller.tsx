@@ -12,6 +12,7 @@ import { addRectangleRoom, drawWall, paintWallFace } from '../../model/edits';
 import { makeRoof } from '../../model/roof';
 import { paintRoom, roomFloorMaterial } from '../../model/rooms';
 import { applyBrush } from '../../model/terrain';
+import { lookOf } from '../../model/looks';
 import type { Vec2 } from '../../model/types';
 import { hostWall, wallSideAt } from '../../model/walls';
 import { addStair, remove } from '../../store/actions';
@@ -42,7 +43,7 @@ function sample(picker: Picker) {
   const f = activeFloor();
   if (pick?.kind === 'item') {
     const item = f.items.find((i) => i.id === pick.id);
-    if (item) return s.setTool({ type: 'item', catalogId: item.catalogId, variant: item.variant });
+    if (item) return s.setTool({ type: 'item', catalogId: item.catalogId, variant: item.variant, look: lookOf(item) });
   }
   const wall = pick && (pick.kind === 'wall' || pick.kind === 'opening') ? hostWall(f, pick.id) : undefined;
   if (wall && pick) {
@@ -118,7 +119,7 @@ export function Controller() {
           if (raw) start = cornerPoint(raw, null, unsnapped(e));
           return;
         case 'item':
-          if (ghost?.type === 'item') s.commitFloor((f) => ({ ...f, items: [...f.items, { id: uid('i'), catalogId: ghost.catalogId, variant: ghost.variant, ...ghost.placement }] }));
+          if (ghost?.type === 'item') s.commitFloor((f) => ({ ...f, items: [...f.items, { id: uid('i'), catalogId: ghost.catalogId, variant: ghost.variant, ...ghost.look, ...ghost.placement }] }));
           return;
         case 'opening':
           if (ghost?.type !== 'opening') return;

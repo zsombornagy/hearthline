@@ -12,6 +12,7 @@ import { useStore } from '../store/store';
 import { Swatches } from './Panels';
 import { StairOptions } from './StairOptions';
 import { ColorField } from './ColorField';
+import { PartsPanel } from './PartsPanel';
 
 function Range({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (n: number) => void }) {
   return (
@@ -45,6 +46,7 @@ function ItemPanel({ item }: { item: Item }) {
         {def.variants.map((c, i) => <button key={c} aria-label={`Colour ${i + 1}`} style={{ background: c }} className={item.variant === i && !item.color ? 'on' : ''} onClick={() => commitFloor((f) => ({ ...f, items: patch(f.items, item.id, { variant: i, color: undefined }) }))} />)}
       </div>
       <ColorField label="Custom colour" value={item.color} onChange={(color, live) => (live ? mutateFloor : commitFloor)((f) => ({ ...f, items: patch(f.items, item.id, { color }) }))} />
+      <PartsPanel key={item.id} item={item} def={def} />
       {def.resizable && (
         <>
           <Range label="Width" value={size[0]} {...span(def.size[0])} step={0.05} unit=" m" onChange={resize(0)} />

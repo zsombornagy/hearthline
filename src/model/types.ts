@@ -36,6 +36,16 @@ export interface Opening {
   leafColor?: string;
 }
 
+/** A change to one part of a piece of furniture. */
+export interface ItemPart {
+  color?: string;
+  /** A finish from catalog/parts.ts. */
+  finish?: string;
+}
+
+/** How a piece looks apart from its ready-made colour. */
+export type ItemLook = Pick<Item, 'color' | 'parts'>;
+
 export interface Item {
   id: string;
   catalogId: string;
@@ -48,6 +58,8 @@ export interface Item {
   variant: number;
   /** A custom colour in place of the chosen variant. */
   color?: string;
+  /** Parts given a colour or finish of their own, by part id; see catalog/parts.ts. */
+  parts?: Record<string, ItemPart>;
   /** Width and depth for pieces that can be resized, such as rugs. */
   size?: [number, number];
 }
@@ -137,6 +149,8 @@ export interface Project {
   terrain: Terrain;
   /** Hour of day, 0–24. */
   timeOfDay: number;
+  /** What lies beyond the plot, see model/places.ts; missing means green hills. */
+  surroundings?: string;
   /**
    * How far the house sits above the plot's zero height, in metres. Below
    * zero digs it in; above lifts it. See src/model/ground.ts.

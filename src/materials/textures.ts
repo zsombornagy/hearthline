@@ -276,6 +276,56 @@ export const pile = (): Pattern => (u, v) => {
   return { c: [k, k, k], h: tufts * 0.7 + clumps * 0.3, r: 1 };
 };
 
+/** Leather: small uneven creases with a soft sheen. */
+export const leather = (): Pattern => (u, v) => {
+  const a = Math.abs(noise(u, v, 48, 48, 111) - 0.5) * 2;
+  const b = Math.abs(noise(u, v, 96, 96, 113) - 0.5) * 2;
+  const crease = Math.min(1, Math.min(a, b) * 5);
+  const k = 206 + crease * 30 + fbm(u, v, 6, 117) * 19;
+  return { c: [k, k, k], h: crease * 0.5, r: 0.8 + (1 - crease) * 0.2 };
+};
+
+/** Woven cane: strands going over and under each other. */
+export const wicker = (n = 12): Pattern => (u, v) => {
+  const x = u * n;
+  const y = v * n;
+  const over = (Math.floor(x) + Math.floor(y)) % 2 === 0;
+  const across = over ? mod(y, 1) : mod(x, 1);
+  const along = over ? mod(x, 1) : mod(y, 1);
+  const round = Math.sin(across * Math.PI) ** 0.6 * (0.6 + 0.4 * Math.sin(along * Math.PI));
+  const k = 120 + round * 125 + (noise(u, v, 90, 90, 121) - 0.5) * 20;
+  return { c: [k, k, k], h: round, r: 0.9 };
+};
+
+/** A cloth print in a paler and a deeper tone of one colour; `inside` says where the deeper one goes. */
+const print = (inside: (u: number, v: number) => boolean): Pattern => {
+  const cloth = weave();
+  return (u, v) => {
+    const t = cloth(u, v);
+    return inside(u, v) ? { ...t, c: shade(t.c, 0.42) } : t;
+  };
+};
+export const clothStripes = (n = 4) => print((u) => mod(u * n, 1) < 0.5);
+export const clothChecks = (n = 4) => print((u, v) => mod(u * n, 1) < 0.5 !== mod(v * n, 1) < 0.5);
+/** Offset dots, so they fall in diagonal rows. */
+const spots = (u: number, v: number, n: number) => {
+  const row = Math.floor(v * n * 2);
+  return { x: mod(u * n + (row % 2) * 0.5, 1) - 0.5, y: (mod(v * n * 2, 1) - 0.5) * 0.5 };
+};
+export const clothDots = (n = 3) => print((u, v) => {
+  const p = spots(u, v, n);
+  return Math.hypot(p.x, p.y) < 0.15;
+});
+export const clothStars = (n = 2) => print((u, v) => {
+  const p = spots(u, v, n);
+  const wedge = (Math.PI * 2) / 5;
+  const a = Math.abs(mod(Math.atan2(p.x, p.y) + wedge / 2, wedge) - wedge / 2);
+  // A point at a = 0, an inner corner at a = wedge / 2.
+  const [tip, dip] = [0.21, 0.085];
+  const edge = (tip * dip * Math.sin(wedge / 2)) / (tip * Math.sin(a) + dip * Math.sin(wedge / 2 - a));
+  return Math.hypot(p.x, p.y) < edge;
+});
+
 export interface Maps {
   color: HTMLCanvasElement;
   normal: HTMLCanvasElement;

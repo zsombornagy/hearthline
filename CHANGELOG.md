@@ -2,6 +2,21 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.5.0
+
+- Colour and texture every part of a piece of furniture on its own: select it
+  and pick a part, such as the legs, the top, the cushions or the arms. Point
+  at a part in the list and it lights up on the piece. Each part takes any
+  colour and one of 16 finishes: smooth, glossy, painted, wood, metal, fabric,
+  plush, leather, wicker, marble, stripes, checks, dots, stars, glass and
+  glowing.
+- Choose where the house stands, in Garden → Surroundings: green hills,
+  meadow, forest, mountains, beach, lakeside, riverside, wheat field, swamp,
+  desert or snow. In walk mode you can wander out into them and wade into the
+  water.
+- Copies made with Ctrl+C or the eyedropper keep the piece's own colours.
+- The colour keys `=` and `-` work again on a piece with a custom colour.
+
 ## 0.4.1
 
 - Click the version number in the top bar to see what's new: every change,

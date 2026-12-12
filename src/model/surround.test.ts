@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyBrush, createTerrain, terrainHeight, vertexPosition } from './terrain';
-import { hills, landHeight, outside, SURROUND, surroundLines } from './surround';
+import { hills } from './places';
+import { landHeight, outside, SURROUND, surroundLines } from './surround';
 
 describe('the land around the plot', () => {
   const raised = applyBrush(createTerrain(), { x: 30, y: 0 }, 6, 'raise', 2);

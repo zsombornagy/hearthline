@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { itemDef } from '../catalog/catalog';
 import { getManifest } from '../materials/materials';
 import { rotate } from '../model/geometry';
+import { placeOf } from '../model/places';
 import { floorElevation } from '../model/types';
 import { useStore } from '../store/store';
 
@@ -25,6 +26,7 @@ export function sunFor(hour: number) {
  */
 export const Atmosphere = memo(function Atmosphere() {
   const hour = useStore((s) => s.project.timeOfDay);
+  const [hazeFrom, hazeTo] = placeOf(useStore((s) => s.project.surroundings)).haze ?? [90, 320];
   const plan = useStore((s) => s.view === 'plan');
   const { direction, daylight, color } = sunFor(hour);
   const scene = useThree((s) => s.scene);
@@ -36,7 +38,7 @@ export const Atmosphere = memo(function Atmosphere() {
   return (
     <>
       <color attach="background" args={[new THREE.Color('#0b1222').lerp(new THREE.Color('#a9c4dc'), daylight)]} />
-      <fog attach="fog" args={[new THREE.Color('#0b1222').lerp(new THREE.Color('#c3d3df'), daylight), 90, 320]} />
+      <fog attach="fog" args={[new THREE.Color('#0b1222').lerp(new THREE.Color('#c3d3df'), daylight), hazeFrom, hazeTo]} />
       {!plan && daylight > 0.05 && <Sky distance={4500} sunPosition={sunPosition} turbidity={4} rayleigh={1.2} mieCoefficient={0.004} mieDirectionalG={0.85} />}
       <directionalLight
         position={sunPosition}

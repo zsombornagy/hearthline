@@ -3,54 +3,68 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { textureSet } from '../materials/materials';
 
+/** What a material is made of and its colour as asked for; see parts.ts. */
+export interface Made {
+  kind: 'plain' | 'metal' | 'painted' | 'pile' | 'gloss' | 'glass' | 'glow' | 'leaf' | 'fabric' | 'wood' | 'stone' | 'pattern';
+  color: string;
+}
+
 const cache = new Map<string, THREE.Material>();
-function cached<T extends THREE.Material>(key: string, make: () => T): T {
+function cached<T extends THREE.Material>(key: string, make: () => T, made?: Made): T {
   let m = cache.get(key) as T | undefined;
-  if (!m) cache.set(key, (m = make()));
+  if (!m) {
+    m = make();
+    if (made) m.userData.made = made;
+    cache.set(key, m);
+  }
   return m;
 }
 
 /** Plain, untextured colour: plastic, enamel, ceramic glaze, printed pictures. */
 export const matte = (color: string, roughness = 0.75, metalness = 0) =>
-  cached(`m${color}${roughness}${metalness}`, () => new THREE.MeshStandardMaterial({ color, roughness, metalness }));
+  cached(`m${color}${roughness}${metalness}`, () => new THREE.MeshStandardMaterial({ color, roughness, metalness }), { kind: 'plain', color });
 
 /** Metal with a fine brushed grain, which shows in its highlights. */
 export const metal = (color = '#b8bcc0', roughness = 0.28) =>
   cached(`b${color}${roughness}`, () => {
     const t = textureSet('brushed');
     return new THREE.MeshStandardMaterial({ color, roughness: Math.min(1, roughness * 1.2), metalness: 1, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.12, 0.12) });
-  });
+  }, { kind: 'metal', color });
 
 /** Painted wood or metal: the colour with a faint orange peel and uneven sheen. */
 export const painted = (color: string, roughness = 0.5, metalness = 0) =>
   cached(`p${color}${roughness}${metalness}`, () => {
     const t = textureSet('paintFinish');
     return new THREE.MeshStandardMaterial({ color, map: t.map, roughness, metalness, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.25, 0.25) });
-  });
+  }, { kind: 'painted', color });
 
 /** A rug's pile: deeper and softer than upholstery. */
 export const pile = (color: string) =>
   cached(`r${color}`, () => {
     const t = textureSet('pile');
     return new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(1.12), map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1 });
-  });
+  }, { kind: 'pile', color });
 export const ceramic = (color = '#f4f3ef') =>
-  cached(`c${color}`, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }));
-export const glass = () =>
-  cached('glass', () => new THREE.MeshPhysicalMaterial({ color: '#cfe4ea', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }));
+  cached(`c${color}`, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }), { kind: 'gloss', color });
+export const glass = (color = '#cfe4ea') =>
+  cached(`glass${color}`, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false }), { kind: 'glass', color });
 export const mirrorGlass = () => matte('#dfe6e8', 0.03, 1);
 export const glow = (color = '#ffd9a0', intensity = 1.6) =>
-  cached(`g${color}${intensity}`, () => new THREE.MeshStandardMaterial({ color: '#f5ead8', emissive: color, emissiveIntensity: intensity, roughness: 0.6 }));
+  cached(`g${color}${intensity}`, () => new THREE.MeshStandardMaterial({ color: '#f5ead8', emissive: color, emissiveIntensity: intensity, roughness: 0.6 }), { kind: 'glow', color });
+
+/** Something lit in its own colour, rather than a lamp's pale shade. */
+export const glowing = (color: string) =>
+  cached(`gg${color}`, () => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9, roughness: 0.6 }), { kind: 'glow', color });
 
 /** Two-sided, slightly glossy leaf material. */
 export const leafMaterial = (color: string) =>
-  cached(`leaf${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide }));
+  cached(`leaf${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide }), { kind: 'leaf', color });
 
 export const fabric = (color: string) =>
   cached(`f${color}`, () => {
     const t = textureSet('fabric');
     return new THREE.MeshStandardMaterial({ color, map: t.map, normalMap: t.normalMap, roughness: 0.96 });
-  });
+  }, { kind: 'fabric', color });
 
 export const wood = (color: string, roughness = 0.55) =>
   cached(`w${color}${roughness}`, () => {
@@ -58,14 +72,35 @@ export const wood = (color: string, roughness = 0.55) =>
     const t = textureSet('grain');
     // The grain's faint relief catches the light like open pores.
     return new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(1.35), map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.35, 0.35), roughness });
-  });
+  }, { kind: 'wood', color });
 
 /** A polished stone worktop, marble by default. */
 export const stoneTop = (id = 'marbleSlab') =>
   cached(`s${id}`, () => {
     const t = textureSet(id);
     return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.18 });
+  }, { kind: 'stone', color: '#ffffff' });
+
+/** A patterned or textured surface from materials.ts; its neutral tones take the colour. */
+export const patterned = (id: string, color: string, roughness: number) =>
+  cached(`t${id}${color}`, () => {
+    const t = textureSet(id);
+    return new THREE.MeshStandardMaterial({ color, map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness });
+  }, { kind: 'pattern', color });
+
+/** The same material in another colour, keeping its texture, sheen and strength of tint. */
+export const recoloured = (m: THREE.Material, color: string) =>
+  cached(`re${m.uuid}${color}`, () => {
+    const out = m.clone() as THREE.MeshStandardMaterial;
+    const made: Made = m.userData.made;
+    if (made.kind === 'glow') out.emissive.set(color);
+    out.color.set(color).multiplyScalar(made.kind === 'wood' ? 1.35 : made.kind === 'pile' ? 1.12 : 1);
+    out.userData = { made: { ...made, color } };
+    return out;
   });
+
+/** The same material seen from both sides, for open shapes. */
+export const twoSided = (m: THREE.Material) => cached(`two${m.uuid}`, () => Object.assign(m.clone(), { side: THREE.DoubleSide }));
 
 export type V3 = [number, number, number];
 
@@ -128,7 +163,7 @@ export class Kit {
   }
   /** Surface of revolution from [radius, height] pairs. */
   lathe(profile: [number, number][], at: V3, m: THREE.Material, scale: V3 = [1, 1, 1]) {
-    const material = cached(`two${m.uuid}`, () => Object.assign(m.clone(), { side: THREE.DoubleSide }));
+    const material = twoSided(m);
     const o = mesh(new THREE.LatheGeometry(profile.map((p) => new THREE.Vector2(...p)), 40), material, at);
     o.scale.set(...scale);
     return this.add(o);

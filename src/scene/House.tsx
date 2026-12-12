@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { instantiate, itemDef } from '../catalog/catalog';
+import { colorOf, instantiate, itemDef } from '../catalog/catalog';
+import { partOnly } from '../catalog/parts';
 import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
 import { PITCH_FLOOR, pitchFloor } from '../materials/pitch';
@@ -13,6 +14,7 @@ import { terrainHeight } from '../model/terrain';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Roof, type Stair, type Terrain, type Vec2, type Wall } from '../model/types';
 import { nearestWall, wallLength, wallNormal } from '../model/walls';
 import { useStore } from '../store/store';
+import { usePartHint } from './partHint';
 import { guardRuns, stairOpenings, stairOutline, stairRails } from '../model/stairs';
 import { buildGuards, buildOpening, buildRoof, buildStair, buildWall, buildWell } from './builders';
 import { GeoBuilder, triangles } from './geo';
@@ -131,9 +133,14 @@ function RoomView({ floor, index, room, holes, ceilingHoles, pools }: { floor: F
   );
 }
 
+/** Lights up the part pointed at in the Parts list, even where something is in front of it. */
+const LIT = new THREE.MeshBasicMaterial({ color: '#e2ac5a', transparent: true, opacity: 0.6, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+
 function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; index: number; rooms: readonly Room[]; walls: Wall[]; terrain: Terrain; open: boolean }) {
   const def = itemDef(item.catalogId);
-  const object = useMemo(() => def && instantiate(def, item.variant, item.color), [def, item.variant, item.color]);
+  const object = useMemo(() => def && instantiate(def, item.variant, { color: item.color, parts: item.parts }), [def, item.variant, item.color, item.parts]);
+  const pointed = usePartHint((s) => (s.item === item.id ? s.part : null));
+  const lit = useMemo(() => def && pointed && partOnly(def, colorOf(def, item.variant, item.color), pointed, LIT), [def, pointed, item.variant, item.color]);
   const group = useRef<THREE.Group>(null);
   const host = useMemo(() => {
     // Balconies stay put when the wall they hang on is cut away.
@@ -149,9 +156,11 @@ function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; in
   if (!object || (open && def!.id === 'ceilingLight')) return null;
   const outside = index === 0 && !rooms.some((r) => pointInPolygon(item, r.polygon));
   const ground = outside ? terrainHeight(terrain, item) - floorElevation(0) : 0;
+  const scale: [number, number, number] = item.size ? [item.size[0] / def!.size[0], 1, item.size[1] / def!.size[2]] : [1, 1, 1];
   return (
     <group ref={group} position={[item.x, ground + item.elevation + (def!.mount === 'rug' ? 0.004 : 0), item.y]} rotation={[0, -item.rot, 0]} userData={{ pick: { kind: 'item', id: item.id, floor: index } }}>
-      <primitive object={object} scale={item.size ? [item.size[0] / def!.size[0], 1, item.size[1] / def!.size[2]] : [1, 1, 1]} />
+      <primitive object={object} scale={scale} />
+      {lit && <primitive object={lit} scale={scale} userData={{ noPick: true }} />}
     </group>
   );
 }

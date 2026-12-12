@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { textureScale, textureSet, textureTint } from '../materials/materials';
 import { itemDef } from '../catalog/catalog';
 import { poolRects } from '../model/pools';
-import { landHeight, surroundLines } from '../model/surround';
+import type { Place } from '../model/places';
+import { edgeKey, landHeight, outside, surroundLines } from '../model/surround';
 import { GROUND_COVERS, rayToTerrain, vertexPosition } from '../model/terrain';
 import type { Terrain } from '../model/types';
 import { useStore } from '../store/store';
@@ -17,6 +18,9 @@ const pools = {
   poolSize: { value: Array.from({ length: MAX_POOLS }, () => new THREE.Vector2()) },
 };
 
+/** Snow on the plot's own lawn: its colour, and how much it hides. */
+const coat = { lawnCoat: { value: new THREE.Vector4() } };
+
 /** Lawn material that blends in the other ground covers by vertex weight. */
 function groundMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: 1 });
@@ -25,13 +29,13 @@ function groundMaterial() {
       shader.uniforms[`cover${i}`] = { value: textureSet(id).map };
       shader.uniforms[`tint${i}`] = { value: new THREE.Color(textureTint(id)) };
     });
-    Object.assign(shader.uniforms, pools);
+    Object.assign(shader.uniforms, pools, coat);
     const scales = GROUND_COVERS.map((id) => textureScale(id).toFixed(3));
-    shader.vertexShader = `attribute vec3 weights;\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.vertexShader}`.replace(
+    shader.vertexShader = `attribute vec3 weights;\nattribute vec4 land;\nvarying vec4 vLand;\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\nvWeights = weights;\nvPlan = position.xz;',
+      '#include <begin_vertex>\nvWeights = weights;\nvLand = land;\nvPlan = position.xz;',
     );
-    shader.fragmentShader = `uniform sampler2D cover0, cover1, cover2, cover3;\nuniform vec3 tint1, tint2, tint3;\nuniform int poolCount;\nuniform vec4 poolAt[${MAX_POOLS}];\nuniform vec2 poolSize[${MAX_POOLS}];\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.fragmentShader}`.replace(
+    shader.fragmentShader = `uniform sampler2D cover0, cover1, cover2, cover3;\nuniform vec3 tint1, tint2, tint3;\nuniform vec4 lawnCoat;\nvarying vec4 vLand;\nuniform int poolCount;\nuniform vec4 poolAt[${MAX_POOLS}];\nuniform vec2 poolSize[${MAX_POOLS}];\nvarying vec3 vWeights;\nvarying vec2 vPlan;\n${shader.fragmentShader}`.replace(
       '#include <map_fragment>',
       `for (int i = 0; i < ${MAX_POOLS}; i++) {
          if (i >= poolCount) break;
@@ -42,11 +46,15 @@ function groundMaterial() {
        vec3 lawn = texture2D(cover0, vPlan / ${scales[0]}).rgb;
        // A second, larger sample hides the repetition.
        lawn *= 0.55 + 2.8 * texture2D(cover0, vPlan / 23.0).g;
+       // Sand, snow or soil: a plain colour with the gravel's grain in it.
+       float grit = 0.72 + 1.3 * texture2D(cover2, vPlan / ${scales[2]}).g;
+       lawn = mix(lawn, lawnCoat.rgb * grit, lawnCoat.a);
        vec3 w = clamp(vWeights, 0.0, 1.0);
        vec3 ground = lawn * max(0.0, 1.0 - w.x - w.y - w.z)
          + texture2D(cover1, vPlan / ${scales[1]}).rgb * tint1 * w.x
          + texture2D(cover2, vPlan / ${scales[2]}).rgb * tint2 * w.y
          + texture2D(cover3, vPlan / ${scales[3]}).rgb * tint3 * w.z;
+       ground = mix(ground, vLand.rgb * grit, vLand.a);
        diffuseColor.rgb *= ground;`,
     );
   };
@@ -54,7 +62,7 @@ function groundMaterial() {
 }
 
 /** `base` is where the plot's zero height is, seen from the house; see levelledTerrain. */
-export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
+export function Ground({ terrain, base, place }: { terrain: Terrain; base: number; place: Place }) {
   const material = useMemo(groundMaterial, []);
   const items = useStore((s) => s.project.floors[0].items);
   useEffect(() => {
@@ -81,9 +89,10 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
       }
     }
     g.setAttribute('weights', new THREE.BufferAttribute(weights, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, pos), 3));
+    g.setAttribute('land', new THREE.BufferAttribute(new Uint8Array(res * res * 4), 4, true));
+    g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, pos, place.id), 3));
     return g;
-  }, [terrain, base]);
+  }, [terrain, base, place]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   // Aiming at the ground walks its height grid instead of testing its 29,000
   // triangles one by one, which made every mouse move slow on older machines.
@@ -101,8 +110,12 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
   // The land outside depends only on the heights along the plot's edge, so a
   // brush stroke inside the plot does not rebuild it (that took ~30 ms a step).
   const edge = edgeKey(terrain);
-  const surround = useMemo(() => landGeometry(terrain, base), [edge, terrain.size, terrain.res, base]);
+  const surround = useMemo(() => landGeometry(terrain, base, place), [edge, terrain.size, terrain.res, base, place]);
   useEffect(() => () => surround.dispose(), [surround]);
+  useLayoutEffect(() => {
+    const c = new THREE.Color(place.lawn ?? '#000000');
+    coat.lawnCoat.value.set(c.r, c.g, c.b, place.lawn ? 1 : 0);
+  }, [place]);
   return (
     <>
       <mesh ref={mesh} name="terrain" geometry={geometry} material={material} receiveShadow />
@@ -115,17 +128,27 @@ export function Ground({ terrain, base }: { terrain: Terrain; base: number }) {
  * The land around the plot, with a hole where the plot is. Its inner edge
  * shares the plot's vertices and heights, so the two meet without a seam.
  */
-function landGeometry(terrain: Terrain, base: number) {
-  const lines = surroundLines(terrain);
+function landGeometry(terrain: Terrain, base: number, place: Place) {
+  const lines = surroundLines(terrain, place.step);
   const n = lines.length;
   const half = terrain.size / 2 + 1e-6;
   const positions = new Float32Array(n * n * 3);
+  const land = new Float32Array(n * n * 4);
+  const tones = place.tones.map((t) => new THREE.Color(t));
+  const c = new THREE.Color();
   const inner = (x: number, y: number) => Math.abs(x) < half - 1e-3 && Math.abs(y) < half - 1e-3;
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const p = { x: lines[i], y: lines[j] };
+      const k = j * n + i;
       // Points strictly inside the plot belong to no triangle here.
-      positions.set([p.x, inner(p.x, p.y) ? 0 : landHeight(terrain, p, base), p.y], (j * n + i) * 3);
+      if (inner(p.x, p.y)) continue;
+      const h = landHeight(terrain, p, base, place.id);
+      positions.set([p.x, h, p.y], k * 3);
+      const { a, b, mix, amount } = place.cover(p, h - base);
+      c.copy(tones[a]).lerp(tones[b], mix);
+      // The garden's grass runs out over the first metres.
+      land.set([c.r, c.g, c.b, place.lawn ? amount : amount * Math.min(1, outside(terrain, p) / 7)], k * 4);
     }
   }
   const index: number[] = [];
@@ -141,8 +164,9 @@ function landGeometry(terrain: Terrain, base: number) {
   const g = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(positions, 3);
   g.setAttribute('position', position);
-  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, position, inner), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(landNormals(terrain, base, position, place.id, inner), 3));
   g.setAttribute('weights', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
+  g.setAttribute('land', new THREE.BufferAttribute(land, 4));
   g.setIndex(index);
   return g;
 }
@@ -151,9 +175,8 @@ function landGeometry(terrain: Terrain, base: number) {
  * Normals from the height field rather than the triangles, so the plot and
  * the land around it shade alike where they meet.
  */
-function landNormals(terrain: Terrain, base: number, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, skip?: (x: number, y: number) => boolean) {
+function landNormals(terrain: Terrain, base: number, pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, place: string, skip?: (x: number, y: number) => boolean) {
   const out = new Float32Array(pos.count * 3);
-  const e = 0.5;
   const n = new THREE.Vector3();
   for (let k = 0; k < pos.count; k++) {
     const x = pos.getX(k);
@@ -162,18 +185,11 @@ function landNormals(terrain: Terrain, base: number, pos: THREE.BufferAttribute 
       out[k * 3 + 1] = 1;
       continue;
     }
-    const dx = landHeight(terrain, { x: x + e, y }, base) - landHeight(terrain, { x: x - e, y }, base);
-    const dy = landHeight(terrain, { x, y: y + e }, base) - landHeight(terrain, { x, y: y - e }, base);
+    // Measured over a stretch as long as the triangles there, which grow with distance.
+    const e = 0.5 + outside(terrain, { x, y }) * 0.04;
+    const dx = landHeight(terrain, { x: x + e, y }, base, place) - landHeight(terrain, { x: x - e, y }, base, place);
+    const dy = landHeight(terrain, { x, y: y + e }, base, place) - landHeight(terrain, { x, y: y - e }, base, place);
     n.set(-dx, 2 * e, -dy).normalize().toArray(out, k * 3);
   }
   return out;
-}
-
-/** The heights along the plot's edge, which are all the land outside depends on. */
-function edgeKey(t: Terrain) {
-  const r = t.res;
-  const h = t.heights;
-  const out: number[] = [];
-  for (let i = 0; i < r; i++) out.push(h[i], h[(r - 1) * r + i], h[i * r], h[i * r + r - 1]);
-  return out.join();
 }
