@@ -181,7 +181,13 @@ wrapping. Copies of a texture share its image (`texture.source`), so the
 image goes to the graphics card once. Both are cached by layout. Part meshes
 carry two extra sets of UVs made when the model is first labelled: `metric`,
 in metres, for finishes, and `fit`, 0 to 1 across each side of a box, for
-**Once**.
+**Once**. Both read the right way round from the front, the right and above.
+
+The person's own pictures are kept by the library (`library/pictures.ts`,
+`library/myPictures.ts`) and drawn by `materials/pictures.ts`, which keeps one
+texture per picture, sized in metres by the picture's `size`. `main.tsx`
+loads them before the first drawing. Pieces using a picture are built again
+when the pictures change (`useMyPictures().version`).
 
 What grows around the plot (`scene/Scenery.tsx`) is one instanced mesh per
 kind of plant: at most six extra draw calls and about 140,000 triangles in

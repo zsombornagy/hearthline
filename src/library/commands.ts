@@ -5,6 +5,8 @@ import { useStore } from '../store/store';
 import { download, fileName, saveHouse } from '../ui/files';
 import type { VersionMeta } from './db';
 import { isBackup, uniqueName } from './library';
+import { loadPictures } from './myPictures';
+import { splitHouseFile } from './pictures';
 import { createAndOpen, currentId, KEYS, library, markChanged, nextHouse, openInside, picture, refresh, run, saveNow, say, show, storage, useLibrary, type Dialog } from './session';
 
 export async function showHouses(dialog: Dialog = { view: 'houses' }) {
@@ -56,23 +58,39 @@ export const importFile = (file: File) =>
       throw new Error('The file is not valid JSON.');
     }
     if (!isBackup(data)) {
-      await createAndOpen(checkProject(data));
+      const { project, pictures } = splitHouseFile(data);
+      const house = checkProject(project);
+      // The house's pictures come in before it opens, so it shows with them.
+      if ((await library().takePictures(pictures)) > 0) await loadPictures();
+      await createAndOpen(house);
       say('');
       return closeHouses();
     }
-    const { added, skipped, broken } = await library().importBackup(data);
+    const { added, skipped, broken, pictures } = await library().importBackup(data);
+    if (pictures) await loadPictures();
     await refresh();
     const parts = [`${added} ${added === 1 ? 'house' : 'houses'} added from the backup`];
     if (skipped) parts.push(`${skipped} already here`);
     if (broken) parts.push(`${broken} could not be read`);
+    if (pictures) parts.push(`${pictures} new ${pictures === 1 ? 'picture' : 'pictures'}`);
     say(`${parts.join(', ')}.`);
   });
 
+/** Download a house as a file, with the pictures it uses. */
 export const downloadHouse = (id: string) =>
   run(async () => {
     const project = id === currentId() ? useStore.getState().project : await library().load(id);
-    saveHouse(project, project.name);
+    saveHouse(await library().houseFile(project), project.name);
   });
+
+/** Download the open house as a file (Save, Ctrl+S). */
+export const saveOpenHouse = () => {
+  const id = currentId();
+  if (id) return downloadHouse(id);
+  // Not in the library, as when storage failed at start: the house alone.
+  const project = useStore.getState().project;
+  saveHouse(project, project.name);
+};
 
 /** Download one file with every house in it. */
 export const backupAll = () =>

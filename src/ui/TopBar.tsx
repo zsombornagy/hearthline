@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { newHouse, showHouses } from '../library/commands';
 import { takePhoto } from '../scene/render';
 import { useStore, type ViewMode, type WallMode } from '../store/store';
-import { download, fileName, saveHouse } from './files';
+import { download, fileName } from './files';
+import { saveOpenHouse } from '../library/commands';
 import { useWhatsNew } from './changelog';
 import { Icon } from './icons';
 import { COMMIT, VERSION } from '../version';
@@ -28,7 +29,7 @@ export function TopBar() {
     await nextPaint();
     setSwitching(false);
   };
-  const save = () => saveHouse(s.project, s.project.name);
+  const save = () => void saveOpenHouse();
   const photo = () => {
     const image = takePhoto();
     if (image) download(fileName(s.project.name, 'png'), image);

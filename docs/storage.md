@@ -23,8 +23,10 @@ it is read in `src/model/project.ts`. How all this looks to people is in
 
 ## The house library (IndexedDB)
 
-Database `hearthline`, IndexedDB version `DB_VERSION` (now 1), four object
-stores, each keyed by `id`:
+Database `hearthline`, IndexedDB version `DB_VERSION` (now 2), five object
+stores, each keyed by `id`. Version 2 (0.7.0) added `pictures`; opening the
+database creates any store that is missing, so a version 1 database keeps its
+houses.
 
 | Store | One row per | Fields |
 | --- | --- | --- |
@@ -32,6 +34,7 @@ stores, each keyed by `id`:
 | `houseData` | house | `id` (the house id), `json`: the house as JSON text |
 | `versions` | earlier version | `id`, `houseId`, `at`, `reason`, `name`, `thumbnail?` |
 | `versionData` | earlier version | `id` (the version id), `json`: the house as JSON text |
+| `pictures` | picture of the person's own | `id`, `name`, `size`, `width`, `height`, `type`, `bytes`, `added`; see [Pictures](#pictures) |
 
 Times are milliseconds since 1970. The list rows (`houses`, `versions`) are
 kept apart from the house data, which can be a megabyte with the terrain, so
@@ -190,8 +193,11 @@ A new optional field that means the same as before when it is missing (as
 ## Files
 
 **House file** (`*.house.json`, from Save or Ctrl+S): the `Project` object
-itself, exactly as above. Files from before 0.3.0 are plain projects too, and
-open the same way.
+itself, exactly as above, plus a `pictures` list with the pictures of the
+person's own that the house uses (written as in a backup, below), left out
+when there are none. Opening the file takes the list off before the house is
+checked. Files from before 0.3.0 are plain projects too, and open the same
+way.
 
 **Backup** (`Hearthline-backup-YYYY-MM-DD.json`, from Back up all): every
 house, the trash included, without earlier versions.
@@ -204,9 +210,16 @@ house, the trash included, without earlier versions.
   "exported": "2026-12-09T10:00:00.000Z",
   "houses": [
     { "id": "h_…", "name": "Maple Cottage", "created": 0, "updated": 0, "deleted": 0, "thumbnail": "data:image/jpeg;base64,…", "project": { "version": 2, "…": "…" } }
+  ],
+  "pictures": [
+    { "id": "p2f10dc148edf6887", "name": "Our drawing", "size": 1, "width": 1024, "height": 768, "added": 0, "data": "data:image/jpeg;base64,…" }
   ]
 }
 ```
+
+`pictures` holds every picture, used or not, and is left out when there are
+none. It came in 0.7.0 without a new `format`: older versions open such a
+backup and ignore the pictures.
 
 `format` is the backup envelope's own version (`BACKUP_FORMAT`), separate
 from each house's `version`.
@@ -222,8 +235,37 @@ Opening a backup adds its houses without ever replacing one. For each house:
 - **Unreadable** (fails `checkProject`): left out and counted; the others
   still come in.
 
+Pictures come in before the houses, so the houses open with them. One
+already here (same id) is skipped; one whose image does not hash to its id,
+or that is not a JPEG, PNG or WebP data URL, is left out.
+
 So opening the same backup twice adds nothing the second time, and opening an
 old backup after more work never undoes that work.
+
+## Pictures
+
+The person's own pictures, used as textures (`library/pictures.ts`), are kept
+in the `pictures` store, one row per picture:
+
+| Field | Holds |
+| --- | --- |
+| `id` | `p` and the first 16 hex digits of the SHA-256 of `bytes`, so the same picture is kept once |
+| `name` | From the file name; can be changed |
+| `size` | Metres the picture covers across when laid on a surface, 0.05 to 10; 1 to start with |
+| `width`, `height` | Pixels |
+| `type` | MIME type of `bytes`: `image/jpeg` for pictures added in the app |
+| `bytes` | The image, as an `ArrayBuffer` (not base64, which is a third larger) |
+| `added` | When it was added |
+
+A picture is shrunk to at most 1024 pixels across and stored as JPEG at 86%
+quality when it is added (`library/myPictures.ts`), so a phone photo of
+several megabytes becomes about 100–300 KB; transparent parts become white.
+Houses only name a picture, as the finish `picture:<id>` of a furniture part,
+so versions and saves stay small however many pieces use it.
+
+Deleting a picture removes only its row. Houses still name it, and show the
+part as it was built until a picture with the same id comes back, from a
+file or a backup.
 
 ## Ideas this layout leaves room for
 

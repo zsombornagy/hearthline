@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { instantiate, itemDef } from '../catalog/catalog';
+import { useMyPictures } from '../library/myPictures';
 import { partOnly } from '../catalog/parts';
 import { matte } from '../catalog/kit';
 import { surface } from '../materials/materials';
@@ -138,7 +139,9 @@ const LIT = new THREE.MeshBasicMaterial({ color: '#e2ac5a', transparent: true, o
 
 function ItemView({ item, index, rooms, walls, terrain, open }: { item: Item; index: number; rooms: readonly Room[]; walls: Wall[]; terrain: Terrain; open: boolean }) {
   const def = itemDef(item.catalogId);
-  const object = useMemo(() => def && instantiate(def, item.variant, { color: item.color, parts: item.parts }), [def, item.variant, item.color, item.parts]);
+  // A picture added, resized or deleted changes the pieces that use it.
+  const pictures = useMyPictures((s) => (item.parts ? s.version : 0));
+  const object = useMemo(() => def && instantiate(def, item.variant, { color: item.color, parts: item.parts }), [def, item.variant, item.color, item.parts, pictures]);
   const pointed = usePartHint((s) => (s.item === item.id ? s.part : null));
   const lit = useMemo(() => def && pointed && partOnly(def, pointed, LIT), [def, pointed]);
   const houseLevel = useStore((s) => s.project.houseLevel);

@@ -8,7 +8,8 @@ import { uid } from '../model/id';
 import { PROJECT_VERSION } from '../model/migrate';
 import { checkProject, parseProject } from '../model/project';
 import type { Project } from '../model/types';
-import type { Backend, HouseMeta, VersionMeta, VersionReason } from './db';
+import type { Backend, HouseMeta, PictureRow, VersionMeta, VersionReason } from './db';
+import { fromFile, picturesIn, toFile, type HouseFile, type PictureFile } from './pictures';
 import { versionsToPrune } from './retention';
 
 export const BACKUP_FORMAT = 1;
@@ -31,6 +32,8 @@ export interface Backup {
   /** ISO date and time. */
   exported: string;
   houses: BackupHouse[];
+  /** Every picture of the person's own; added in 0.7.0, so older backups have none. */
+  pictures?: PictureFile[];
 }
 
 export const isBackup = (data: any): data is Backup => data?.app === 'hearthline' && data?.kind === 'backup';
@@ -181,6 +184,57 @@ export class Library {
     for (const h of await this.list()) if (h.deleted) await this.purge(h.id);
   }
 
+  // ── Pictures ────────────────────────────────────────────────────────────
+
+  /** The person's own pictures, oldest first. */
+  async pictures(): Promise<PictureRow[]> {
+    return (await this.backend.all('pictures')).sort((a, b) => a.added - b.added);
+  }
+
+  /** Keep a picture; false when the same picture is already here. */
+  async addPicture(row: PictureRow): Promise<boolean> {
+    if (await this.backend.get('pictures', row.id)) return false;
+    await this.backend.put({ pictures: [row] });
+    return true;
+  }
+
+  async changePicture(id: string, change: Partial<Pick<PictureRow, 'name' | 'size'>>) {
+    const row = await this.backend.get('pictures', id);
+    if (!row) throw new Error('That picture no longer exists.');
+    await this.backend.put({ pictures: [{ ...row, ...change }] });
+  }
+
+  async removePicture(id: string) {
+    await this.backend.remove({ pictures: [id] });
+  }
+
+  /** Names of the houses that use a picture, those in the trash included. */
+  async housesUsing(id: string): Promise<string[]> {
+    const names: string[] = [];
+    for (const h of await this.list()) if (picturesIn(await this.load(h.id)).has(id)) names.push(h.name);
+    return names;
+  }
+
+  /** Add the pictures from a file that are not here yet; returns how many were added. Broken ones are left out. */
+  async takePictures(list: unknown[]): Promise<number> {
+    let added = 0;
+    for (const p of list) {
+      const row = await fromFile(p, this.now());
+      if (row && (await this.addPicture(row))) added++;
+    }
+    return added;
+  }
+
+  /** A house with the pictures it uses, to save as a file. */
+  async houseFile(project: Project): Promise<HouseFile> {
+    const pictures: PictureFile[] = [];
+    for (const id of picturesIn(project)) {
+      const row = await this.backend.get('pictures', id);
+      if (row) pictures.push(toFile(row));
+    }
+    return pictures.length ? { ...project, pictures } : project;
+  }
+
   // ── Files ───────────────────────────────────────────────────────────────
 
   /** Every house, the trash included, without earlier versions. */
@@ -190,17 +244,19 @@ export class Library {
       const { id, name, created, updated, deleted, thumbnail } = h;
       houses.push({ id, name, created, updated, deleted, thumbnail, project: await this.load(id) });
     }
-    return { app: 'hearthline', kind: 'backup', format: BACKUP_FORMAT, exported: new Date(this.now()).toISOString(), houses };
+    const pictures = (await this.pictures()).map(toFile);
+    return { app: 'hearthline', kind: 'backup', format: BACKUP_FORMAT, exported: new Date(this.now()).toISOString(), houses, ...(pictures.length ? { pictures } : {}) };
   }
 
   /**
    * Add the houses in a backup. A house already here unchanged is skipped; one
    * that differs comes in as a separate house, so nothing here is overwritten.
    */
-  async importBackup(backup: Backup): Promise<{ added: number; skipped: number; broken: number }> {
+  async importBackup(backup: Backup): Promise<{ added: number; skipped: number; broken: number; pictures: number }> {
     if (!Number.isInteger(backup.format) || backup.format > BACKUP_FORMAT) throw new Error('This backup was made with a newer version of Hearthline. Reload the page to update.');
     if (!Array.isArray(backup.houses)) throw new Error('Not a valid backup file.');
-    const result = { added: 0, skipped: 0, broken: 0 };
+    // Pictures first, so the houses that use them open with them.
+    const result = { added: 0, skipped: 0, broken: 0, pictures: await this.takePictures(Array.isArray(backup.pictures) ? backup.pictures : []) };
     for (const h of backup.houses) {
       let project: Project;
       try {

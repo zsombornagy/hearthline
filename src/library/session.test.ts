@@ -4,6 +4,8 @@ import { useStore } from '../store/store';
 import { backupAll, closeHouses, copyVersion, importFile, listVersions, newHouse, newSample, openHouse, purgeHouse, renameHouse, restoreVersion, trashHouse } from './commands';
 import { memoryBackend } from './db';
 import { LEGACY_KEY } from './library';
+import { useMyPictures } from './myPictures';
+import { pictureFinish, pictureId } from './pictures';
 import { boot, currentId, flush, KEYS, library, useLibrary } from './session';
 
 const fakeStorage = (init: Record<string, string> = {}) => {
@@ -145,5 +147,19 @@ describe('session', () => {
     expect(downloads[0]).toMatch(/^Hearthline-backup-\d{4}-\d\d-\d\d\.json$/);
     expect(Number(storage.data.get(KEYS.lastBackup))).toBeGreaterThan(0);
     expect(useLibrary.getState().lastBackup).toBeGreaterThan(0);
+  });
+
+  it('opens a house file with its pictures, and backs them up', async () => {
+    await start();
+    const bytes = new Uint8Array([1, 2, 3, 4]).buffer;
+    const id = await pictureId(bytes);
+    const house = { ...sampleProject(), name: 'With a picture' };
+    house.floors[0].items[0] = { ...house.floors[0].items[0], parts: { x: { finish: pictureFinish(id) } } };
+    const file = { ...house, pictures: [{ id, name: 'Drawing', size: 0.4, width: 2, height: 2, data: 'data:image/png;base64,AQIDBA==' }] };
+    await importFile(new File([JSON.stringify(file)], 'x.house.json'));
+    expect(project().name).toBe('With a picture');
+    expect('pictures' in project()).toBe(false);
+    expect(useMyPictures.getState().list.map((p) => [p.id, p.name, p.size])).toEqual([[id, 'Drawing', 0.4]]);
+    expect((await library().exportBackup()).pictures?.map((p) => p.id)).toEqual([id]);
   });
 });

@@ -2,6 +2,21 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.7.0
+
+- Use your own pictures as textures: under a part's finishes, **Add picture**
+  takes a JPEG, PNG or WebP from your computer and puts it on the part. A
+  drawing on a table top, a photo of tiles on a cupboard: set **Once** to show
+  it a single time over each side. Pictures stay in your browser; nothing is
+  uploaded.
+- **Manage** opens My pictures, where you can rename a picture, set how many
+  metres it covers across, or delete it. Parts that used a deleted picture go
+  back to how they were.
+- Saved house files carry the pictures the house uses, and **Back up all**
+  carries every picture, so they open complete on another computer.
+- Pictures and patterns on furniture read the right way round on tops and
+  right-hand sides; before, they were mirrored there.
+
 ## 0.6.0
 
 - Lay out a part's texture: under a part's finish, **Pattern size** makes

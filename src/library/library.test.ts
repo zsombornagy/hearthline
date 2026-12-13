@@ -121,9 +121,9 @@ describe('house library', () => {
     expect(backup.houses).toHaveLength(2);
 
     const other = setup().lib;
-    expect(await other.importBackup(backup)).toEqual({ added: 2, skipped: 0, broken: 0 });
+    expect(await other.importBackup(backup)).toEqual({ added: 2, skipped: 0, broken: 0, pictures: 0 });
     expect((await other.list()).filter((h) => h.deleted)).toHaveLength(1);
-    expect(await other.importBackup(backup)).toEqual({ added: 0, skipped: 2, broken: 0 });
+    expect(await other.importBackup(backup)).toEqual({ added: 0, skipped: 2, broken: 0, pictures: 0 });
 
     // A house changed since the backup comes in beside it, not over it.
     const sample = (await other.list()).find((h) => !h.deleted)!;

@@ -8,6 +8,8 @@
  * outside the kit, such as screens and pool water, are not parts.
  */
 import * as THREE from 'three';
+import { pictureOf } from '../library/pictures';
+import { pictureMaterial } from '../materials/pictures';
 import { layoutKey } from '../model/looks';
 import type { ItemPart, Layout } from '../model/types';
 import { colouredModels, meshesOf, type Model } from './coloured';
@@ -43,6 +45,17 @@ export const FINISHES: Finish[] = [
   { id: 'glow', name: 'Glowing', css: 'radial-gradient(#fff, #ffd9a0 50%, #c98f4a)', make: glowing },
 ];
 const finishes = new Map(FINISHES.map((f) => [f.id, f]));
+
+/**
+ * A finish by id: one of the list, or one of the person's own pictures
+ * (`picture:<id>`); undefined when there is no such finish, or the picture is gone.
+ */
+function finishOf(id: string | undefined): Finish | undefined {
+  const picture = pictureOf(id);
+  if (!picture) return finishes.get(id ?? '');
+  const material = pictureMaterial(picture, '#ffffff');
+  return material && { id: id!, name: 'Picture', css: '', make: (c) => pictureMaterial(picture, c)! };
+}
 
 /** What each kind of kit material is called, and which finish it already has. */
 const KINDS: Record<Made['kind'], { name: string; finish?: string }> = {
@@ -184,6 +197,15 @@ function metricUV(o: THREE.Mesh) {
       if (turned && Math.abs(normal.getY(i)) > 0.9) out.setXY(i, at.getX(i) * o.scale.x, at.getZ(i) * o.scale.z);
       else out.setXY(i, uv.getX(i) * around, uv.getY(i) * along);
     }
+  } else if (/Box/.test(type)) {
+    // The kit maps boxes in metres, the same way on every side; turn it so a
+    // picture reads the right way round seen from the front, the right and above.
+    const normal = o.geometry.getAttribute('normal');
+    for (let i = 0; i < out.count; i++) {
+      const [ax, ay, az] = [Math.abs(normal.getX(i)), Math.abs(normal.getY(i)), Math.abs(normal.getZ(i))];
+      if (ay >= ax && ay >= az) out.setY(i, -uv.getY(i));
+      else if (ax >= az ? normal.getX(i) > 0 : normal.getZ(i) < 0) out.setX(i, -uv.getX(i));
+    }
   }
   o.geometry = o.geometry.clone();
   o.geometry.setAttribute('metric', out);
@@ -296,8 +318,9 @@ export function laidOut(m: THREE.Material, l: Layout): THREE.Material {
 function dress(o: THREE.Mesh, part: ItemPart) {
   const material = o.material as THREE.Material;
   const made = madeOf(o)!;
-  const color = part.color ?? made.color;
-  const finish = KINDS[made.kind].finish ? finishes.get(part.finish ?? '') : undefined;
+  const finish = KINDS[made.kind].finish ? finishOf(part.finish) : undefined;
+  // A picture shows as it is, unless the part is given a colour to tint it.
+  const color = part.color ?? (pictureOf(finish?.id) ? '#ffffff' : made.color);
   let next = material;
   if (finish) {
     const made = finish.make(color);
@@ -346,7 +369,7 @@ export interface Part {
 
 /** Whether a part shows a texture with this look, so its layout can be changed. */
 export function showsTexture(part: Part, look?: ItemPart) {
-  const finish = look?.finish ? finishes.get(look.finish) : undefined;
+  const finish = finishOf(look?.finish);
   return finish ? isTextured(finish.make(part.color)) : part.textured;
 }
 

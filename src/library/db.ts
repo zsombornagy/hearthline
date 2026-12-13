@@ -46,14 +46,31 @@ export interface VersionData {
   json: string;
 }
 
+/** One row of `pictures`: a picture of the person's own, used as a texture. */
+export interface PictureRow {
+  /** Made from the image itself, so the same picture is kept once: `p` and 16 hex digits. */
+  id: string;
+  name: string;
+  /** Metres the picture covers across when laid on a surface. */
+  size: number;
+  /** Pixels. */
+  width: number;
+  height: number;
+  /** MIME type of `bytes`, such as `image/jpeg`. */
+  type: string;
+  bytes: ArrayBuffer;
+  added: number;
+}
+
 export interface Tables {
   houses: HouseMeta;
   houseData: HouseData;
   versions: VersionMeta;
   versionData: VersionData;
+  pictures: PictureRow;
 }
 export type Table = keyof Tables;
-export const TABLES: Table[] = ['houses', 'houseData', 'versions', 'versionData'];
+export const TABLES: Table[] = ['houses', 'houseData', 'versions', 'versionData', 'pictures'];
 
 export interface Backend {
   /** True when what is written survives a reload. */
@@ -84,7 +101,7 @@ export function memoryBackend(): Backend {
 
 export const DB_NAME = 'hearthline';
 /** Bump together with an upgrade step in `onupgradeneeded` when tables change. */
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 const done = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -103,7 +120,7 @@ export async function indexedDbBackend(): Promise<Backend> {
   const request = indexedDB.open(DB_NAME, DB_VERSION);
   request.onupgradeneeded = () => {
     const db = request.result;
-    // Version 1: the four tables, each keyed by `id`.
+    // Version 1: the four house tables; version 2 adds `pictures`. Each is keyed by `id`.
     for (const t of TABLES) if (!db.objectStoreNames.contains(t)) db.createObjectStore(t, { keyPath: 'id' });
   };
   const db = await new Promise<IDBDatabase>((resolve, reject) => {

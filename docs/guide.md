@@ -129,6 +129,21 @@ tiles it, **Mirror** flips every other tile so seams do not show, and
 the size then says how much of the side it covers. **Reset** puts the
 texture back as it came.
 
+### Your own pictures
+
+Below the finishes, **My pictures** holds pictures you add yourself. **Add
+picture** opens a JPEG, PNG or WebP (a drawing, a photo of fabric or tiles)
+and lays it on the part straight away. It shows in its own colours; give the
+part a colour too and the picture is tinted with it. For a picture that
+should appear once, such as a drawing on a table top, choose **More → Once**.
+
+Pictures are made at most 1024 pixels across when they come in, which keeps
+them small, and stay in this browser: nothing is uploaded. **Manage** opens
+My pictures, where you can rename one, say how many metres it covers across
+(1 m to start with; 0.3 m makes tiles 30 cm wide), or delete it. Deleting
+asks first and names the houses that use it; their parts go back to how they
+were.
+
 Rugs, play mats and the football pitches can be resized: select one and drag
 its **Width** and **Depth** sliders, from 40% to 250% of the usual size.
 
@@ -236,11 +251,14 @@ cannot be undone. **Restore** brings a house back.
 
 ### Files and backups
 
-- **Save** (`Ctrl+S`) downloads the open house as a `.house.json` file.
-- **Back up all** downloads one file with every house, including the trash.
+- **Save** (`Ctrl+S`) downloads the open house as a `.house.json` file, with
+  the pictures of your own it uses.
+- **Back up all** downloads one file with every house, including the trash,
+  and all your pictures.
 - **Open file…** opens a house file as a new house, or adds every house in a
   backup file. Houses already here are skipped, and changed ones come in beside
-  the originals, so opening a backup never overwrites anything.
+  the originals, so opening a backup never overwrites anything. Pictures in
+  the file that are already here are skipped.
 
 Houses live in this browser only. To take them to another computer or browser,
 back up and open the file there.

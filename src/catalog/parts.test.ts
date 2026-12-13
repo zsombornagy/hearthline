@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { CATALOG, instantiate, itemDef } from './catalog';
+import { setPictures } from '../materials/pictures';
 import { FINISHES, partLabels, partsOf, showsTexture } from './parts';
 
 /** Models draw their textures and pictures on canvases, which only a browser has. */
@@ -145,5 +146,23 @@ describe('furniture parts', () => {
     const plain = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'plain' } } }), top.id)[0];
     const laid = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'plain', layout: { size: 2 } } } }), top.id)[0];
     expect(laid.material).toBe(plain.material);
+  });
+
+  it('shows a picture of your own on a part, as it is, and the original once it is deleted', () => {
+    const table = itemDef('diningTable')!;
+    const top = partNamed('diningTable', 'Top');
+    const look = { parts: { [top.id]: { finish: 'picture:pTest' } } };
+    const was = ofPart(instantiate(table, 0, { parts: { x: {} } }), top.id)[0].material;
+    setPictures([{ id: 'pTest', size: 0.5, width: 200, height: 100, url: 'data:,' }]);
+    const shown = ofPart(instantiate(table, 0, look), top.id)[0].material as THREE.MeshStandardMaterial;
+    expect(shown.color.getHexString()).toBe('ffffff');
+    // Half a metre across, so a quarter of a metre tall.
+    expect([shown.map!.repeat.x, shown.map!.repeat.y]).toEqual([2, 4]);
+    expect(showsTexture(top, look.parts[top.id])).toBe(true);
+    // A colour of its own tints it.
+    const tinted = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'picture:pTest', color: '#ff0000' } } }), top.id)[0];
+    expect(color(tinted)).toBe('#ff0000');
+    setPictures([]);
+    expect(ofPart(instantiate(table, 0, look), top.id)[0].material).toBe(was);
   });
 });

@@ -3,6 +3,7 @@ import { FloorBar } from './ui/FloorBar';
 import { BackupReminder, Houses } from './ui/Houses';
 import { Inspector } from './ui/Inspector';
 import { WhatsNew } from './ui/WhatsNew';
+import { MyPictures } from './ui/MyPictures';
 import { KeyHelp } from './ui/KeyHelp';
 import { Panel, ToolRail } from './ui/Panels';
 import { TopBar } from './ui/TopBar';
@@ -28,6 +29,7 @@ export function App() {
         <FloorBar />
         <KeyHelp />
         <WhatsNew />
+        <MyPictures />
         <Houses />
         <BackupReminder />
       </main>

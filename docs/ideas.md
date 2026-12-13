@@ -34,6 +34,16 @@ order. When one is done, take it off this list and put it in
 
 ## Smaller suggestions
 
+- **Pictures on walls, floors and outdoors.** Your own pictures and the
+  texture size, turn and shift work on furniture parts only. Room finishes
+  and garden surfaces could take them too.
+- **A frame for your own picture.** The wall art pieces are drawn from many
+  small shapes; a plain frame whose picture is one part would make showing a
+  drawing on the wall one click.
+- **Relief for pictures.** Your own pictures are flat; a faint bump worked
+  out from their brightness would make fabric and tile photos look less
+  printed on.
+
 - **Turning the camera from the keyboard.** The keys move, raise and lower it;
   turning and tilting need a right-drag. Which keys to use was left open.
 - **A patio tool.** Paving outdoors is brushed on with Garden → Surface, which

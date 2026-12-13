@@ -8,6 +8,7 @@ import { usePartHint } from '../scene/partHint';
 import { useStore } from '../store/store';
 import { ColorField } from './ColorField';
 import { LayoutField } from './LayoutField';
+import { PictureSwatches } from './MyPictures';
 
 /** Parts shown before asking for the small ones too. */
 const FIRST = 6;
@@ -64,6 +65,7 @@ export function PartsPanel({ item, def }: { item: Item; def: ItemDef }) {
                   </button>
                 ))}
               </div>
+              <PictureSwatches value={look?.finish} onPick={(finish) => change(part.id, { finish: finish === look?.finish ? undefined : finish })} />
             </>
           )}
           {showsTexture(part, look) && (

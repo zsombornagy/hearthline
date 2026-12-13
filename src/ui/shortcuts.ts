@@ -6,7 +6,7 @@ import { walkControls } from '../scene/walkControls';
 import { useStore, type Tool, type WallMode } from '../store/store';
 import { closeHouses } from '../library/commands';
 import { useLibrary } from '../library/session';
-import { saveHouse } from './files';
+import { saveOpenHouse } from '../library/commands';
 import { ACTIONS, comboOf, isTyping, lookup, useKeymap, type Action } from './keymap';
 import { TOOLS } from './tools';
 
@@ -60,7 +60,7 @@ const HANDLERS: Record<string, () => void> = {
   cut: () => copySelection(true),
   paste: pasteClipboard,
   duplicate: duplicateSelection,
-  save: () => saveHouse(st().project, st().project.name),
+  save: () => void saveOpenHouse(),
   delete: () => st().selection && remove(st().selection!),
   cancel: () => {
     const s = st();
