@@ -175,6 +175,14 @@ piece and shared by all its colours, which differ only in materials
 (`catalog/coloured.ts`), so dragging in the colour picker does not pile up
 copies in memory.
 
+A part's texture layout (`laidOut` in `catalog/parts.ts`) is a copy of its
+material whose textures are copies with their own repeat, turn, offset and
+wrapping. Copies of a texture share its image (`texture.source`), so the
+image goes to the graphics card once. Both are cached by layout. Part meshes
+carry two extra sets of UVs made when the model is first labelled: `metric`,
+in metres, for finishes, and `fit`, 0 to 1 across each side of a box, for
+**Once**.
+
 What grows around the plot (`scene/Scenery.tsx`) is one instanced mesh per
 kind of plant: at most six extra draw calls and about 140,000 triangles in
 the wheat field, half that in the faster look. Green hills, the default, adds

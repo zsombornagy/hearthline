@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { CATALOG, instantiate, itemDef } from './catalog';
-import { FINISHES, partLabels, partsOf } from './parts';
+import { FINISHES, partLabels, partsOf, showsTexture } from './parts';
 
 /** Models draw their textures and pictures on canvases, which only a browser has. */
 const pen: any = new Proxy(() => pen, { get: (_, k) => (k === 'data' ? { set() {} } : k === Symbol.toPrimitive ? () => 0 : pen), set: () => true });
@@ -101,5 +101,49 @@ describe('furniture parts', () => {
       expect(now === was, f.id).toBe(false);
     }
     expect(ofPart(instantiate(table, 0, { parts: { [legs.id]: { finish: 'cheese' } } }), legs.id)[0].material).toBe(was);
+  });
+
+  it('lays a texture out as asked, sharing the picture with the original', () => {
+    const table = itemDef('diningTable')!;
+    const top = partNamed('diningTable', 'Top');
+    expect(top.textured).toBe(true);
+    const plain = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'wood' } } }), top.id)[0];
+    const laid = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'wood', layout: { size: 2, turn: 90, shift: [0.25, 0], repeat: 'mirror' } } } }), top.id)[0];
+    const a = (plain.material as THREE.MeshStandardMaterial).map!;
+    const b = (laid.material as THREE.MeshStandardMaterial).map!;
+    expect(b.source).toBe(a.source);
+    expect(b.repeat.x).toBeCloseTo(a.repeat.x / 2);
+    expect(b.rotation).toBeCloseTo(Math.PI / 2);
+    expect(b.offset.x).toBeCloseTo(-0.25);
+    expect(b.wrapS).toBe(THREE.MirroredRepeatWrapping);
+    expect((laid.material as THREE.MeshStandardMaterial).normalMap!.repeat.x).toBeCloseTo(b.repeat.x);
+    // The same layout again is the same material, so a slider drag does not pile them up.
+    const again = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'wood', layout: { size: 2, turn: 90, shift: [0.25, 0], repeat: 'mirror' } } } }), top.id)[0];
+    expect(again.material).toBe(laid.material);
+  });
+
+  it('lays a texture once over each face, running 0 to 1 across it', () => {
+    const table = itemDef('diningTable')!;
+    const top = partNamed('diningTable', 'Top');
+    const once = ofPart(instantiate(table, 0, { parts: { [top.id]: { layout: { repeat: 'once' } } } }), top.id)[0];
+    const map = (once.material as THREE.MeshStandardMaterial).map!;
+    expect(map.wrapS).toBe(THREE.ClampToEdgeWrapping);
+    expect(map.repeat.x).toBe(1);
+    const uv = once.geometry.getAttribute('uv');
+    const us = Array.from({ length: uv.count }, (_, i) => uv.getX(i));
+    expect(Math.min(...us)).toBeCloseTo(0);
+    expect(Math.max(...us)).toBeCloseTo(1);
+  });
+
+  it('offers a layout only where a texture shows', () => {
+    const top = partNamed('diningTable', 'Top');
+    expect(showsTexture(top)).toBe(true);
+    expect(showsTexture(top, { finish: 'plain' })).toBe(false);
+    expect(showsTexture(top, { finish: 'stripes' })).toBe(true);
+    // A layout on a plain part changes nothing.
+    const table = itemDef('diningTable')!;
+    const plain = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'plain' } } }), top.id)[0];
+    const laid = ofPart(instantiate(table, 0, { parts: { [top.id]: { finish: 'plain', layout: { size: 2 } } } }), top.id)[0];
+    expect(laid.material).toBe(plain.material);
   });
 });

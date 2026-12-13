@@ -36,11 +36,26 @@ export interface Opening {
   leafColor?: string;
 }
 
+/** How a texture is laid on: repeated, repeated mirrored, or once over each face. */
+export type Repeat = 'repeat' | 'mirror' | 'once';
+
+/** How a part's texture is placed; missing fields mean as it comes. */
+export interface Layout {
+  /** Times bigger than usual; with `once`, the share of each face the picture covers. */
+  size?: number;
+  /** Turn in degrees. */
+  turn?: number;
+  /** Shift across and up, in repeats: 0.5 is half a repeat. */
+  shift?: [number, number];
+  repeat?: Repeat;
+}
+
 /** A change to one part of a piece of furniture. */
 export interface ItemPart {
   color?: string;
   /** A finish from catalog/parts.ts. */
   finish?: string;
+  layout?: Layout;
 }
 
 /** How a piece looks apart from its ready-made colour. */

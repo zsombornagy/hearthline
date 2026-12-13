@@ -2,6 +2,14 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.6.0
+
+- Lay out a part's texture: under a part's finish, **Pattern size** makes
+  stripes, checks, wood grain and the rest bigger or smaller. **More** turns
+  the texture, shifts it across or up, and chooses how it repeats: **Repeat**,
+  **Mirror** (every other repeat mirrored, which hides seams) or **Once**
+  (one picture over each side of the part). **Reset** puts it back.
+
 ## 0.5.1
 
 - Dragging in the colour picker is quicker and no longer fills up memory.

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { colorOf, type ItemDef } from '../catalog/catalog';
-import { FINISHES, partsOf } from '../catalog/parts';
+import { FINISHES, partsOf, showsTexture } from '../catalog/parts';
 import { updateById as patch } from '../model/lists';
 import { changePart } from '../model/looks';
 import type { Item, ItemPart } from '../model/types';
 import { usePartHint } from '../scene/partHint';
 import { useStore } from '../store/store';
 import { ColorField } from './ColorField';
+import { LayoutField } from './LayoutField';
 
 /** Parts shown before asking for the small ones too. */
 const FIRST = 6;
@@ -64,6 +65,9 @@ export function PartsPanel({ item, def }: { item: Item; def: ItemDef }) {
                 ))}
               </div>
             </>
+          )}
+          {showsTexture(part, look) && (
+            <LayoutField key={part.id} label={`${part.name}: texture`} value={look?.layout} onChange={(layout, live) => change(part.id, { layout }, live)} />
           )}
         </>
       )}

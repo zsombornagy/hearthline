@@ -171,7 +171,12 @@ Pools are furniture too; `pools.ts` turns them into rectangles that cut the
 lawn and the ground-floor slab.
 
 An item can give single parts a look of their own in `parts`, by part id: a
-`color`, a `finish`, or both. Models do not list their parts; `catalog/parts.ts`
+`color`, a `finish`, a texture `layout`, or any of them. A layout holds
+`size` (times the usual size, 0.25 to 4), `turn` (degrees), `shift` (across
+and up, in repeats, 0 to 1) and `repeat` (`repeat`, `mirror` or `once`); what
+is as it comes is left out, and `tidyLayout` in `model/looks.ts` rounds the
+values so a slider drag makes few distinct textures. A layout on a part
+without a texture is ignored. Models do not list their parts; `catalog/parts.ts`
 works them out. It tells meshes apart by material, and the bigger ones by shape
 too, so a table's top and legs are two parts of the same wood. An id is made of
 the material, its colour (`main` for the piece's own) and the size in

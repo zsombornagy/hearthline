@@ -30,7 +30,10 @@ const isSize = (x: unknown) => Array.isArray(x) && x.length === 2 && x.every((n)
 const optional = (check: Check): Check => (x) => x === undefined || check(x);
 
 /** Changed furniture parts, by part id. */
-const isParts = (x: unknown) => isObj(x) && Object.values(x).every((p) => isObj(p) && optional(isStr)(p.color) && optional(isStr)(p.finish));
+const isLayout = (l: unknown) =>
+  isObj(l) && optional(between(0, 100))(l.size) && optional(isNum)(l.turn) && optional((s) => Array.isArray(s) && s.length === 2 && s.every(isNum))(l.shift) && optional(oneOf('repeat', 'mirror', 'once'))(l.repeat);
+const isParts = (x: unknown) =>
+  isObj(x) && Object.values(x).every((p) => isObj(p) && optional(isStr)(p.color) && optional(isStr)(p.finish) && optional(isLayout)(p.layout));
 
 /** Field checks for each kind of record in a house. */
 const SHAPES = {

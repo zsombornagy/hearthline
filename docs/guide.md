@@ -120,6 +120,15 @@ glowing. Leaves and other patterned parts take a colour only. A dot marks the
 parts you have changed, and **Reset all parts** puts them back. Screens and
 pool water are not parts and stay as they are.
 
+A part with a texture (wood, fabric, stripes and so on) also shows **Pattern
+size**, from a quarter to four times the usual size. **More** opens the rest:
+**Turn** (the ↻ 90° button turns it a quarter), **Shift across** and **Shift
+up** to line a stripe up with an edge, and how the texture repeats. **Repeat**
+tiles it, **Mirror** flips every other tile so seams do not show, and
+**Once** lays it over each side of the part a single time, stretched to fit;
+the size then says how much of the side it covers. **Reset** puts the
+texture back as it came.
+
 Rugs, play mats and the football pitches can be resized: select one and drag
 its **Width** and **Depth** sliders, from 40% to 250% of the usual size.
 

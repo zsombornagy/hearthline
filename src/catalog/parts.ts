@@ -8,7 +8,8 @@
  * outside the kit, such as screens and pool water, are not parts.
  */
 import * as THREE from 'three';
-import type { ItemPart } from '../model/types';
+import { layoutKey } from '../model/looks';
+import type { ItemPart, Layout } from '../model/types';
 import { colouredModels, meshesOf, type Model } from './coloured';
 import { ceramic, fabric, glass, glowing, matte, metal, painted, patterned, pile, recoloured, twoSided, wood, type Made } from './kit';
 
@@ -186,6 +187,36 @@ function metricUV(o: THREE.Mesh) {
   }
   o.geometry = o.geometry.clone();
   o.geometry.setAttribute('metric', out);
+  o.geometry.setAttribute('fit', fitUV(o.geometry, uv));
+}
+
+/**
+ * UVs that run 0 to 1 across each face, for a texture laid on once. Boxes
+ * are mapped side by side, each side from its own corner; round shapes are
+ * mapped 0 to 1 already.
+ */
+function fitUV(g: THREE.BufferGeometry, uv: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  const out = new THREE.Float32BufferAttribute(new Float32Array(uv.count * 2), 2);
+  if (/^(Cylinder|Cone|Sphere|Lathe|Torus|Capsule)/.test(g.type)) {
+    for (let i = 0; i < uv.count; i++) out.setXY(i, uv.getX(i), uv.getY(i));
+    return out;
+  }
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox!;
+  const p = g.getAttribute('position');
+  const n = g.getAttribute('normal');
+  const span = (v: number, lo: number, hi: number) => (hi - lo > 1e-6 ? (v - lo) / (hi - lo) : 0.5);
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [span(p.getX(i), min.x, max.x), span(p.getY(i), min.y, max.y), span(p.getZ(i), min.z, max.z)];
+    const ax = Math.abs(n?.getX(i) ?? 0);
+    const ay = Math.abs(n?.getY(i) ?? 0);
+    const az = Math.abs(n?.getZ(i) ?? 1);
+    // Seen from outside, so the picture reads the right way round on the front, the right side and the top.
+    if (ay >= ax && ay >= az) out.setXY(i, x, 1 - z);
+    else if (ax >= az) out.setXY(i, (n.getX(i) > 0 ? 1 - z : z), y);
+    else out.setXY(i, n.getZ(i) >= 0 ? x : 1 - x, y);
+  }
+  return out;
 }
 
 /** The model in this colour with `userData.part` on its meshes, which are merged part by part. */
@@ -197,36 +228,87 @@ const labelledModel = colouredModels((meshes, def) => {
   });
 });
 
-const metric = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
-/** The same geometry, sharing its data, mapped in metres. */
-function inMetres(g: THREE.BufferGeometry) {
-  const uv = g.getAttribute('metric');
+const remapped = new Map<string, WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>>();
+/** The same geometry, sharing its data, with other UVs: `metric` in metres or `fit` 0 to 1 over each face. */
+function withUV(g: THREE.BufferGeometry, name: 'metric' | 'fit') {
+  const uv = g.getAttribute(name);
   if (!uv) return g;
-  let out = metric.get(g);
+  let known = remapped.get(name);
+  if (!known) remapped.set(name, (known = new WeakMap()));
+  let out = known.get(g);
   if (!out) {
     out = new THREE.BufferGeometry();
-    for (const name of ['position', 'normal']) if (g.getAttribute(name)) out.setAttribute(name, g.getAttribute(name));
+    for (const n of ['position', 'normal']) if (g.getAttribute(n)) out.setAttribute(n, g.getAttribute(n));
     out.setAttribute('uv', uv);
     out.setIndex(g.index);
-    metric.set(g, out);
+    known.set(g, out);
   }
   return out;
 }
 
-/** Give one mesh the colour and finish chosen for its part. */
+const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'aoMap', 'emissiveMap', 'alphaMap'] as const;
+type Mapped = THREE.MeshStandardMaterial & Partial<Record<(typeof MAPS)[number], THREE.Texture | null>>;
+
+/** Whether a material has a texture that a layout can move. */
+export const isTextured = (m: THREE.Material) => MAPS.some((k) => (m as Mapped)[k]);
+
+const laid = new Map<string, THREE.Material>();
+const laidTextures = new Map<string, THREE.Texture>();
+/**
+ * The material with its textures resized, turned, shifted and repeated as the
+ * layout says. Copies of a texture share its picture, so the picture is sent
+ * to the graphics card once whatever the layout.
+ */
+export function laidOut(m: THREE.Material, l: Layout): THREE.Material {
+  const key = `${m.uuid}|${layoutKey(l)}`;
+  let out = laid.get(key);
+  if (out) return out;
+  out = m.clone();
+  out.userData = m.userData;
+  const size = l.size ?? 1;
+  const once = l.repeat === 'once';
+  const wrapping = once ? THREE.ClampToEdgeWrapping : l.repeat === 'mirror' ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
+  for (const k of MAPS) {
+    const t = (m as Mapped)[k];
+    if (!t) continue;
+    const tKey = `${t.uuid}|${layoutKey(l)}`;
+    let copy = laidTextures.get(tKey);
+    if (!copy) {
+      copy = t.clone();
+      copy.wrapS = copy.wrapT = wrapping;
+      if (once) copy.repeat.set(1 / size, 1 / size);
+      else copy.repeat.copy(t.repeat).divideScalar(size);
+      // Once is turned and sized about the middle of each face; repeats about their corner.
+      copy.center.set(once ? 0.5 : 0, once ? 0.5 : 0);
+      copy.rotation = ((l.turn ?? 0) * Math.PI) / 180;
+      // The offset is counted in repeats of the texture, as the shift is.
+      copy.offset.set(-(l.shift?.[0] ?? 0), -(l.shift?.[1] ?? 0));
+      copy.needsUpdate = true;
+      laidTextures.set(tKey, copy);
+    }
+    (out as Mapped)[k] = copy;
+  }
+  laid.set(key, out);
+  return out;
+}
+
+/** Give one mesh the colour, finish and texture layout chosen for its part. */
 function dress(o: THREE.Mesh, part: ItemPart) {
   const material = o.material as THREE.Material;
   const made = madeOf(o)!;
   const color = part.color ?? made.color;
   const finish = KINDS[made.kind].finish ? finishes.get(part.finish ?? '') : undefined;
-  if (!finish) {
-    if (part.color) o.material = recoloured(material, color);
-    return;
-  }
-  const next = finish.make(color);
-  o.material = material.side === THREE.DoubleSide ? twoSided(next) : next;
-  o.castShadow = !next.transparent;
-  o.geometry = inMetres(o.geometry);
+  let next = material;
+  if (finish) {
+    const made = finish.make(color);
+    next = material.side === THREE.DoubleSide ? twoSided(made) : made;
+    o.castShadow = !next.transparent;
+  } else if (part.color) next = recoloured(material, color);
+  const layout = part.layout && isTextured(next) ? part.layout : undefined;
+  if (layout?.repeat === 'once') o.geometry = withUV(o.geometry, 'fit');
+  else if (finish) o.geometry = withUV(o.geometry, 'metric');
+  if (layout) next = laidOut(next, layout);
+  o.material = next;
 }
 
 /** A copy of the model with some of its parts changed. Parts it does not have are ignored. */
@@ -258,6 +340,14 @@ export interface Part {
   color: string;
   /** The finish it has before any change; undefined when its surface cannot be changed. */
   finish?: string;
+  /** Whether its own surface has a texture that can be laid out. */
+  textured: boolean;
+}
+
+/** Whether a part shows a texture with this look, so its layout can be changed. */
+export function showsTexture(part: Part, look?: ItemPart) {
+  const finish = look?.finish ? finishes.get(look.finish) : undefined;
+  return finish ? isTextured(finish.make(part.color)) : part.textured;
 }
 
 const sizes = new WeakMap<THREE.BufferGeometry, number>();
@@ -272,12 +362,12 @@ function sizeOf(o: THREE.Mesh) {
 export function partsOf(def: Model, color: string): Part[] {
   const model = labelledModel(def, color);
   model.updateMatrixWorld(true);
-  const found = new Map<string, { made: Made; size: number }>();
+  const found = new Map<string, { made: Made; size: number; textured: boolean }>();
   for (const o of meshesOf(model)) {
     const id: string | undefined = o.userData.part;
     const made = madeOf(o);
     if (!id || !made) continue;
-    const entry = found.get(id) ?? { made, size: 0 };
+    const entry = found.get(id) ?? { made, size: 0, textured: isTextured(o.material as THREE.Material) };
     entry.size += sizeOf(o);
     found.set(id, entry);
   }
@@ -286,11 +376,11 @@ export function partsOf(def: Model, color: string): Part[] {
   const names = new Map<string, number>();
   return [...found]
     .sort(([a, x], [b, y]) => main(b) - main(a) || y.size - x.size)
-    .map(([id, { made }]) => {
+    .map(([id, { made, textured }]) => {
       const { finish } = KINDS[made.kind];
       const name = roles.get(id) ?? KINDS[made.kind].name;
       const n = (names.get(name) ?? 0) + 1;
       names.set(name, n);
-      return { id, name: n > 1 ? `${name} ${n}` : name, color: made.color, finish };
+      return { id, name: n > 1 ? `${name} ${n}` : name, color: made.color, finish, textured };
     });
 }
