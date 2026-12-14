@@ -3,5 +3,5 @@ dist/
 *.log
 .DS_Store
 
-# Screenshots dropped into the project folder
-Screenshot *.png
+# Screenshots and other files dropped in for Claude to look at
+_inbox/
