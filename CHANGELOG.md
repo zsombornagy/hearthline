@@ -3,6 +3,12 @@
 The version shows next to the name in the top bar. Each change bumps it, and
 each heading carries the day it came out.
 
+## 0.8.1 — 2026-12-14
+
+- The side panels keep room for their scrollbar even when nothing scrolls, so
+  with a mouse the content no longer jumps narrower or wider as a panel
+  starts or stops needing to scroll.
+
 ## 0.8.0 — 2026-12-14
 
 - Walls and floors get the texture settings furniture has: select a wall or
