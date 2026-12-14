@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.7.2
+
+- Finish lists show three to a row, with long names on two lines. Before,
+  long names like "Whitewashed pine" made the room's flooring list wider
+  than its panel, so it scrolled sideways.
+
 ## 0.7.1
 
 - A loading screen with a progress bar shows while Hearthline starts, up to

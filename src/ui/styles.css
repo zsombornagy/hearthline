@@ -85,11 +85,12 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .parts button.on { background: rgba(226, 172, 90, 0.24); color: var(--text); }
 .parts i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); }
 .parts b { color: var(--accent); line-height: 1; }
-.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.swatches button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; font-size: 10px; line-height: 1.15; }
+/* minmax(0, …): a long name must not widen its column past the panel. */
+.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.swatches button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; font-size: 10px; line-height: 1.15; }
 .swatches i { width: 100%; height: 30px; border-radius: 4px; }
 .swatches button.on { background: rgba(226, 172, 90, 0.24); color: var(--text); }
-.swatches span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swatches span { max-width: 100%; overflow-wrap: break-word; text-align: center; }
 .swatches .add-picture i { display: grid; place-items: center; font-style: normal; font-size: 20px; color: var(--dim); border: 1px dashed var(--line); }
 h3.with-action { display: flex; align-items: center; justify-content: space-between; }
 h3.with-action .mini { padding: 1px 8px; font-size: 11px; text-transform: none; letter-spacing: 0; }
