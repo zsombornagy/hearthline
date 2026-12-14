@@ -4,17 +4,18 @@ import type { Layout, Repeat } from '../model/types';
 import { useStore } from '../store/store';
 
 const REPEATS: [Repeat, string, string][] = [
-  ['repeat', 'Repeat', 'The texture repeats across the part'],
+  ['repeat', 'Repeat', 'The texture repeats'],
   ['mirror', 'Mirror', 'Every other repeat is mirrored, which hides seams'],
   ['once', 'Once', 'The texture covers each side of the part once'],
 ];
 
 /**
- * How a part's texture is laid on. Only the size shows at first; turning,
- * shifting and repeating are behind More. `onChange(layout, live)` is live
- * while a slider is dragged, and one undo step is taken when it is grabbed.
+ * How a texture is laid on a part, wall or floor. Only the size shows at
+ * first; turning, shifting and repeating are behind More. `onChange(layout,
+ * live)` is live while a slider is dragged, and one undo step is taken when it
+ * is grabbed. Walls and floors leave out Once (`once={false}`).
  */
-export function LayoutField({ label, value, onChange }: { label: string; value?: Layout; onChange: (layout: Layout | undefined, live?: boolean) => void }) {
+export function LayoutField({ label, value, onChange, once = true }: { label: string; value?: Layout; onChange: (layout: Layout | undefined, live?: boolean) => void; once?: boolean }) {
   const [more, setMore] = useState(!!(value?.turn || value?.shift || value?.repeat));
   const l = value ?? {};
   const set = (c: Partial<Layout>, live = false) => onChange({ ...l, ...c }, live);
@@ -48,7 +49,7 @@ export function LayoutField({ label, value, onChange }: { label: string; value?:
             <input type="range" min={0} max={0.99} step={0.01} value={y} {...slider} onChange={(e) => set({ shift: [x, Number(e.target.value)] }, true)} />
           </label>
           <div className="segmented wide">
-            {REPEATS.map(([r, name, hint]) => (
+            {REPEATS.filter(([r]) => once || r !== 'once').map(([r, name, hint]) => (
               <button key={r} title={hint} className={(l.repeat ?? 'repeat') === r ? 'on' : ''} onClick={() => set({ repeat: r })}>{name}</button>
             ))}
           </div>

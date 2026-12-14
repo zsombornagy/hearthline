@@ -31,6 +31,7 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .brand .build.unseen::after { content: ''; position: absolute; top: 0; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .keys.news { width: min(680px, calc(100% - 32px)); }
 .keys.news h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.news time { font-size: 12px; font-weight: 400; color: var(--dim); }
 .news .current { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
 .news ul { margin: 0 0 6px; padding-left: 18px; color: var(--dim); line-height: 1.5; }
 .news li { margin: 3px 0; }
@@ -144,9 +145,10 @@ h3.with-action .mini { padding: 1px 8px; font-size: 11px; text-transform: none; 
 .keys kbd.wait { border-color: var(--accent); color: var(--accent); }
 .keys button.mini { padding: 2px 7px; font-size: 11px; flex: none; min-width: 52px; }
 .keys .fixed kbd { max-width: 55%; white-space: normal; }
-.color-field .picker { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; background: conic-gradient(#e55, #ec5, #5c6, #5ce, #66e, #c5c, #e55); }
+/* Clipped round, so the hidden colour input cannot show as a square inside. */
+.color-field .picker { position: relative; overflow: hidden; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; background: conic-gradient(#e55, #ec5, #5c6, #5ce, #66e, #c5c, #e55) border-box; }
 .color-field .picker.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
-.color-field .picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.color-field .picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 50%; -webkit-appearance: none; appearance: none; }
 .color-field .reset { background: var(--panel, #2a2b2e); color: var(--dim); font-size: 15px; line-height: 1; }
 
 .houses { width: min(980px, calc(100% - 32px)); height: min(720px, calc(100% - 40px)); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px 20px; backdrop-filter: blur(18px); }

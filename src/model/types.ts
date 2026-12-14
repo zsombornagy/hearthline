@@ -16,6 +16,9 @@ export interface Wall {
   /** Colours multiplied into each face's finish. */
   tintA?: string;
   tintB?: string;
+  /** How each face's texture is laid on; `once` is not used on walls. */
+  layoutA?: Layout;
+  layoutB?: Layout;
 }
 
 export type OpeningKind = 'door' | 'window';
@@ -114,6 +117,8 @@ export interface RoomStyle {
   at: Vec2;
   floor: string;
   tint?: string;
+  /** How the floor's texture is laid on; `once` is not used on floors. */
+  layout?: Layout;
 }
 
 export interface Floor {

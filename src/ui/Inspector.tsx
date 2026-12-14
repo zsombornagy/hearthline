@@ -1,8 +1,10 @@
 import { itemDef, lowestElevation } from '../catalog/catalog';
-import { materialsIn } from '../materials/materials';
+import { materialDef, materialsIn } from '../materials/materials';
+import { PITCH_FLOOR } from '../materials/pitch';
+import { tidyLayout } from '../model/looks';
 import { openingStyle, OPENING_STYLES } from '../model/openings';
 import { updateById as patch } from '../model/lists';
-import { findRooms, paintRoom, roomById, roomFloorMaterial, roomFloorTint } from '../model/rooms';
+import { findRooms, layRoom, paintRoom, roomById, roomFloorLayout, roomFloorMaterial, roomFloorTint } from '../model/rooms';
 import type { Floor, Item, Opening, Project, Roof, RoofType, Stair, Wall } from '../model/types';
 import { fitOpening, wallLength } from '../model/walls';
 import { sizeOf } from '../model/placement';
@@ -12,6 +14,7 @@ import { useStore } from '../store/store';
 import { Swatches } from './Panels';
 import { StairOptions } from './StairOptions';
 import { ColorField } from './ColorField';
+import { LayoutField } from './LayoutField';
 import { PartsPanel } from './PartsPanel';
 
 function Range({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (n: number) => void }) {
@@ -86,6 +89,9 @@ function OpeningPanel({ opening, floor }: { opening: Opening; floor: Floor }) {
   );
 }
 
+/** Whether a wall or floor finish has a pattern to size, turn and shift. */
+const canLayOut = (id: string) => id !== PITCH_FLOOR && !materialDef(id).plain;
+
 function WallPanel({ wall }: { wall: Wall }) {
   const { commitFloor, mutateFloor } = useStore.getState();
   const change = (c: Partial<Wall>) => (f: Floor) => ({ ...f, walls: patch(f.walls, wall.id, c) });
@@ -99,6 +105,14 @@ function WallPanel({ wall }: { wall: Wall }) {
           <h3>Face {i + 1}</h3>
           <Swatches list={materialsIn('wall')} value={wall[side]} onPick={(id) => commitFloor(change({ [side]: id }))} />
           <ColorField label="Tint" value={wall[side === 'matA' ? 'tintA' : 'tintB']} onChange={(t, live) => (live ? mutateFloor : commitFloor)(change({ [side === 'matA' ? 'tintA' : 'tintB']: t }))} />
+          {canLayOut(wall[side]) && (
+            <LayoutField
+              label={`Face ${i + 1} texture`}
+              once={false}
+              value={wall[side === 'matA' ? 'layoutA' : 'layoutB']}
+              onChange={(l, live) => (live ? mutateFloor : commitFloor)(change({ [side === 'matA' ? 'layoutA' : 'layoutB']: tidyLayout(l) }))}
+            />
+          )}
         </section>
       ))}
     </>
@@ -175,6 +189,9 @@ export function Inspector() {
         <h3>Flooring</h3>
         <Swatches list={materialsIn('floor')} value={roomFloorMaterial(floor, room)} onPick={(m) => useStore.getState().commitFloor((f) => paintRoom(f, room, m))} />
         <ColorField label="Floor tint" value={roomFloorTint(floor, room)} onChange={(t, live) => { const s = useStore.getState(); (live ? s.mutateFloor : s.commitFloor)((f) => paintRoom(f, room, roomFloorMaterial(f, room), t ?? null)); }} />
+        {canLayOut(roomFloorMaterial(floor, room)) && (
+          <LayoutField label="Floor texture" once={false} value={roomFloorLayout(floor, room)} onChange={(l, live) => { const s = useStore.getState(); (live ? s.mutateFloor : s.commitFloor)((f) => layRoom(f, room, l)); }} />
+        )}
       </>
     );
   }

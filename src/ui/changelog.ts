@@ -8,15 +8,20 @@ import { VERSION } from '../version';
 
 export interface Release {
   version: string;
+  /** The day it came out, as `YYYY-MM-DD`. */
+  date?: string;
   changes: string[];
 }
 
-/** Each `## version` heading and its bullet points, newest first; wrapped lines are joined. */
+/**
+ * Each `## version — YYYY-MM-DD` heading and its bullet points, newest first;
+ * wrapped lines are joined. The date may be left out.
+ */
 export function parseChangelog(markdown: string): Release[] {
   const releases: Release[] = [];
   for (const line of markdown.split('\n')) {
-    const heading = /^##\s+(.+?)\s*$/.exec(line);
-    if (heading) releases.push({ version: heading[1], changes: [] });
+    const heading = /^##\s+(\S+)(?:\s+[—–-]\s+(\d{4}-\d{2}-\d{2}))?\s*$/.exec(line);
+    if (heading) releases.push({ version: heading[1], ...(heading[2] ? { date: heading[2] } : {}), changes: [] });
     const current = releases.at(-1);
     if (!current || heading) continue;
     if (/^\s*[-*]\s+/.test(line)) current.changes.push(line.replace(/^\s*[-*]\s+/, '').trim());
@@ -26,6 +31,10 @@ export function parseChangelog(markdown: string): Release[] {
 }
 
 export const RELEASES = parseChangelog(text);
+
+/** A release day as the person's browser writes dates, e.g. "14 Dec 2026". */
+export const releaseDay = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /** The last version this browser has seen the changes for. */
 const SEEN_KEY = 'hearthline.seenVersion';

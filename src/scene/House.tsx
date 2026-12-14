@@ -5,11 +5,11 @@ import { instantiate, itemDef } from '../catalog/catalog';
 import { useMyPictures } from '../library/myPictures';
 import { partOnly } from '../catalog/parts';
 import { matte } from '../catalog/kit';
-import { surface } from '../materials/materials';
+import { laidSurface } from '../materials/layout';
 import { PITCH_FLOOR, pitchFloor } from '../materials/pitch';
 import { subtractAll } from '../model/clip';
 import { add, lerp2, mul, pointInPolygon, rotate } from '../model/geometry';
-import { findRooms, roomFloorMaterial, roomFloorTint, roomId, wallRoomSides, type Room } from '../model/rooms';
+import { findRooms, roomFloorLayout, roomFloorMaterial, roomFloorTint, roomId, wallRoomSides, type Room } from '../model/rooms';
 import { poolOutline, poolRects } from '../model/pools';
 import { groundHeight } from '../model/ground';
 import { floorElevation, SLAB, WALL_HEIGHT, type Floor, type Item, type Roof, type Stair, type Terrain, type Vec2, type Wall } from '../model/types';
@@ -128,7 +128,7 @@ function RoomView({ floor, index, room, holes, ceilingHoles, pools }: { floor: F
   );
   return (
     <>
-      <mesh geometry={ground} material={material === PITCH_FLOOR ? pitchFloor(room.polygon) : surface(material, roomFloorTint(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: roomId(room), floor: index } }} />
+      <mesh geometry={ground} material={material === PITCH_FLOOR ? pitchFloor(room.polygon) : laidSurface(material, roomFloorTint(floor, room), roomFloorLayout(floor, room))} receiveShadow userData={{ pick: { kind: 'room', id: roomId(room), floor: index } }} />
       <mesh geometry={ceiling} material={matte('#f2efe8', 0.95)} castShadow raycast={() => null} />
     </>
   );

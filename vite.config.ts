@@ -15,7 +15,11 @@ const commit = (() => {
 export default defineConfig({
   // Relative base so the build works on GitHub Pages under any repository name.
   base: './',
-  plugins: [react()],
+  plugins: [
+    react(),
+    // The loading screen shows the version before any script has arrived.
+    { name: 'version-in-html', transformIndexHtml: (html) => html.replaceAll('%APP_VERSION%', version) },
+  ],
   define: { __APP_VERSION__: JSON.stringify(version), __APP_COMMIT__: JSON.stringify(commit) },
   build: { chunkSizeWarningLimit: 1800 },
 });

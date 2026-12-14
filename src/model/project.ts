@@ -37,7 +37,7 @@ const isParts = (x: unknown) =>
 
 /** Field checks for each kind of record in a house. */
 const SHAPES = {
-  wall: { id: isStr, a: isPt, b: isPt, thickness: between(0, 5), matA: isStr, matB: isStr, tintA: optional(isStr), tintB: optional(isStr) },
+  wall: { id: isStr, a: isPt, b: isPt, thickness: between(0, 5), matA: isStr, matB: isStr, tintA: optional(isStr), tintB: optional(isStr), layoutA: optional(isLayout), layoutB: optional(isLayout) },
   opening: {
     id: isStr, wallId: isStr, kind: oneOf('door', 'window'), style: isStr, offset: isNum, width: between(0, 20), height: between(0, 10), sill: isNum,
     flip: optional(isBool), frameColor: optional(isStr), leafColor: optional(isStr),
@@ -48,7 +48,7 @@ const SHAPES = {
     mirror: optional(isBool), treads: optional(oneOf('closed', 'open')), guard: optional(oneOf('posts', 'glass', 'solid', 'spindles', 'cable')),
     rails: optional(isObj), railColor: optional(isStr),
   },
-  roomStyle: { at: isPt, floor: isStr, tint: optional(isStr) },
+  roomStyle: { at: isPt, floor: isStr, tint: optional(isStr), layout: optional(isLayout) },
   roof: {
     id: isStr, floorIndex: (x: unknown) => Number.isInteger(x), x: isNum, y: isNum, width: between(0, 200), depth: between(0, 200), rot: isNum,
     type: oneOf('gable', 'hip', 'flat', 'shed'), pitch: isNum, overhang: isNum, material: isStr, gableMaterial: isStr,

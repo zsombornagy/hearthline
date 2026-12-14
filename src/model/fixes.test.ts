@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { subtractAll, subtractConvex } from './clip';
 import { polygonArea, rectCorners, v } from './geometry';
 import { createFloor } from './project';
-import { findRooms, keepFloors, outerWalls, paintRoom, roomAt, roomFloorMaterial } from './rooms';
+import { findRooms, keepFloors, layRoom, outerWalls, paintRoom, roomAt, roomFloorLayout, roomFloorMaterial, roomFloorTint } from './rooms';
 import { sampleProject } from './sample';
 import { quarterTurn, snapStair, stairProblem, STAIR_RUN } from './stairs';
 import type { Floor, Stair } from './types';
@@ -43,6 +43,24 @@ describe('floor finishes', () => {
     const painted = paintRoom(paintRoom(f, inner, 'marble'), outer, 'walnut');
     expect(roomFloorMaterial(painted, inner)).toBe('marble');
     expect(roomFloorMaterial(painted, outer)).toBe('walnut');
+  });
+  it('keeps a floor layout through painting and dividing, and tidies it', () => {
+    const f = house();
+    const room = findRooms(f.walls)[0];
+    const laid = layRoom(paintRoom(f, room, 'oak', '#c56a3d'), room, { size: 2.004, turn: 450, shift: [1.25, 0] });
+    expect(roomFloorLayout(laid, room)).toEqual({ size: 2, turn: 90, shift: [0.25, 0] });
+    const repainted = paintRoom(laid, room, 'marble');
+    expect(roomFloorLayout(repainted, room)).toEqual({ size: 2, turn: 90, shift: [0.25, 0] });
+    expect(roomFloorTint(repainted, room)).toBe('#c56a3d');
+    const split = keepFloors(repainted, addWall(repainted, v(4, 0), v(4, 7), proto));
+    expect(findRooms(split.walls).map((r) => roomFloorLayout(split, r)?.turn)).toEqual([90, 90]);
+  });
+  it('puts a floor layout back as it comes', () => {
+    const f = house();
+    const room = findRooms(f.walls)[0];
+    const reset = layRoom(layRoom(f, room, { size: 2 }), room, undefined);
+    expect(roomFloorLayout(reset, room)).toBeUndefined();
+    expect(reset.roomStyles.at(-1)).not.toHaveProperty('layout');
   });
 });
 

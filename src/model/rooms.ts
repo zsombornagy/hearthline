@@ -1,6 +1,7 @@
 import { uid } from './id';
 import { add, mul, norm, perp, pointInPolygon, polygonArea, sub, v } from './geometry';
-import type { Floor, RoomStyle, Vec2, Wall } from './types';
+import { tidyLayout } from './looks';
+import type { Floor, Layout, RoomStyle, Vec2, Wall } from './types';
 
 export interface Room {
   /** Wall centre-line polygon, positive winding. */
@@ -124,25 +125,33 @@ export const roomAt = (rooms: readonly Room[], p: Vec2) =>
 
 export const DEFAULT_FLOOR = 'oak';
 
-export function roomFloorMaterial(floor: Floor, room: Room): string {
+/** The style that applies to a room: the last one inside it. */
+function styleOf(floor: Floor, room: Room): RoomStyle | undefined {
   for (let i = floor.roomStyles.length - 1; i >= 0; i--) {
-    if (within(floor.roomStyles[i].at, room)) return floor.roomStyles[i].floor;
-  }
-  return DEFAULT_FLOOR;
-}
-
-export function roomFloorTint(floor: Floor, room: Room): string | undefined {
-  for (let i = floor.roomStyles.length - 1; i >= 0; i--) {
-    if (within(floor.roomStyles[i].at, room)) return floor.roomStyles[i].tint;
+    if (within(floor.roomStyles[i].at, room)) return floor.roomStyles[i];
   }
   return undefined;
 }
 
-/** Lay a finish in a room; a tint is kept unless a new one is given (null clears it). */
-export function paintRoom(floor: Floor, room: Room, material: string, tint?: string | null): Floor {
+export const roomFloorMaterial = (floor: Floor, room: Room): string => styleOf(floor, room)?.floor ?? DEFAULT_FLOOR;
+export const roomFloorTint = (floor: Floor, room: Room): string | undefined => styleOf(floor, room)?.tint;
+export const roomFloorLayout = (floor: Floor, room: Room): Layout | undefined => styleOf(floor, room)?.layout;
+
+/** A room's style written over the old ones, leaving out what is as it comes. */
+function setStyle(floor: Floor, room: Room, material: string, tint: string | undefined, layout: Layout | undefined): Floor {
   const kept: RoomStyle[] = floor.roomStyles.filter((s) => !within(s.at, room));
+  return { ...floor, roomStyles: [...kept, { at: room.inner, floor: material, ...(tint ? { tint } : {}), ...(layout ? { layout } : {}) }] };
+}
+
+/** Lay a finish in a room; tint and layout are kept unless a new tint is given (null clears it). */
+export function paintRoom(floor: Floor, room: Room, material: string, tint?: string | null): Floor {
   const t = tint === undefined ? roomFloorTint(floor, room) : tint ?? undefined;
-  return { ...floor, roomStyles: [...kept, { at: room.inner, floor: material, ...(t ? { tint: t } : {}) }] };
+  return setStyle(floor, room, material, t, roomFloorLayout(floor, room));
+}
+
+/** Lay the room's floor texture differently; undefined puts it back as it comes. */
+export function layRoom(floor: Floor, room: Room, layout: Layout | undefined): Floor {
+  return setStyle(floor, room, roomFloorMaterial(floor, room), roomFloorTint(floor, room), tidyLayout(layout));
 }
 
 /** When walls change, new rooms keep the finish of the room they were cut from. */
@@ -152,9 +161,8 @@ export function keepFloors(before: Floor, after: Floor): Floor {
   for (const room of findRooms(after.walls)) {
     if (after.roomStyles.some((s) => within(s.at, room))) continue;
     const source = roomAt(old, room.inner);
-    const material = source && roomFloorMaterial(before, source);
-    const tint = source && roomFloorTint(before, source);
-    if (material && (material !== DEFAULT_FLOOR || tint)) added.push({ at: room.inner, floor: material, ...(tint ? { tint } : {}) });
+    const style = source && styleOf(before, source);
+    if (style && (style.floor !== DEFAULT_FLOOR || style.tint || style.layout)) added.push({ ...style, at: room.inner });
   }
   return added.length ? { ...after, roomStyles: [...after.roomStyles, ...added] } : after;
 }

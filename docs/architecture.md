@@ -41,7 +41,9 @@ three.js or the browser, so it is all unit-tested in Node.
 ## Starting up
 
 `index.html` holds a loading screen in plain HTML and CSS, with a small script
-that draws the bar, so it shows before the 2 MB of scripts arrive. The script
+that draws the bar, so it shows before the 2 MB of scripts arrive. Its
+version number is written into the page when it is built (`%APP_VERSION%`,
+replaced by a small plugin in `vite.config.ts`). The script
 offers `window.hearthlineBoot`: `step(at, upTo, label)` moves the bar to `at`
 and lets it creep towards `upTo` until the next step, `done()` fades it out
 and `fail(message)` shows the message and a **Reload** button. Errors and
@@ -190,13 +192,16 @@ piece and shared by all its colours, which differ only in materials
 (`catalog/coloured.ts`), so dragging in the colour picker does not pile up
 copies in memory.
 
-A part's texture layout (`laidOut` in `catalog/parts.ts`) is a copy of its
+A texture layout (`laidOut` in `materials/layout.ts`) is a copy of a
 material whose textures are copies with their own repeat, turn, offset and
 wrapping. Copies of a texture share its image (`texture.source`), so the
 image goes to the graphics card once. Both are cached by layout. Part meshes
 carry two extra sets of UVs made when the model is first labelled: `metric`,
 in metres, for finishes, and `fit`, 0 to 1 across each side of a box, for
 **Once**. Both read the right way round from the front, the right and above.
+Walls and room floors take their finish through `laidSurface`, which lays out
+the shared finish material the same way. Their UVs are already in metres
+(along the wall and up it; across the plan for floors).
 
 The person's own pictures are kept by the library (`library/pictures.ts`,
 `library/myPictures.ts`) and drawn by `materials/pictures.ts`, which keeps one
@@ -344,8 +349,11 @@ build time (`ui/changelog.ts` imports it with `?raw` and splits it at each
 `## version` heading). Only bullet points, `**bold**` and `` `code` `` are
 drawn, so keep entries to those. A dot on the version marks a version whose
 changes this browser has not opened yet (`hearthline.seenVersion` in
-localStorage). A test checks that the changelog's newest entry is the version
-in `package.json`, so a bump without an entry fails the build. Pushing to `main` runs the GitHub
+localStorage). Each heading carries the day the version came out,
+`## 0.8.0 — 2026-12-14`, which the window shows in the browser's own date
+format. A test checks that the changelog's newest entry is the version in
+`package.json` and that every entry is dated, newest first, so a bump without
+an entry fails the build. Pushing to `main` runs the GitHub
 Actions workflow in `.github/workflows/deploy.yml`: it installs, runs the unit
 tests, builds, and publishes `dist/` to GitHub Pages. A failing test stops the
 release. Deploys run one at a time: two at once once left the site with empty

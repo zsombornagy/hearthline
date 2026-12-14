@@ -7,7 +7,8 @@ A walk through everything the app does, in the order you would use it. Press
 
 ## The screen
 
-While Hearthline starts, a bar shows how far loading has got. The first visit
+While Hearthline starts, a bar shows how far loading has got, under the
+version number. The first visit
 takes longest; after that most of it comes from the browser's cache. If
 starting fails, the loading screen says why and offers **Reload**.
 
@@ -99,6 +100,14 @@ overhang and covering.
 two faces and each is painted separately; Shift-click paints every wall of the
 room. Drag across rooms to floor several at once. Any wall face, floor, piece
 of furniture, door or railing can also be given a tint from its panel.
+
+Select a wall or a room to lay its texture differently. Each wall face with a
+pattern shows **Face 1 texture** and **Face 2 texture**, and a room shows
+**Floor texture**. They work like the furniture texture settings below:
+**Pattern size**, then under **More** **Turn**, **Shift across**, **Shift up**,
+and **Repeat** or **Mirror**. Turn cladding upright, lay planks the other way,
+or line tiles up with a wall. Plain paints have no pattern, so they show none.
+Painting a wall face or room with another finish keeps its settings.
 
 The **Football pitch** floor finish draws one pitch filling the room, its
 long side along the room's longer side, with stripes and full markings.

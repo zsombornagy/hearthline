@@ -34,9 +34,11 @@ order. When one is done, take it off this list and put it in
 
 ## Smaller suggestions
 
-- **Pictures on walls, floors and outdoors.** Your own pictures and the
-  texture size, turn and shift work on furniture parts only. Room finishes
-  and garden surfaces could take them too.
+- **Pictures on walls, floors and outdoors.** Your own pictures work on
+  furniture parts only; walls and floors have texture size, turn and shift
+  but not pictures. With pictures there, **Once** would make sense on them
+  too: one picture over a whole wall face or room. Garden surfaces could take
+  both.
 - **A frame for your own picture.** The wall art pieces are drawn from many
   small shapes; a plain frame whose picture is one part would make showing a
   drawing on the wall one click.

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { glass, Kit, matte, metal, wood } from '../catalog/kit';
 import { surface } from '../materials/materials';
+import { laidSurface } from '../materials/layout';
 import { add, cross, dot, lerp2, mul, norm, perp, sub, v } from '../model/geometry';
 import { roofShape } from '../model/roof';
 import { SPIRAL_POLE, STAIR_RISE, stairLayout, type RailPoint } from '../model/stairs';
@@ -68,7 +69,7 @@ export function buildWall(walls: Wall[], wall: Wall, openings: Opening[], height
   const corners = wallCorners(walls, wall);
   for (const piece of wallPieces(L, own, height)) wallPrism(geo, wall, corners, piece);
   if (below > 0) wallPrism(geo, wall, corners, { from: 0, to: L, bottom: -below, top: 0 });
-  return mesh(geo.build(3), [surface(wall.matA, wall.tintA), surface(wall.matB, wall.tintB), height < WALL_HEIGHT ? CUT : CAP]);
+  return mesh(geo.build(3), [laidSurface(wall.matA, wall.tintA, wall.layoutA), laidSurface(wall.matB, wall.tintB, wall.layoutB), height < WALL_HEIGHT ? CUT : CAP]);
 }
 
 /** Door or window, centred on the wall at the opening, x along the wall, +z towards side A. */
@@ -97,7 +98,7 @@ function shapedOpening(k: Kit, opening: Opening, style: OpeningStyle, f: number,
     return o;
   };
   const infill = (shape: THREE.Shape) => {
-    k.add(wallUVs(extrude(shape, 0, t, wall ? surface(wall.matA, wall.tintA) : CUT), 1), wallUVs(extrude(shape, -t, 0, wall ? surface(wall.matB, wall.tintB) : CUT), -1));
+    k.add(wallUVs(extrude(shape, 0, t, wall ? laidSurface(wall.matA, wall.tintA, wall.layoutA) : CUT), 1), wallUVs(extrude(shape, -t, 0, wall ? laidSurface(wall.matB, wall.tintB, wall.layoutB) : CUT), -1));
   };
   if (style.shape === 'round') {
     const r = Math.min(w, h) / 2;

@@ -12,10 +12,12 @@ export interface MaterialDef {
   roughness: number;
   swatch: string;
   pattern: () => T.Pattern;
+  /** A plain colour, with nothing for a texture layout to move. */
+  plain?: boolean;
 }
 
 const def = (id: string, name: string, categories: Category[], scale: number, roughness: number, swatch: string, pattern: () => T.Pattern): MaterialDef => ({ id, name, categories, scale, roughness, swatch, pattern });
-const paint = (id: string, name: string, color: string) => def(id, name, ['wall'], 1.5, 0.92, color, () => T.speckle(color, 0.035, 64, 0.12));
+const paint = (id: string, name: string, color: string): MaterialDef => ({ ...def(id, name, ['wall'], 1.5, 0.92, color, () => T.speckle(color, 0.035, 64, 0.12)), plain: true });
 
 export const MATERIALS: MaterialDef[] = [
   def('oak', 'Oak planks', ['floor'], 1.6, 0.65, '#b08a5e', () => T.planks('#b48d62')),

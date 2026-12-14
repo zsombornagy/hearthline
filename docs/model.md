@@ -18,11 +18,11 @@ Project
 ├── houseLevel          how far the house sits above the plot's zero, in metres
 ├── levelGround         whether the ground is levelled to meet the house
 ├── floors[]            one per storey, ground first (up to 4)
-│   ├── walls[]         line segments with a thickness and a finish per side
+│   ├── walls[]         line segments with a thickness and a finish, tint and texture layout per side
 │   ├── openings[]      doors and windows, each on one wall
 │   ├── items[]         furniture, by catalogue id, position and turn
 │   ├── stairs[]        each leads up to the next floor
-│   └── roomStyles[]    floor finishes, pinned to a point inside the room
+│   └── roomStyles[]    floor finish, tint and texture layout, pinned to a point inside the room
 ├── roofs[]             rectangles resting on the walls of one floor
 └── terrain             a height and ground-cover grid for the plot
 ```
@@ -176,7 +176,11 @@ An item can give single parts a look of their own in `parts`, by part id: a
 and up, in repeats, 0 to 1) and `repeat` (`repeat`, `mirror` or `once`); what
 is as it comes is left out, and `tidyLayout` in `model/looks.ts` rounds the
 values so a slider drag makes few distinct textures. A layout on a part
-without a texture is ignored. A finish `picture:<id>` is one of the person's
+without a texture is ignored. Walls (`layoutA`, `layoutB`, one per face) and
+room floors (`layout` on a room style) use the same layout, but there `once`
+is treated as `repeat`, as a wall or floor has no single side for a picture to
+cover. Painting keeps a face's or room's layout, and a divided room's halves
+keep it too (`keepFloors`). A finish `picture:<id>` is one of the person's
 own pictures (see [storage.md](storage.md#pictures)); while that picture is
 not in the browser the part looks as it was built. Models do not list their parts; `catalog/parts.ts`
 works them out. It tells meshes apart by material, and the bigger ones by shape

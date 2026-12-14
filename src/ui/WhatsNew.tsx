@@ -1,6 +1,6 @@
 import { Fragment, useEffect, type ReactNode } from 'react';
 import { VERSION } from '../version';
-import { RELEASES, useWhatsNew } from './changelog';
+import { releaseDay, RELEASES, useWhatsNew } from './changelog';
 
 /** The little markdown the changelog uses: **bold** and `code`. */
 function inline(text: string): ReactNode[] {
@@ -33,6 +33,7 @@ export function WhatsNew() {
           <article key={r.version}>
             <h3>
               {r.version}
+              {r.date && <time dateTime={r.date}>{releaseDay(r.date)}</time>}
               {r.version === VERSION && <span className="current">this version</span>}
             </h3>
             <ul>

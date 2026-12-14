@@ -242,6 +242,13 @@ describe('house files', () => {
     expect(parseProject(JSON.stringify(p))).toEqual(p);
   });
 
+  it('reads wall and floor layouts back', () => {
+    const p = { ...createProject('Barn'), floors: [box()] };
+    p.floors[0].walls[0] = { ...p.floors[0].walls[0], layoutA: { size: 2, turn: 90 }, layoutB: { repeat: 'mirror' } };
+    p.floors[0].roomStyles = [{ at: { x: 1, y: 1 }, floor: 'oak', layout: { shift: [0.5, 0] } }];
+    expect(parseProject(JSON.stringify(p))).toEqual(p);
+  });
+
   it('reads the sample house and every catalogue piece in it', () => {
     const saved = JSON.stringify(sampleProject());
     expect(JSON.stringify(parseProject(saved))).toBe(saved);
@@ -269,6 +276,8 @@ describe('house files', () => {
     ['a roof of an unknown type', () => json((p) => (p.roofs = [{ ...makeRoof(0, { x: 0, y: 0 }, 4, 4), id: 'r', type: 'dome' }])), /broken roof \(type\)/],
     ['a wall as a list', () => json((p) => (p.floors[0].walls = [[]])), /broken wall/],
     ['a newer version', () => json((p) => (p.version = 99)), /newer version/],
+    ['a wall face laid out wrong', () => json((p) => (p.floors[0].walls[0].layoutA = { repeat: 'spiral' })), /broken wall/],
+    ['a floor laid out wrong', () => json((p) => (p.floors[0].roomStyles = [{ at: { x: 0, y: 0 }, floor: 'oak', layout: { shift: 3 } }])), /broken roomStyle/],
     ['an unknown stair shape', () => json((p) => (p.floors[0].stairs = [{ x: 0, y: 0, rot: 0, width: 1, shape: 'zigzag' }])), /broken stair/],
   ])('refuses %s', (_, make, message) => {
     expect(() => parseProject(make())).toThrow(message);
