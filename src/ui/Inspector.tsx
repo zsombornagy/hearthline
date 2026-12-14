@@ -16,6 +16,7 @@ import { StairOptions } from './StairOptions';
 import { ColorField } from './ColorField';
 import { LayoutField } from './LayoutField';
 import { PartsPanel } from './PartsPanel';
+import { PlacedPanel } from './PlacedPanel';
 
 function Range({ label, value, min, max, step, unit, onChange }: { label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (n: number) => void }) {
   return (
@@ -197,9 +198,9 @@ export function Inspector() {
   }
   if (!body) return null;
   return (
-    <aside className="panel right" key={id}>
+    <PlacedPanel key={id}>
       {body}
       {kind !== 'room' && <button className="danger" onClick={() => remove(selection)}>Delete</button>}
-    </aside>
+    </PlacedPanel>
   );
 }

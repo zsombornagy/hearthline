@@ -3,6 +3,16 @@
 The version shows next to the name in the top bar. Each change bumps it, and
 each heading carries the day it came out.
 
+## 0.9.0 — 2026-12-14
+
+- Move the Inspector, the panel on the right, by dragging the bar along its
+  top, and resize it from either bottom corner. Double-click the bar to put
+  it back. It is remembered in this browser, from the nearer side, so a panel
+  left by the right edge stays by the right edge in a bigger or smaller
+  window. A window too small for it moves or shrinks it only until there is
+  room again.
+- Finish lists fit as many to a row as the panel has room for.
+
 ## 0.8.1 — 2026-12-14
 
 - The side panels keep room for their scrollbar even when nothing scrolls, so

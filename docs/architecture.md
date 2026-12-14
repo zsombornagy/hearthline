@@ -36,7 +36,7 @@ three.js or the browser, so it is all unit-tested in Node.
 | `src/scene` | The 3D scene. `House.tsx` turns floors into meshes, `builders.ts` builds walls, openings, stairs and roofs, `Overlays.tsx` draws previews and selection outlines, `Cameras.tsx` the three cameras, and `pointer/` turns mouse input into edits. |
 | `src/catalog` | Furniture: `catalog.ts` lists every piece with its size and colours, `models/` builds them from boxes and cylinders with the helpers in `kit.ts`. |
 | `src/materials` | Floor, wall, roof and ground finishes: photographed textures from `public/assets`, and patterns painted in code. |
-| `src/ui` | The panels around the scene, the Houses window, and the keyboard. |
+| `src/ui` | The panels around the scene, the Houses window, and the keyboard. The Inspector sits in `PlacedPanel.tsx`, which moves and resizes it; `panelPlace.ts` keeps where, from the nearer side, and fits it into smaller windows without changing what is saved. |
 
 ## Starting up
 

@@ -58,6 +58,8 @@ localStorage keeps only small preferences:
 | `hearthline.lastBackup` | when Back up all last downloaded a file |
 | `hearthline.backupSnoozed` | when the backup reminder was put off with Later |
 | `hearthline.keys.v1` | rebound keys |
+| `hearthline.inspectorPlace` | where the Inspector was moved and how big it was made: its gap to the nearer side (`x`, with `fromRight`) and to the top (`y`), and `w`, `h`, in pixels |
+| `hearthline.seenVersion` | the version whose changes were last opened in What's new |
 | `hearthline.project.v1` | the single house saved by versions before 0.3.0; read once, then left alone as a spare copy |
 | `hearthline.project.v1.imported` | id of the house it became, so it is brought in only once |
 

@@ -19,7 +19,12 @@ starting fails, the loading screen says why and offers **Reload**.
 - **Left rail:** the building tools. Each shows its key underneath.
 - **Left panel:** the choices for the tool you picked, such as furniture or
   finishes.
-- **Right panel:** the settings of whatever you selected.
+- **Right panel (the Inspector):** the settings of whatever you selected.
+  Drag the bar along its top to move it, and either bottom corner to resize
+  it; double-click the bar to put it back. It is remembered from the nearer
+  side, so a panel left by the right edge stays there in a bigger or smaller
+  window; a window too small for it only moves or shrinks it until there is
+  room again.
 - **Bottom right:** the floors. `+` adds a storey on top, `−` removes the top one.
 - **Bottom middle:** a hint for the current tool, naming its keys.
 
