@@ -5,8 +5,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hearthline — House Builder</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 15L16 5l12 10v13H4z' fill='%23d8a657'/></svg>" />
+    <style>
+      /* The loading screen is plain HTML, so it shows before any script has arrived. */
+      html, body { margin: 0; height: 100%; background: #16181b; }
+      #boot { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #16181b; color: #d9dde3; font: 14px system-ui, -apple-system, 'Segoe UI', sans-serif; transition: opacity 0.4s; }
+      #boot.gone { opacity: 0; pointer-events: none; }
+      #boot .name { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 650; letter-spacing: 0.02em; color: #e2ac5a; }
+      #boot .track { width: min(320px, 70vw); height: 6px; border-radius: 3px; background: #2a2e34; overflow: hidden; }
+      #boot .fill { height: 100%; width: 0; border-radius: 3px; background: #e2ac5a; }
+      #boot .text { min-height: 1.4em; color: #9aa1ab; font-size: 13px; text-align: center; max-width: 80vw; }
+      #boot .detail { color: #6c727c; font-size: 12px; text-align: center; max-width: 80vw; overflow-wrap: anywhere; }
+      #boot button { display: none; padding: 6px 14px; border: 0; border-radius: 6px; background: #e2ac5a; color: #1b1408; font: inherit; font-weight: 600; cursor: pointer; }
+      #boot.failed .track { display: none; }
+      #boot.failed button { display: block; }
+    </style>
   </head>
   <body>
+    <div id="boot" role="progressbar" aria-label="Loading Hearthline" aria-valuemin="0" aria-valuemax="100">
+      <div class="name">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15L16 5l12 10v13H4z" fill="#d8a657" /></svg>
+        Hearthline
+      </div>
+      <div class="track"><div class="fill"></div></div>
+      <div class="text">Loading…</div>
+      <div class="detail"></div>
+      <button onclick="location.reload()">Reload</button>
+    </div>
+    <script>
+      // The bar moves to each step the app reports, and creeps on slowly in between,
+      // so a slow download still shows something happening.
+      (function () {
+        var el = document.getElementById('boot');
+        var fill = el.querySelector('.fill');
+        var text = el.querySelector('.text');
+        var reached = 0, next = 0.3, shown = 0, over = false;
+        var timer = setInterval(function () {
+          if (shown < reached) shown += (reached - shown) * 0.3;
+          else shown += (next - shown) * 0.015;
+          fill.style.width = (shown * 100).toFixed(1) + '%';
+          el.setAttribute('aria-valuenow', Math.round(shown * 100));
+        }, 50);
+        function fail(message) {
+          if (over) return;
+          over = true;
+          clearInterval(timer);
+          el.classList.add('failed');
+          text.textContent = 'Hearthline could not start. Reloading the page often helps.';
+          el.querySelector('.detail').textContent = message;
+        }
+        window.hearthlineBoot = {
+          step: function (at, upTo, label) {
+            if (over) return;
+            reached = Math.max(reached, at);
+            next = Math.max(next, upTo);
+            if (label) text.textContent = label;
+          },
+          done: function () {
+            if (over) return;
+            over = true;
+            reached = next = 1;
+            fill.style.width = '100%';
+            setTimeout(function () {
+              clearInterval(timer);
+              el.classList.add('gone');
+              setTimeout(function () { el.remove(); }, 500);
+            }, 150);
+          },
+          fail: fail,
+        };
+        window.addEventListener('error', function (e) { fail(e.message || 'a file did not load.'); });
+        window.addEventListener('unhandledrejection', function (e) {
+          fail((e.reason && e.reason.message) || String(e.reason));
+        });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

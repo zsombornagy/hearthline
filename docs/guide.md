@@ -7,6 +7,10 @@ A walk through everything the app does, in the order you would use it. Press
 
 ## The screen
 
+While Hearthline starts, a bar shows how far loading has got. The first visit
+takes longest; after that most of it comes from the browser's cache. If
+starting fails, the loading screen says why and offers **Reload**.
+
 - **Top bar:** your houses, saving, undo, the time of day, how walls are shown,
   and the three views. Click the version number next to the name to see
   **what's new**; an orange dot on it means there are changes you have not

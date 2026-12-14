@@ -38,6 +38,21 @@ three.js or the browser, so it is all unit-tested in Node.
 | `src/materials` | Floor, wall, roof and ground finishes: photographed textures from `public/assets`, and patterns painted in code. |
 | `src/ui` | The panels around the scene, the Houses window, and the keyboard. |
 
+## Starting up
+
+`index.html` holds a loading screen in plain HTML and CSS, with a small script
+that draws the bar, so it shows before the 2 MB of scripts arrive. The script
+offers `window.hearthlineBoot`: `step(at, upTo, label)` moves the bar to `at`
+and lets it creep towards `upTo` until the next step, `done()` fades it out
+and `fail(message)` shows the message and a **Reload** button. Errors and
+rejected promises before `done()` count as a failed start.
+
+`main.tsx` reports each step: the texture list, then the app's parts (loaded
+in parallel, a step each), opening the house (`boot` in `session.ts`) and the
+person's pictures. After the app is first drawn it waits for the textures,
+counted by three.js's `DefaultLoadingManager`, for at most 12 seconds.
+`scene/Pacer.tsx` passes the manager's events on, so both can listen.
+
 ## One change, start to finish
 
 Say someone drags a sofa.
@@ -333,7 +348,8 @@ localStorage). A test checks that the changelog's newest entry is the version
 in `package.json`, so a bump without an entry fails the build. Pushing to `main` runs the GitHub
 Actions workflow in `.github/workflows/deploy.yml`: it installs, runs the unit
 tests, builds, and publishes `dist/` to GitHub Pages. A failing test stops the
-release.
+release. Deploys run one at a time: two at once once left the site with empty
+files. A deploy can also be started by hand from the Actions tab.
 
 If the house format changed, remember that an open tab of the old version
 refuses houses saved by the new one and asks to reload (see

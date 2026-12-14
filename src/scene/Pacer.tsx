@@ -77,8 +77,15 @@ export function Pacer() {
     // Textures and sky maps arrive after the first frames.
     const manager = THREE.DefaultLoadingManager;
     const { onLoad, onProgress } = manager;
-    manager.onLoad = () => wake(800, true);
-    manager.onProgress = () => wake(200, true);
+    // Passed on as well, for the loading screen.
+    manager.onLoad = () => {
+      onLoad?.();
+      wake(800, true);
+    };
+    manager.onProgress = (url, loaded, total) => {
+      onProgress?.(url, loaded, total);
+      wake(200, true);
+    };
     const unsubscribe = [
       useStore.subscribe((now, before) => (castsShadows(now, before) ? wake(400, true) : wake(100))),
       useGhost.subscribe(() => wake(100)),

@@ -2,6 +2,12 @@
 
 The version shows next to the name in the top bar. Each change bumps it.
 
+## 0.7.1
+
+- A loading screen with a progress bar shows while Hearthline starts, up to
+  the textures arriving. If something goes wrong while starting, it says so and
+  offers **Reload**, instead of leaving the page blank.
+
 ## 0.7.0
 
 - Use your own pictures as textures: under a part's finishes, **Add picture**
